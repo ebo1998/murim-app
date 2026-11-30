@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ملحمة الأبطال: فالهالا 3D | Valhalla MMORPG</title>
+  <title>أسطورة المانهوا: النانو والإمبراطور الشيطاني</title>
   <style>
     * {
       box-sizing: border-box;
@@ -18,1616 +18,910 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #060913;
+      background: #070913;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       color: #f8fafc;
     }
 
-    #appRoot {
+    #gameWrap {
       position: relative;
       width: 100vw;
       height: 100vh;
       overflow: hidden;
     }
 
-    #threeCanvas {
+    #worldCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       display: block;
+      touch-action: none;
     }
 
-    .watermark {
+    .creator-watermark {
       position: absolute;
       top: 2px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 0.54rem;
-      color: rgba(255, 255, 255, 0.5);
-      z-index: 90;
+      font-size: 0.55rem;
+      color: rgba(226, 232, 240, 0.55);
+      z-index: 95;
       pointer-events: none;
       white-space: nowrap;
       text-shadow: 0 1px 3px #000;
     }
 
-    /* =====================================================================
-       1. شاشة إنشاء الشخصية وتخصيص المظهر (مطابقة للصورة 1 و 2)
-       ===================================================================== */
-    #creationScreen {
+    /* الشريط العلوي */
+    .hud-top {
       position: absolute;
-      inset: 0;
-      z-index: 40;
+      top: 14px;
+      left: 8px;
+      right: 8px;
+      z-index: 30;
       display: flex;
       justify-content: space-between;
-      padding: 16px 14px;
-      background: radial-gradient(circle at 50% 45%, rgba(30, 58, 138, 0.18), rgba(4, 7, 15, 0.78));
+      align-items: flex-start;
+      gap: 6px;
       pointer-events: none;
     }
 
-    .creation-left-col {
+    .hud-col {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 5px;
       pointer-events: auto;
-      width: 120px;
     }
 
-    .creation-header-tag {
-      font-size: 0.85rem;
-      font-weight: 900;
-      color: #bae6fd;
-      text-shadow: 0 0 10px #38bdf8;
+    .hud-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
-    .class-wheel-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin: auto 0;
-    }
-
-    .class-node {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      opacity: 0.72;
-      transition: all 0.2s;
-    }
-
-    .class-node.active {
-      opacity: 1;
-      transform: translateX(-6px);
-    }
-
-    .class-orb-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #1e293b, #090d16);
-      border: 1.5px solid #64748b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
-    }
-
-    .class-node.active .class-orb-icon {
-      border-color: #38bdf8;
-      background: radial-gradient(circle, #0284c7, #0f172a);
-      box-shadow: 0 0 16px #38bdf8;
-    }
-
-    .class-node span {
-      font-size: 0.74rem;
+    .stat-box {
+      background: rgba(11, 16, 32, 0.9);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      border-radius: 11px;
+      padding: 4px 9px;
+      font-size: 0.68rem;
       font-weight: 800;
-      text-shadow: 0 2px 4px #000;
-    }
-
-    .class-node.active span {
-      color: #7dd3fc;
-      font-size: 0.8rem;
-    }
-
-    .creation-right-col {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      width: 195px;
-      pointer-events: auto;
-      background: linear-gradient(180deg, rgba(10, 16, 30, 0.75), rgba(6, 10, 20, 0.88));
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 16px;
-      padding: 12px 10px;
       backdrop-filter: blur(6px);
     }
 
-    .class-big-title {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: #f8fafc;
-      text-shadow: 0 0 14px #38bdf8;
-      letter-spacing: 1px;
+    .bar-wrap {
+      width: 132px;
+      background: rgba(11, 16, 32, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 9px;
+      padding: 3px 5px;
     }
 
-    .subclasses-row {
+    .bar-lbl {
       display: flex;
-      justify-content: space-around;
+      justify-content: space-between;
+      font-size: 0.58rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .bar-track {
       width: 100%;
-      margin: 6px 0;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 6px;
+      overflow: hidden;
     }
 
-    .sub-spec {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.6rem;
-      color: #94a3b8;
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.2s;
+    }
+
+    .fill-hp { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .fill-mana { background: linear-gradient(90deg, #3b82f6, #38bdf8); }
+    .fill-xp { background: linear-gradient(90deg, #8b5cf6, #d946ef); }
+
+    .btn-hud {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 0.67rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .sub-spec.active { color: #38bdf8; font-weight: 900; }
-
-    .sub-spec-circle {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1.5px solid #475569;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(15, 23, 42, 0.9);
-      font-size: 0.9rem;
+    .btn-hud.glow {
+      background: linear-gradient(135deg, #6d28d9, #9333ea);
+      border-color: #e879f9;
     }
 
-    .sub-spec.active .sub-spec-circle {
-      border-color: #38bdf8;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
-    }
-
-    #radarCanvas {
-      width: 155px;
-      height: 135px;
-    }
-
-    .custom-controls-box {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .custom-row {
+    /* شريط المهمة النشطة */
+    .quest-strip {
+      position: absolute;
+      top: 78px;
+      left: 8px;
+      right: 8px;
+      z-index: 25;
+      background: rgba(12, 17, 34, 0.86);
+      border-right: 3.5px solid #a855f7;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #e9d5ff;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.68rem;
-      color: #cbd5e1;
-    }
-
-    .mini-pills {
-      display: flex;
-      gap: 4px;
-    }
-
-    .swatch-btn {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 1.5px solid #fff;
-      cursor: pointer;
-    }
-
-    .enter-game-btn {
-      width: 100%;
-      padding: 10px;
-      border-radius: 22px;
-      border: 1.5px solid #7dd3fc;
-      background: linear-gradient(90deg, #0369a1, #0ea5e9, #0369a1);
-      color: #fff;
-      font-size: 0.9rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 0 20px rgba(14, 165, 233, 0.65);
-    }
-
-    .rotate-hint {
-      position: absolute;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 0.7rem;
-      color: #94a3b8;
-      background: rgba(9, 13, 22, 0.75);
-      padding: 4px 12px;
-      border-radius: 12px;
       pointer-events: none;
     }
 
-    /* =====================================================================
-       2. واجهة عالم فالهالا ثلاثي الأبعاد (مطابقة للصورة 3)
-       ===================================================================== */
-    #gameHud {
+    /* عصا التحكم اللمسية */
+    .joy-zone {
       position: absolute;
-      inset: 0;
-      z-index: 30;
-      display: none;
-      pointer-events: none;
-    }
-
-    /* أعلى اليسار: صورة البطل الدائرية + المستوى + القوة */
-    .hud-top-left {
-      position: absolute;
-      top: 14px;
-      left: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      pointer-events: auto;
-    }
-
-    .hero-avatar-ring {
-      width: 52px;
-      height: 52px;
+      bottom: 22px;
+      left: 16px;
+      width: 106px;
+      height: 106px;
       border-radius: 50%;
-      border: 2.5px solid #f59e0b;
-      background: radial-gradient(circle, #334155, #090d16);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      box-shadow: 0 0 15px rgba(245, 158, 11, 0.6);
-    }
-
-    .hero-bars-col {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .lvl-and-cp {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.74rem;
-      font-weight: 900;
-    }
-
-    .cp-gold-text {
-      color: #fbbf24;
-      text-shadow: 0 1px 4px #000;
-      font-size: 0.82rem;
-    }
-
-    .valhalla-hp-bar {
-      width: 135px;
-      height: 11px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid #f59e0b;
-      border-radius: 3px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .valhalla-hp-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #991b1b, #ef4444);
-      transition: width 0.15s;
-    }
-
-    .valhalla-hp-txt {
-      position: absolute;
-      inset: 0;
-      font-size: 0.58rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-shadow: 0 1px 2px #000;
-    }
-
-    .currency-strip {
-      display: flex;
-      gap: 6px;
-      font-size: 0.66rem;
-      font-weight: 800;
-      color: #e2e8f0;
-    }
-
-    /* بطاقة المهمة الرئيسية على اليسار (ملحمة الأبطال) */
-    .quest-tracker-box {
-      position: absolute;
-      top: 84px;
-      left: 10px;
-      width: 175px;
-      background: linear-gradient(90deg, rgba(12, 20, 38, 0.9), rgba(12, 20, 38, 0.45));
-      border-right: 3px solid #38bdf8;
-      border-radius: 6px;
-      padding: 6px 8px;
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    .qt-tag {
-      font-size: 0.64rem;
-      font-weight: 900;
-      color: #fbbf24;
-    }
-
-    .qt-desc {
-      font-size: 0.68rem;
-      color: #f8fafc;
-      margin-top: 2px;
-      line-height: 1.3;
-    }
-
-    /* شريط صحة الهدف (الوحش أو الزعيم) في أعلى المنتصف */
-    .target-boss-hud {
-      position: absolute;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 210px;
-      background: rgba(9, 13, 22, 0.88);
-      border: 1.5px solid #ef4444;
-      border-radius: 8px;
-      padding: 4px 8px;
-      display: none;
-    }
-
-    /* أعلى اليمين: فالهالا + الإحداثيات + أيقونات النمو والحقيبة */
-    .hud-top-right {
-      position: absolute;
-      top: 14px;
-      right: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      pointer-events: auto;
-    }
-
-    .minimap-pill {
-      background: rgba(10, 15, 28, 0.88);
-      border: 1px solid #d97706;
-      border-radius: 14px;
-      padding: 4px 10px;
-      font-size: 0.7rem;
-      font-weight: 900;
-      color: #fde047;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-
-    .top-right-icons {
-      display: flex;
-      gap: 6px;
-    }
-
-    .hud-icon-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid #d97706;
-      color: #fef08a;
-      font-size: 0.56rem;
-      font-weight: 900;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    /* نافذة الدردشة السفلية (دولتنا / ضوء) */
-    .server-chat-box {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 245px;
-      background: rgba(8, 12, 22, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 8px;
-      padding: 5px 7px;
-      pointer-events: auto;
-    }
-
-    .chat-lines {
-      max-height: 48px;
-      overflow: hidden;
-      font-size: 0.62rem;
-      line-height: 1.35;
-    }
-
-    .chat-badge {
-      background: #059669;
-      color: #fff;
-      padding: 0 4px;
-      border-radius: 3px;
-      font-weight: 800;
-      margin-left: 4px;
-    }
-
-    .chat-input-row {
-      display: flex;
-      gap: 4px;
-      margin-top: 4px;
-    }
-
-    .chat-input-row input {
-      flex: 1;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid #334155;
-      border-radius: 4px;
-      color: #fff;
-      font-size: 0.64rem;
-      padding: 2px 6px;
-    }
-
-    .chat-input-row button {
-      background: #d97706;
-      border: none;
-      border-radius: 4px;
-      color: #000;
-      font-weight: 900;
-      font-size: 0.64rem;
-      padding: 2px 7px;
-      cursor: pointer;
-    }
-
-    /* عصا التحكم اليسرى */
-    .joystick-area {
-      position: absolute;
-      bottom: 24px;
-      left: 18px;
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.42);
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      pointer-events: auto;
+      background: rgba(30, 27, 75, 0.45);
+      border: 2px solid rgba(168, 85, 247, 0.45);
+      z-index: 28;
       touch-action: none;
     }
 
-    .joystick-stick {
+    .joy-stick {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 44px;
-      height: 44px;
-      margin: -22px 0 0 -22px;
+      width: 42px;
+      height: 42px;
+      margin: -21px 0 0 -21px;
       border-radius: 50%;
-      background: radial-gradient(circle, #fde047, #b45309);
+      background: radial-gradient(circle, #c084fc, #6b21a8);
       border: 2px solid #fff;
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
       pointer-events: none;
     }
 
-    /* عجلة المهارات والسيف الذهبي أسفل اليمين */
-    .combat-wheel-right {
+    /* أزرار القتال والصقل على اليمين */
+    .combat-cluster {
       position: absolute;
       bottom: 18px;
       right: 14px;
+      z-index: 28;
+      display: grid;
+      grid-template-columns: repeat(2, 54px);
+      gap: 9px;
+    }
+
+    .skill-orb {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid #a855f7;
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 900;
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      pointer-events: auto;
-    }
-
-    .auto-switch-pill {
-      padding: 5px 12px;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1.5px solid #64748b;
-      color: #cbd5e1;
-      font-size: 0.7rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .auto-switch-pill.active {
-      background: linear-gradient(90deg, #059669, #10b981);
-      border-color: #a7f3d0;
-      color: #fff;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.7);
-    }
-
-    .skills-cluster {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-    }
-
-    .valhalla-skill-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #1e293b, #090d16);
-      border: 2px solid #d97706;
-      color: #fde047;
-      font-size: 1.15rem;
-      display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 4px 10px #000;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+      line-height: 1.05;
     }
 
-    .valhalla-skill-btn:active { transform: scale(0.9); }
-
-    .golden-sword-btn {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #fbbf24, #92400e);
-      border: 3px solid #fef08a;
-      color: #000;
-      font-size: 1.8rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 0 22px rgba(251, 191, 36, 0.75);
+    .skill-orb:active { transform: scale(0.92); }
+    .skill-orb.atk {
+      border-color: #f43f5e;
+      background: linear-gradient(135deg, #9f1239, #e11d48);
+    }
+    .skill-orb.cultivate {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, #0369a1, #0284c7);
     }
 
-    .golden-sword-btn:active { transform: scale(0.9); }
-
-    /* النوافذ المنبثقة */
-    .popup-overlay {
+    /* النوافذ المنبثقة (اختيار الجوهر، الطوائف، دمج الأعشاب، اللغات) */
+    .overlay-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(4, 6, 15, 0.88);
       z-index: 85;
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 14px;
     }
 
-    .popup-box {
-      background: #0f172a;
-      border: 2px solid #d97706;
+    .panel-card {
+      background: #0f1529;
+      border: 1.5px solid rgba(168, 85, 247, 0.55);
       border-radius: 16px;
-      padding: 16px;
+      padding: 15px;
       width: 100%;
-      max-width: 390px;
-      max-height: 80vh;
+      max-width: 460px;
+      max-height: 85vh;
       overflow-y: auto;
     }
 
-    .popup-head {
+    .panel-hdr {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
       padding-bottom: 6px;
-      border-bottom: 1px solid #1e293b;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
     }
 
-    .popup-head h3 { color: #fbbf24; font-size: 0.95rem; }
+    .panel-hdr h3 {
+      font-size: 0.95rem;
+      color: #e879f9;
+    }
 
-    .item-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
+    .core-option {
+      background: #17203d;
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .core-option:hover, .core-option.selected {
+      border-color: #e879f9;
+      background: rgba(147, 51, 234, 0.22);
+    }
+
+    .core-option h4 { font-size: 0.86rem; color: #fff; margin-bottom: 3px; }
+    .core-option p { font-size: 0.72rem; color: #cbd5e1; line-height: 1.4; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .item-card h4 { font-size: 0.8rem; color: #f8fafc; }
-    .item-card p { font-size: 0.68rem; color: #94a3b8; margin-top: 2px; }
-
-    .gold-btn {
-      background: linear-gradient(180deg, #f59e0b, #b45309);
-      color: #000;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 11px;
+    .herb-box {
+      background: #161f38;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
       font-size: 0.72rem;
-      font-weight: 900;
-      cursor: pointer;
     }
 
-    .gold-btn.blue { background: linear-gradient(180deg, #38bdf8, #0284c7); }
-    .gold-btn.green { background: linear-gradient(180deg, #34d399, #059669); }
-    .gold-btn.purple { background: linear-gradient(180deg, #c084fc, #7e22ce); color: #fff; }
-    .gold-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    .toast-note {
+    .float-toast {
       position: fixed;
-      top: 78px;
+      top: 115px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(9, 13, 22, 0.95);
-      border: 1.5px solid #38bdf8;
-      color: #7dd3fc;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #e879f9;
+      color: #f5d0fe;
       padding: 5px 14px;
       border-radius: 14px;
-      font-size: 0.76rem;
-      font-weight: 900;
-      z-index: 95;
+      font-size: 0.72rem;
+      font-weight: 800;
+      z-index: 99;
       opacity: 0;
       transition: opacity 0.25s;
       pointer-events: none;
       white-space: nowrap;
     }
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
+<div id="gameWrap">
+  <div class="creator-watermark">صنع من قبل إبراهيم إسماعيل | #made_by_Ibrahim_Ismail</div>
+  <div class="float-toast" id="floatToast">تم!</div>
 
-<div id="appRoot">
-  <div class="watermark">صنع من قبل إبراهيم إسماعيل | #made_by_Ibrahim_Ismail</div>
-  <div class="toast-note" id="toastNote">تم!</div>
+  <canvas id="worldCanvas"></canvas>
 
-  <canvas id="threeCanvas"></canvas>
-
-  <!-- =====================================================================
-       1. شاشة إنشاء الشخصية وتخصيص المظهر (الصورة 1 و 2)
-       ===================================================================== -->
-  <div id="creationScreen">
-    <div class="creation-left-col">
-      <div class="creation-header-tag">❖ إنشاء الشخصية</div>
-
-      <div class="class-wheel-list" id="classWheelList"></div>
-
-      <button class="gold-btn blue" style="font-size:0.68rem;" onclick="openPopup('lang')">🌐 اللغة: <span id="createLangLbl">العربية</span></button>
-    </div>
-
-    <div class="rotate-hint">↔ اسحب بإصبعك لتدوير البطل 360°</div>
-
-    <div class="creation-right-col">
-      <div class="class-big-title" id="selectedClassTitle">فارس</div>
-
-      <div class="subclasses-row" id="subclassesRow"></div>
-
-      <!-- مخطط الإحصائيات الخماسي (الهجوم، رشاقة، السيطرة، العملية، الدفاع) -->
-      <canvas id="radarCanvas" width="310" height="270"></canvas>
-
-      <!-- تخصيص المظهر والشعر والدرع (الصورة 2) -->
-      <div class="custom-controls-box">
-        <div class="custom-row">
-          <span>لون الدرع:</span>
-          <div class="mini-pills">
-            <button class="swatch-btn" style="background:#b91c1c;" onclick="setHeroStyle('armor', 0x991b1b, 0xfbbf24)"></button>
-            <button class="swatch-btn" style="background:#0f172a;" onclick="setHeroStyle('armor', 0x0f172a, 0x38bdf8)"></button>
-            <button class="swatch-btn" style="background:#f8fafc;" onclick="setHeroStyle('armor', 0xe2e8f0, 0xf59e0b)"></button>
-            <button class="swatch-btn" style="background:#4c1d95;" onclick="setHeroStyle('armor', 0x2e1065, 0xc084fc)"></button>
-          </div>
-        </div>
-
-        <div class="custom-row">
-          <span>لون البشرة:</span>
-          <div class="mini-pills">
-            <button class="swatch-btn" style="background:#f5d0b5;" onclick="setHeroStyle('skin', 0xf5d0b5)"></button>
-            <button class="swatch-btn" style="background:#e0ac8b;" onclick="setHeroStyle('skin', 0xe0ac8b)"></button>
-            <button class="swatch-btn" style="background:#c6865c;" onclick="setHeroStyle('skin', 0xc6865c)"></button>
-          </div>
-        </div>
-
-        <div class="custom-row">
-          <span>الشعر:</span>
-          <div class="mini-pills">
-            <button class="swatch-btn" style="background:#090d16;" onclick="setHeroStyle('hair', 0x090d16)"></button>
-            <button class="swatch-btn" style="background:#f8fafc;" onclick="setHeroStyle('hair', 0xf8fafc)"></button>
-            <button class="swatch-btn" style="background:#dc2626;" onclick="setHeroStyle('hair', 0xb91c1c)"></button>
-          </div>
-        </div>
+  <!-- الشريط العلوي -->
+  <div class="hud-top">
+    <div class="hud-col">
+      <div class="bar-wrap">
+        <div class="bar-lbl"><span>❤️ الصحة</span><span id="txtHp">100/100</span></div>
+        <div class="bar-track"><div class="bar-fill fill-hp" id="barHp"></div></div>
       </div>
-
-      <button class="enter-game-btn" onclick="enterValhallaWorld()">دخول اللعبة ⚔️</button>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       2. واجهة عالم فالهالا المفتوح 3D (الصورة 3)
-       ===================================================================== -->
-  <div id="gameHud">
-    <!-- أعلى اليسار: صورة البطل، المستوى، القوة -->
-    <div class="hud-top-left" dir="ltr">
-      <div class="hero-avatar-ring" id="hudClassIcon">🛡️</div>
-      <div class="hero-bars-col">
-        <div class="lvl-and-cp">
-          <span style="color:#fff;">مستوى <span id="hudLvl">1</span></span>
-          <span class="cp-gold-text">القوة : <span id="hudCp">301</span></span>
-        </div>
-        <div class="valhalla-hp-bar">
-          <div class="valhalla-hp-fill" id="hudHpFill" style="width:100%"></div>
-          <div class="valhalla-hp-txt" id="hudHpTxt">268/268</div>
-        </div>
-        <div class="currency-strip">
-          <span>🪙 <span id="hudGold">800</span></span>
-          <span>💎 <span id="hudGems">400</span></span>
-          <span>🗝️ <span id="hudKeys">1</span></span>
-        </div>
+      <div class="bar-wrap">
+        <div class="bar-lbl"><span>💠 المانا</span><span id="txtMana">100/100</span></div>
+        <div class="bar-track"><div class="bar-fill fill-mana" id="barMana"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-lbl"><span id="txtRealm">مبتدئ الصقل</span><span id="txtLvl">Lv.1</span></div>
+        <div class="bar-track"><div class="bar-fill fill-xp" id="barXp" style="width:0%"></div></div>
       </div>
     </div>
 
-    <!-- بطاقة المهمة الرئيسية -->
-    <div class="quest-tracker-box" onclick="autoNavigateQuest()">
-      <div class="qt-tag">رئيسية | ملحمة الأبطال</div>
-      <div class="qt-desc" id="questDescTxt">تحدث مع الفريت أو اقضِ على وحوش فالهالا (0/3)</div>
-    </div>
-
-    <!-- شريط صحة الوحش أو الزعيم المستهدف -->
-    <div class="target-boss-hud" id="targetBossHud" dir="ltr">
-      <div style="display:flex;justify-content:space-between;font-size:0.68rem;font-weight:900;color:#fca5a5;margin-bottom:2px;">
-        <span id="targetBossName">حارس فالهالا</span>
-        <span id="targetBossHpTxt">400/400</span>
+    <div class="hud-col" style="align-items:flex-end;">
+      <div class="hud-row">
+        <div class="stat-box" id="txtCoreBadge">⚡ النانو ماشين</div>
+        <div class="stat-box" id="txtSectBadge">🏯 بلا طائفة</div>
       </div>
-      <div class="valhalla-hp-bar" style="width:100%;height:8px;">
-        <div class="valhalla-hp-fill" id="targetBossHpFill" style="width:100%"></div>
-      </div>
-    </div>
-
-    <!-- أعلى اليمين: فالهالا + الإحداثيات + أزرار النمو والحقيبة والمناطق -->
-    <div class="hud-top-right">
-      <div class="minimap-pill" onclick="openPopup('zones')">
-        <span>فالهالا <span id="coordTxt">-65,-9</span></span>
-        <span>🗺️</span>
-      </div>
-
-      <div class="top-right-icons">
-        <button class="hud-icon-btn" onclick="openPopup('growth')">
-          <span style="font-size:1rem;">📖</span>
-          <span>النمو</span>
-        </button>
-        <button class="hud-icon-btn" onclick="openPopup('bag')">
-          <span style="font-size:1rem;">🎒</span>
-          <span>حقيبة</span>
-        </button>
-        <button class="hud-icon-btn" onclick="openPopup('chests')">
-          <span style="font-size:1rem;">🎁</span>
-          <span>صناديق</span>
-        </button>
-        <button class="hud-icon-btn" style="border-color:#a855f7;" onclick="openPopup('secrets')">
-          <span style="font-size:1rem;">🔮</span>
-          <span>مخفية</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- نافذة الدردشة السفلية -->
-    <div class="server-chat-box">
-      <div class="chat-lines" id="chatLinesBox">
-        <div><span class="chat-badge">دولتنا</span> <b>Mohammed:</b> الكلوروفيل</div>
-        <div><span class="chat-badge" style="background:#0284c7;">ضوء</span> <b>فارس_كركوك:</b> دجلة والفرات</div>
-      </div>
-      <div class="chat-input-row">
-        <input type="text" id="chatInput" placeholder="اكتب رسالة للسيرفر..." />
-        <button onclick="sendChatMsg()">إرسال</button>
-      </div>
-    </div>
-
-    <!-- عصا التحكم اليدوية على اليسار -->
-    <div class="joystick-area" id="joyArea">
-      <div class="joystick-stick" id="joyStick"></div>
-    </div>
-
-    <!-- أزرار القتال وعجلة المهارات على اليمين -->
-    <div class="combat-wheel-right">
-      <button class="auto-switch-pill" id="btnAutoSwitch" onclick="toggleAutoPlay()">🤖 تلقائي: متوقف (يدوي)</button>
-
-      <div class="skills-cluster">
-        <button class="valhalla-skill-btn" onclick="dashHero()">🥾</button>
-        <button class="valhalla-skill-btn" onclick="castHeroSkill(1)">🔥</button>
-        <button class="valhalla-skill-btn" onclick="castHeroSkill(2)">⚡</button>
-        <button class="golden-sword-btn" onclick="basicAttack()">🗡️</button>
+      <div class="hud-row">
+        <button class="btn-hud glow" onclick="openModal('alchemyModal')">🌿 الأعشاب</button>
+        <button class="btn-hud" onclick="openModal('sectModal')">🏯 الطوائف</button>
+        <button class="btn-hud" onclick="toggleDayNight()" id="btnTime">🌙 ليل</button>
+        <button class="btn-hud" onclick="openModal('langModal')">🌐 <span id="txtLang">AR</span></button>
       </div>
     </div>
   </div>
 
-  <!-- النوافذ المنبثقة -->
-  <div class="popup-overlay" id="popupOverlay" onclick="if(event.target===this)closePopup()">
-    <div class="popup-box">
-      <div class="popup-head">
-        <h3 id="popupTitle">القائمة</h3>
-        <button class="gold-btn" onclick="closePopup()">✕</button>
+  <!-- شريط المهمات -->
+  <div class="quest-strip">
+    <span id="txtQuest">📜 المهمة: اهزم 3 وحوش في غابة الظلال (0/3)</span>
+    <span id="txtGold" style="color:#fbbf24;">🪙 50</span>
+  </div>
+
+  <!-- عصا التحكم اليسرى -->
+  <div class="joy-zone" id="joyZone">
+    <div class="joy-stick" id="joyStick"></div>
+  </div>
+
+  <!-- أزرار القتال والصقل وجمع الأعشاب -->
+  <div class="combat-cluster">
+    <button class="skill-orb cultivate" onclick="meditateCultivate()">
+      <span>🧘</span>
+      <span>صقل</span>
+    </button>
+    <button class="skill-orb" onclick="harvestNearestHerb()">
+      <span>🌿</span>
+      <span>جمع</span>
+    </button>
+    <button class="skill-orb" onclick="castCoreUltimate()">
+      <span>💥</span>
+      <span>مهارة</span>
+    </button>
+    <button class="skill-orb atk" onclick="performSlash()">
+      <span>⚔️</span>
+      <span>هجوم</span>
+    </button>
+  </div>
+
+  <!-- نافذة اختيار الجوهر عند الدخول -->
+  <div class="overlay-bg" id="coreSelectModal">
+    <div class="panel-card">
+      <div class="panel-hdr">
+        <h3>⚡ اختر جوهرك القتالي في عالم المانهوا</h3>
       </div>
-      <div id="popupBody"></div>
+      <div class="core-option selected" id="opt_nano" onclick="selectCoreType('nano')">
+        <h4>🤖 نظام النانو ماشين (Nano Machine System)</h4>
+        <p>دمج النانو داخل الجسد: سرعة هجوم فائقة، استعادة مانا تلقائية، وضربات برقية دقيقة.</p>
+      </div>
+      <div class="core-option" id="opt_demon" onclick="selectCoreType('demon')">
+        <h4>😈 جوهر الإمبراطور الشيطاني (Magic Emperor Core)</h4>
+        <p>فنون الإمبراطور الشيطاني: ضرر هجومي مدمر، هالة شيطانية واسعة، وامتصاص صحة عند القتل.</p>
+      </div>
+      <button class="btn-hud glow" style="width:100%; padding:10px; font-size:0.85rem;" onclick="startGameWorld()">
+        🚪 دخول العالم المفتوح
+      </button>
+    </div>
+  </div>
+
+  <!-- نافذة دمج الأعشاب والخيمياء -->
+  <div class="overlay-bg" id="alchemyModal" style="display:none;" onclick="if(event.target===this)closeModal('alchemyModal')">
+    <div class="panel-card">
+      <div class="panel-hdr">
+        <h3>🌿 حقيبة الأعشاب والخيمياء (Alchemy)</h3>
+        <button class="btn-hud" onclick="closeModal('alchemyModal')">✕</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="herb-box">🔥 عشبة التنين: <strong id="cntDragon">1</strong></div>
+        <div class="herb-box">❄️ لوتس الجليد: <strong id="cntLotus">1</strong></div>
+        <div class="herb-box">💠 جذر المانا: <strong id="cntManaRoot">1</strong></div>
+        <div class="herb-box">🧪 إكسير جاهز: <strong id="cntElixir">0</strong></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <button class="btn-hud glow" style="padding:9px;" onclick="craftElixir()">
+          ⚗️ دمج (1 عشبة تنين + 1 لوتس جليد) ➔ صنع إكسير الصقل (+60 XP)
+        </button>
+        <button class="btn-hud" style="padding:9px; border-color:#38bdf8;" onclick="drinkElixir()">
+          🧪 شرب الإكسير لرفع الصقل واستعادة الصحة والمانا بالكامل
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الطوائف -->
+  <div class="overlay-bg" id="sectModal" style="display:none;" onclick="if(event.target===this)closeModal('sectModal')">
+    <div class="panel-card">
+      <div class="panel-hdr">
+        <h3>🏯 اختر طائفتك القتالية</h3>
+        <button class="btn-hud" onclick="closeModal('sectModal')">✕</button>
+      </div>
+      <div class="core-option" onclick="joinSect('طائفة السيف السماوي')">
+        <h4>⚔️ طائفة السيف السماوي (Heavenly Sword Sect)</h4>
+        <p>تزيد قوة الهجوم بالسيف بنسبة +20% وتمنح تقنيات اختراق الدفاع.</p>
+      </div>
+      <div class="core-option" onclick="joinSect('طائفة الشيطان السماوي')">
+        <h4>🔥 طائفة الشيطان السماوي (Demonic Cult)</h4>
+        <p>تزيد قوة المهارات القتالية وتمنح مكافآت ذهب إضافية من الوحوش.</p>
+      </div>
+      <div class="core-option" onclick="joinSect('طائفة الخيمياء الخالدة')">
+        <h4>🌿 طائفة الخيمياء الخالدة (Immortal Alchemy Sect)</h4>
+        <p>تضاعف كمية الأعشاب المجمعة من الحقول وتسرّع صقل المانا.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة اللغات -->
+  <div class="overlay-bg" id="langModal" style="display:none;" onclick="if(event.target===this)closeModal('langModal')">
+    <div class="panel-card">
+      <div class="panel-hdr">
+        <h3>🌐 اختر اللغة</h3>
+        <button class="btn-hud" onclick="closeModal('langModal')">✕</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn-hud glow" onclick="setLang('ar','AR','rtl')">العربية</button>
+        <button class="btn-hud glow" onclick="setLang('ckb','CKB','rtl')">کوردی</button>
+        <button class="btn-hud glow" onclick="setLang('kmr','KMR','rtl')">بادینی</button>
+        <button class="btn-hud glow" onclick="setLang('tk','TK','ltr')">Türkmençe</button>
+        <button class="btn-hud glow" onclick="setLang('en','EN','ltr')">English</button>
+        <button class="btn-hud glow" onclick="setLang('syr','SYR','rtl')">ܣܘܪܝܝܐ</button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  // =========================================================================
-  // 1. بيانات الفئات السبع من الصورة 1 وإحصائياتها
-  // =========================================================================
-  const HERO_CLASSES = [
-    {
-      id: "knight", name: "فارس", icon: "🛡️",
-      subs: ["فارس النور", "رائد الترس", "محارب اللهب"],
-      stats: [88, 70, 75, 80, 92], // الهجوم، رشاقة، السيطرة، العملية، الدفاع
-      armor: 0x991b1b, trim: 0xfbbf24, weapon: 0xf59e0b
-    },
-    {
-      id: "rogue", name: "المتجولة", icon: "🗡️",
-      subs: ["قاتلة الظل", "سيدة الخناجر", "طيف الليل"],
-      stats: [92, 96, 68, 84, 60],
-      armor: 0x1e293b, trim: 0x38bdf8, weapon: 0x7dd3fc
-    },
-    {
-      id: "oracle", name: "العرافة", icon: "🔮",
-      subs: ["حكيمة النور", "ساحرة الجليد", "نجمة القدر"],
-      stats: [82, 74, 95, 92, 65],
-      armor: 0xf8fafc, trim: 0x38bdf8, weapon: 0xbae6fd
-    },
-    {
-      id: "barbarian", name: "البربري", icon: "🪓",
-      subs: ["محطم العظام", "سيد الفأس", "غضب الشمال"],
-      stats: [96, 62, 72, 70, 88],
-      armor: 0x451a03, trim: 0xef4444, weapon: 0xef4444
-    },
-    {
-      id: "dragon_knight", name: "فارسة التنين", icon: "🐉",
-      subs: ["لهب التنين", "حارسة السماء", "نصل البرق"],
-      stats: [90, 85, 80, 82, 82],
-      armor: 0x7f1d1d, trim: 0xf97316, weapon: 0xfb923c
-    },
-    {
-      id: "sniper", name: "قناص", icon: "🏹",
-      subs: ["صقر السماء", "رامي الرياح", "قناص الظلام"],
-      stats: [94, 90, 78, 85, 58],
-      armor: 0x064e3b, trim: 0x34d399, weapon: 0x6ee7b7
-    },
-    {
-      id: "soul_hunter", name: "صائدة الأرواح", icon: "💀",
-      subs: ["حصادة الأرواح", "ملكة الهاوية", "ساحرة الدم"],
-      stats: [91, 84, 92, 88, 66],
-      armor: 0x2e1065, trim: 0xc084fc, weapon: 0xe879f9
-    }
+  const REALMS = [
+    "مبتدئ الصقل (Qi Refining)",
+    "سيد المانا (Foundation)",
+    "خبير الفنون (Core Formation)",
+    "الملك السماوي (Nascent Soul)",
+    "الإمبراطور الأعلى (Supreme Emperor)"
   ];
 
-  let playerState = {
-    lang: "ar",
-    selectedClass: HERO_CLASSES[0],
-    subSpecIndex: 2,
-    skinColor: 0xf5d0b5,
-    hairColor: 0x090d16,
-    armorColor: 0x991b1b,
-    trimColor: 0xfbbf24,
-    weaponColor: 0xf59e0b,
-    lvl: 1,
-    cp: 301,
-    hp: 268,
-    maxHp: 268,
-    gold: 800,
-    gems: 400,
-    keys: 1,
+  let state = {
+    core: "nano",
+    sect: "بلا طائفة",
+    isNight: true,
+    level: 1,
+    xp: 0,
+    xpMax: 100,
+    hp: 100,
+    hpMax: 100,
+    mana: 100,
+    manaMax: 100,
+    gold: 50,
+    herbs: { dragon: 1, lotus: 1, manaRoot: 1, elixir: 0 },
     questKills: 0,
-    autoPlay: false,
-    inWorld: false
+    questTarget: 3,
+    slashAnim: 0,
+    ultAnim: 0,
+    meditating: false
   };
 
-  function showToast(msg) {
-    const t = document.getElementById("toastNote");
+  function toast(msg) {
+    const t = document.getElementById("floatToast");
     t.textContent = msg;
     t.style.opacity = "1";
-    clearTimeout(t._tm);
-    t._tm = setTimeout(() => { t.style.opacity = "0"; }, 2400);
+    clearTimeout(t._id);
+    t._id = setTimeout(() => { t.style.opacity = "0"; }, 2200);
+  }
+
+  function selectCoreType(type) {
+    state.core = type;
+    document.getElementById("opt_nano").classList.toggle("selected", type === "nano");
+    document.getElementById("opt_demon").classList.toggle("selected", type === "demon");
+  }
+
+  function startGameWorld() {
+    document.getElementById("coreSelectModal").style.display = "none";
+    document.getElementById("txtCoreBadge").textContent = state.core === "nano" ? "⚡ النانو ماشين" : "😈 الإمبراطور الشيطاني";
+    updateHUD();
+    toast("بدأت رحلتك في عالم المانهوا!");
+  }
+
+  function openModal(id) { document.getElementById(id).style.display = "flex"; }
+  function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+  function joinSect(name) {
+    state.sect = name;
+    document.getElementById("txtSectBadge").textContent = "🏯 " + name;
+    closeModal("sectModal");
+    toast("انضممت إلى: " + name);
+  }
+
+  function toggleDayNight() {
+    state.isNight = !state.isNight;
+    document.getElementById("btnTime").textContent = state.isNight ? "🌙 ليل" : "☀️ نهار";
+  }
+
+  function setLang(code, tag, dir) {
+    document.documentElement.dir = dir;
+    document.getElementById("txtLang").textContent = tag;
+    closeModal("langModal");
+    toast("تم تغيير اللغة: " + tag);
   }
 
   // =========================================================================
-  // 2. رسم مخطط الإحصائيات الخماسي (Radar Chart) المطابق للصورة 1
+  // 1. عالم اللعبة المفتوح (2D Canvas عالي السلاسة والوضوح)
   // =========================================================================
-  function drawRadarChart(stats) {
-    const c = document.getElementById("radarCanvas");
-    const ctx = c.getContext("2d");
-    const w = c.width, h = c.height;
-    const cx = w / 2, cy = h / 2 + 6;
-    const maxR = 82;
-    const labels = ["الهجوم", "رشاقة", "السيطرة", "العملية", "الدفاع"];
+  const canvas = document.getElementById("worldCanvas");
+  const ctx = canvas.getContext("2d");
 
-    ctx.clearRect(0, 0, w, h);
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
 
-    // رسم الشبكة الخماسية
-    for (let ring = 1; ring <= 4; ring++) {
-      const r = (maxR / 4) * ring;
-      ctx.beginPath();
-      for (let i = 0; i < 5; i++) {
-        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-        const x = cx + Math.cos(ang) * r;
-        const y = cy + Math.sin(ang) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+  const WORLD_SIZE = 2200;
+  const player = { x: 1100, y: 1100, r: 18, speed: 230, facingX: 1, facingY: 0 };
+
+  // مناطق العالم المفتوح
+  const ZONES = [
+    { name: "🏯 ساحة الطائفة ومعبد الصقل", x: 1100, y: 1100, r: 220, color: "rgba(139, 92, 246, 0.16)" },
+    { name: "🌿 حقل الأعشاب الروحية", x: 650, y: 850, r: 240, color: "rgba(16, 185, 129, 0.15)" },
+    { name: "👹 غابة الوحوش والزعماء", x: 1580, y: 1320, r: 290, color: "rgba(244, 63, 94, 0.15)" }
+  ];
+
+  // الوحوش والأعشاب في العالم
+  let monsters = [];
+  let worldHerbs = [];
+  let particles = [];
+
+  function spawnEntities() {
+    monsters = [];
+    for (let i = 0; i < 9; i++) {
+      monsters.push({
+        x: 1350 + Math.random() * 550,
+        y: 1050 + Math.random() * 550,
+        hp: 60 + i * 10,
+        maxHp: 60 + i * 10,
+        isBoss: i === 0,
+        name: i === 0 ? "ملك شياطين الظل (Boss)" : "وحش شيطاني",
+        hitFlash: 0
+      });
+    }
+
+    worldHerbs = [];
+    const types = ["dragon", "lotus", "manaRoot"];
+    for (let i = 0; i < 12; i++) {
+      worldHerbs.push({
+        x: 450 + Math.random() * 450,
+        y: 650 + Math.random() * 450,
+        type: types[i % 3]
+      });
+    }
+  }
+  spawnEntities();
+
+  // عصا التحكم اللمسية
+  const joyZone = document.getElementById("joyZone");
+  const joyStick = document.getElementById("joyStick");
+  let joyVec = { x: 0, y: 0 };
+  let joyActive = false;
+
+  function moveJoy(cx, cy) {
+    const r = joyZone.getBoundingClientRect();
+    let dx = cx - (r.left + r.width / 2);
+    let dy = cy - (r.top + r.height / 2);
+    const maxR = 34;
+    const d = Math.hypot(dx, dy);
+    if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+    joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+    joyVec.x = dx / maxR;
+    joyVec.y = dy / maxR;
+    if (d > 4) {
+      player.facingX = dx / d;
+      player.facingY = dy / d;
+      state.meditating = false;
+    }
+  }
+
+  joyZone.addEventListener("touchstart", e => { e.preventDefault(); joyActive = true; moveJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  joyZone.addEventListener("touchmove", e => { e.preventDefault(); if (joyActive) moveJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  const stopJoy = () => { joyActive = false; joyVec = { x: 0, y: 0 }; joyStick.style.transform = "translate(0,0)"; };
+  joyZone.addEventListener("touchend", stopJoy);
+
+  // =========================================================================
+  // 2. القتال، الصقل، ودمج الأعشاب
+  // =========================================================================
+  function addParticles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 120;
+      particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.5, color });
+    }
+  }
+
+  function gainXP(amount) {
+    state.xp += amount;
+    while (state.xp >= state.xpMax) {
+      state.xp -= state.xpMax;
+      state.level++;
+      state.xpMax = Math.round(state.xpMax * 1.35);
+      state.hpMax += 25;
+      state.manaMax += 25;
+      state.hp = state.hpMax;
+      state.mana = state.manaMax;
+      addParticles(player.x, player.y, "#e879f9", 24);
+      toast(`⚡ اختراق! وصلت إلى المستوى ${state.level}!`);
+    }
+    updateHUD();
+  }
+
+  function performSlash() {
+    state.meditating = false;
+    state.slashAnim = 0.25;
+    const baseDmg = (state.core === "demon" ? 34 : 26) + state.level * 6;
+    const sectBonus = state.sect.includes("السيف") ? 1.2 : 1.0;
+    const dmg = Math.round(baseDmg * sectBonus);
+
+    let hitAny = false;
+    monsters.forEach(m => {
+      const dist = Math.hypot(m.x - player.x, m.y - player.y);
+      if (dist < 105) {
+        hitAny = true;
+        m.hp -= dmg;
+        m.hitFlash = 0.2;
+        addParticles(m.x, m.y, state.core === "nano" ? "#38bdf8" : "#f43f5e", 10);
       }
-      ctx.closePath();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-      ctx.lineWidth = 1.5;
+    });
+
+    if (!hitAny) {
+      addParticles(player.x + player.facingX * 45, player.y + player.facingY * 45, "#c084fc", 6);
+    }
+    cleanupDeadMonsters();
+  }
+
+  function castCoreUltimate() {
+    if (state.mana < 25) return toast("المانا غير كافية! اجلس للصقل 🧘");
+    state.mana -= 25;
+    state.ultAnim = 0.45;
+    const dmg = (state.core === "demon" ? 75 : 65) + state.level * 12;
+    addParticles(player.x, player.y, state.core === "nano" ? "#0ea5e9" : "#e11d48", 28);
+
+    monsters.forEach(m => {
+      if (Math.hypot(m.x - player.x, m.y - player.y) < 185) {
+        m.hp -= dmg;
+        m.hitFlash = 0.3;
+      }
+    });
+    toast(state.core === "nano" ? "⚡ تفريغ النانو البرقي!" : "😈 انفجار هالة الإمبراطور الشيطاني!");
+    cleanupDeadMonsters();
+    updateHUD();
+  }
+
+  function cleanupDeadMonsters() {
+    const before = monsters.length;
+    monsters = monsters.filter(m => {
+      if (m.hp <= 0) {
+        gainXP(m.isBoss ? 90 : 35);
+        state.gold += m.isBoss ? 60 : 15;
+        if (state.core === "demon") state.hp = Math.min(state.hpMax, state.hp + 15);
+        state.questKills++;
+        if (state.questKills >= state.questTarget) {
+          state.questKills = 0;
+          state.questTarget += 2;
+          state.gold += 40;
+          toast("🎉 أتممت مهمة الطائفة! (+40 ذهب)");
+        }
+        return false;
+      }
+      return true;
+    });
+    if (monsters.length === 0) spawnEntities();
+    updateHUD();
+  }
+
+  function meditateCultivate() {
+    state.meditating = !state.meditating;
+    toast(state.meditating ? "🧘 بدأت جلسة صقل المانا..." : "أنهيت جلسة الصقل.");
+  }
+
+  function harvestNearestHerb() {
+    let foundIdx = -1;
+    worldHerbs.forEach((h, idx) => {
+      if (Math.hypot(h.x - player.x, h.y - player.y) < 85) foundIdx = idx;
+    });
+    if (foundIdx === -1) return toast("اقترب من حقل الأعشاب الروحية 🌿 لجمعها.");
+
+    const h = worldHerbs.splice(foundIdx, 1)[0];
+    const mult = state.sect.includes("الخيمياء") ? 2 : 1;
+    state.herbs[h.type] += mult;
+    addParticles(h.x, h.y, "#34d399", 14);
+    toast(`🌿 جمعت عشبة نادرة (+${mult})!`);
+    if (worldHerbs.length < 4) spawnEntities();
+    updateHUD();
+  }
+
+  function craftElixir() {
+    if (state.herbs.dragon < 1 || state.herbs.lotus < 1) {
+      return toast("تحتاج 1 عشبة تنين + 1 لوتس جليد للدمج!");
+    }
+    state.herbs.dragon--;
+    state.herbs.lotus--;
+    state.herbs.elixir++;
+    updateHUD();
+    toast("⚗️ نجح الدمج! صنعت إكسير الصقل الروحي.");
+  }
+
+  function drinkElixir() {
+    if (state.herbs.elixir < 1) return toast("لا تملك إكسيراً جاهزاً بعد.");
+    state.herbs.elixir--;
+    state.hp = state.hpMax;
+    state.mana = state.manaMax;
+    gainXP(60);
+    toast("🧪 شربت الإكسير! ارتفعت طاقتك وصقلك (+60 XP).");
+  }
+
+  function updateHUD() {
+    document.getElementById("txtHp").textContent = `${Math.round(state.hp)}/${state.hpMax}`;
+    document.getElementById("barHp").style.width = `${(state.hp / state.hpMax) * 100}%`;
+    document.getElementById("txtMana").textContent = `${Math.round(state.mana)}/${state.manaMax}`;
+    document.getElementById("barMana").style.width = `${(state.mana / state.manaMax) * 100}%`;
+    document.getElementById("txtLvl").textContent = `Lv.${state.level}`;
+    document.getElementById("barXp").style.width = `${(state.xp / state.xpMax) * 100}%`;
+    const rIdx = Math.min(REALMS.length - 1, Math.floor((state.level - 1) / 2));
+    document.getElementById("txtRealm").textContent = REALMS[rIdx];
+    document.getElementById("txtGold").textContent = `🪙 ${state.gold}`;
+    document.getElementById("txtQuest").textContent = `📜 المهمة: اهزم الوحوش (${state.questKills}/${state.questTarget})`;
+
+    document.getElementById("cntDragon").textContent = state.herbs.dragon;
+    document.getElementById("cntLotus").textContent = state.herbs.lotus;
+    document.getElementById("cntManaRoot").textContent = state.herbs.manaRoot;
+    document.getElementById("cntElixir").textContent = state.herbs.elixir;
+  }
+
+  // =========================================================================
+  // 3. حلقة الرسم والتحديث
+  // =========================================================================
+  let lastTime = performance.now();
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    // حركة اللاعب
+    if (Math.hypot(joyVec.x, joyVec.y) > 0.05) {
+      player.x = Math.max(80, Math.min(WORLD_SIZE - 80, player.x + joyVec.x * player.speed * dt));
+      player.y = Math.max(80, Math.min(WORLD_SIZE - 80, player.y + joyVec.y * player.speed * dt));
+    }
+
+    // استعادة المانا أثناء الصقل أو النانو
+    if (state.meditating) {
+      state.mana = Math.min(state.manaMax, state.mana + 18 * dt);
+      state.hp = Math.min(state.hpMax, state.hp + 10 * dt);
+      gainXP(4 * dt);
+    } else if (state.core === "nano") {
+      state.mana = Math.min(state.manaMax, state.mana + 4 * dt);
+    }
+
+    if (state.slashAnim > 0) state.slashAnim -= dt;
+    if (state.ultAnim > 0) state.ultAnim -= dt;
+
+    // حركة الوحوش البسيطة
+    monsters.forEach(m => {
+      if (m.hitFlash > 0) m.hitFlash -= dt;
+      const dx = player.x - m.x;
+      const dy = player.y - m.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 260 && d > 36) {
+        m.x += (dx / d) * 65 * dt;
+        m.y += (dy / d) * 65 * dt;
+      } else if (d <= 36) {
+        state.hp = Math.max(10, state.hp - 8 * dt);
+      }
+    });
+
+    particles = particles.filter(p => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      return p.life > 0;
+    });
+
+    // الكاميرا تتبع اللاعب
+    const camX = player.x - canvas.width / 2;
+    const camY = player.y - canvas.height / 2;
+
+    ctx.fillStyle = state.isNight ? "#070b19" : "#16263b";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.translate(-camX, -camY);
+
+    // شبكة الأرضية
+    ctx.strokeStyle = state.isNight ? "rgba(139, 92, 246, 0.1)" : "rgba(255, 255, 255, 0.08)";
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx <= WORLD_SIZE; gx += 80) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, WORLD_SIZE); ctx.stroke();
+    }
+    for (let gy = 0; gy <= WORLD_SIZE; gy += 80) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(WORLD_SIZE, gy); ctx.stroke();
+    }
+
+    // المناطق
+    ZONES.forEach(z => {
+      ctx.fillStyle = z.color;
+      ctx.beginPath();
+      ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(z.name, z.x, z.y - z.r + 24);
+    });
+
+    // الأعشاب
+    worldHerbs.forEach(h => {
+      ctx.fillStyle = h.type === "dragon" ? "#f97316" : h.type === "lotus" ? "#38bdf8" : "#a855f7";
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("🌿", h.x, h.y + 4);
+    });
+
+    // الوحوش
+    monsters.forEach(m => {
+      ctx.fillStyle = m.hitFlash > 0 ? "#fff" : (m.isBoss ? "#e11d48" : "#9333ea");
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.isBoss ? 26 : 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(m.name, m.x, m.y - (m.isBoss ? 32 : 22));
+    });
+
+    // هالة الصقل أو المهارة حول البطل
+    if (state.meditating || state.ultAnim > 0) {
+      ctx.strokeStyle = state.core === "nano" ? "#38bdf8" : "#f43f5e";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, state.ultAnim > 0 ? 150 : 42 + Math.sin(now * 0.008) * 6, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // رسم مضلع قوة الفئة باللون السماوي المتوهج
+    // البطل
+    ctx.fillStyle = state.core === "nano" ? "#0ea5e9" : "#e11d48";
     ctx.beginPath();
-    for (let i = 0; i < 5; i++) {
-      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-      const valR = maxR * (stats[i] / 100);
-      const x = cx + Math.cos(ang) * valR;
-      const y = cy + Math.sin(ang) * valR;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fillStyle = "rgba(56, 189, 248, 0.32)";
+    ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#38bdf8";
+    ctx.strokeStyle = "#fff";
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // أسماء المحاور الخمسة
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "bold 18px sans-serif";
-    ctx.textAlign = "center";
-    for (let i = 0; i < 5; i++) {
-      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-      const lx = cx + Math.cos(ang) * (maxR + 24);
-      const ly = cy + Math.sin(ang) * (maxR + 18);
-      ctx.fillText(labels[i], lx, ly);
+    // ضربة السيف
+    if (state.slashAnim > 0) {
+      ctx.strokeStyle = state.core === "nano" ? "#7dd3fc" : "#fda4af";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      const baseAng = Math.atan2(player.facingY, player.facingX);
+      ctx.arc(player.x, player.y, 58, baseAng - 0.9, baseAng + 0.9);
+      ctx.stroke();
     }
-  }
 
-  // تعبئة قائمة الفئات السبع
-  function initCreationUI() {
-    const list = document.getElementById("classWheelList");
-    list.innerHTML = HERO_CLASSES.map(cls => `
-      <div class="class-node ${cls.id === playerState.selectedClass.id ? 'active' : ''}" onclick="selectHeroClass('${cls.id}')">
-        <div class="class-orb-icon">${cls.icon}</div>
-        <span>${cls.name}</span>
-      </div>
-    `).join("");
-
-    const cls = playerState.selectedClass;
-    document.getElementById("selectedClassTitle").textContent = cls.name;
-    document.getElementById("subclassesRow").innerHTML = cls.subs.map((s, idx) => `
-      <div class="sub-spec ${idx === playerState.subSpecIndex ? 'active' : ''}" onclick="playerState.subSpecIndex=${idx};initCreationUI()">
-        <div class="sub-spec-circle">${cls.icon}</div>
-        <span>${s}</span>
-      </div>
-    `).join("");
-
-    drawRadarChart(cls.stats);
-  }
-
-  function selectHeroClass(id) {
-    const cls = HERO_CLASSES.find(c => c.id === id);
-    if (!cls) return;
-    playerState.selectedClass = cls;
-    playerState.armorColor = cls.armor;
-    playerState.trimColor = cls.trim;
-    playerState.weaponColor = cls.weapon;
-    updateHero3DMaterials();
-    initCreationUI();
-  }
-
-  function setHeroStyle(part, c1, c2) {
-    if (part === "armor") {
-      playerState.armorColor = c1;
-      if (c2) playerState.trimColor = c2;
-    } else if (part === "skin") {
-      playerState.skinColor = c1;
-    } else if (part === "hair") {
-      playerState.hairColor = c1;
-    }
-    updateHero3DMaterials();
-  }
-
-  // =========================================================================
-  // 3. محرك Three.js ثلاثي الأبعاد (منصات فالهالا الذهبية + الشخصيات المفصلة)
-  // =========================================================================
-  const canvas = document.getElementById("threeCanvas");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b1324);
-  scene.fog = new THREE.FogExp2(0x162238, 0.011);
-
-  const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 250);
-
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  // إضاءة فالهالا الذهبية والسماوية
-  scene.add(new THREE.HemisphereLight(0xfef3c7, 0x1e293b, 0.95));
-  const sunLight = new THREE.DirectionalLight(0xffedd5, 1.3);
-  sunLight.position.set(30, 55, 30);
-  sunLight.castShadow = true;
-  scene.add(sunLight);
-
-  // ================= بناء معمار فالهالا المعلق فوق السحب (مطابق للصورة 3) =================
-  const worldGroup = new THREE.Group();
-  worldGroup.visible = false; // يظهر عند دخول اللعبة
-  scene.add(worldGroup);
-
-  // بحر السحب الذهبي والرمادي أسفل المنصات
-  const cloudSea = new THREE.Mesh(
-    new THREE.PlaneGeometry(280, 280),
-    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.95 })
-  );
-  cloudSea.rotation.x = -Math.PI / 2;
-  cloudSea.position.y = -3.5;
-  worldGroup.add(cloudSea);
-
-  // مواد معمار فالهالا (حجر السبج الداكن + الذهب الملكي + خطوط الرون السماوية)
-  const obsidianMat = new THREE.MeshStandardMaterial({ color: 0x1e2433, roughness: 0.45, metalness: 0.35 });
-  const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.25, metalness: 0.75 });
-  const cyanRuneMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-
-  // المنصة المركزية في فالهالا (كما في الصورة 3 تماماً)
-  const mainPlatform = new THREE.Mesh(new THREE.BoxGeometry(24, 1.6, 24), obsidianMat);
-  mainPlatform.position.set(0, -0.8, 0);
-  worldGroup.add(mainPlatform);
-
-  // الإطار الذهبي وخطوط الطاقة السماوية المضيئة على الأرضية
-  const goldBorder = new THREE.Mesh(new THREE.BoxGeometry(24.6, 0.4, 24.6), goldTrimMat);
-  goldBorder.position.set(0, -0.15, 0);
-  worldGroup.add(goldBorder);
-
-  const innerFloor = new THREE.Mesh(new THREE.BoxGeometry(22.5, 0.45, 22.5), obsidianMat);
-  innerFloor.position.set(0, -0.12, 0);
-  worldGroup.add(innerFloor);
-
-  // خطوط الرون السماوية المتقاطعة في منتصف المنصة
-  const runeLine1 = new THREE.Mesh(new THREE.BoxGeometry(21, 0.48, 0.35), cyanRuneMat);
-  const runeLine2 = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.48, 21), cyanRuneMat);
-  worldGroup.add(runeLine1, runeLine2);
-
-  // مشاعل الطاقة الكروية الزرقاء على زوايا المنصة (مطابقة للصورة 3)
-  [[-10.5, -10.5], [10.5, -10.5], [-10.5, 10.5], [10.5, 10.5]].forEach(([bx, bz]) => {
-    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 2.2, 8), goldTrimMat);
-    ped.position.set(bx, 1.1, bz);
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 16), cyanRuneMat);
-    orb.position.set(bx, 2.9, bz);
-    worldGroup.add(ped, orb);
-  });
-
-  // الجسور الذهبية الممتدة إلى المناطق الأخرى (الشمال: ساحة الزعماء | الشرق: المطعم والحانة | الغرب: جبال الوحوش)
-  const northBridge = new THREE.Mesh(new THREE.BoxGeometry(8, 0.8, 28), obsidianMat);
-  northBridge.position.set(0, -0.4, -24);
-  const eastBridge = new THREE.Mesh(new THREE.BoxGeometry(26, 0.8, 7), obsidianMat);
-  eastBridge.position.set(24, -0.4, 0);
-  const westBridge = new THREE.Mesh(new THREE.BoxGeometry(26, 0.8, 7), obsidianMat);
-  westBridge.position.set(-24, -0.4, 0);
-  worldGroup.add(northBridge, eastBridge, westBridge);
-
-  // منصة ساحة الزعماء الشمالية + البوابة المخفية
-  const bossPlatform = new THREE.Mesh(new THREE.CylinderGeometry(14, 13, 1.5, 16), obsidianMat);
-  bossPlatform.position.set(0, -0.75, -44);
-  worldGroup.add(bossPlatform);
-
-  const secretGate = new THREE.Mesh(
-    new THREE.TorusGeometry(2.6, 0.25, 12, 24),
-    new THREE.MeshBasicMaterial({ color: 0xa855f7 })
-  );
-  secretGate.position.set(9, 2.8, -46);
-  worldGroup.add(secretGate);
-
-  // منصة المطعم والحانة الشرقية
-  const tavernPlatform = new THREE.Mesh(new THREE.BoxGeometry(16, 1.2, 16), obsidianMat);
-  tavernPlatform.position.set(42, -0.6, 0);
-  const tavernRoof = new THREE.Mesh(new THREE.ConeGeometry(11, 4, 4), goldTrimMat);
-  tavernRoof.position.set(42, 7.5, 0);
-  tavernRoof.rotation.y = Math.PI / 4;
-  worldGroup.add(tavernPlatform, tavernRoof);
-
-  // منصة جبال الصقيع الغربية
-  const mountainPlatform = new THREE.Mesh(new THREE.BoxGeometry(18, 1.2, 22), obsidianMat);
-  mountainPlatform.position.set(-42, -0.6, 0);
-  worldGroup.add(mountainPlatform);
-  [[-46, -6, 7], [-45, 7, 8], [-38, -8, 5]].forEach(([mx, mz, mh]) => {
-    const peak = new THREE.Mesh(new THREE.ConeGeometry(mh * 0.7, mh * 1.6, 6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-    peak.position.set(mx, mh * 0.8, mz);
-    worldGroup.add(peak);
-  });
-
-  // =========================================================================
-  // 4. بناء مجسم البطل عالي التفاصيل (درع، أكتاف مجنحة، عباءة، سيف متوهج)
-  // =========================================================================
-  function buildValhallaHeroRig() {
-    const root = new THREE.Group();
-
-    const skinMat = new THREE.MeshStandardMaterial({ color: playerState.skinColor, roughness: 0.45 });
-    const armorMat = new THREE.MeshStandardMaterial({ color: playerState.armorColor, roughness: 0.3, metalness: 0.65 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: playerState.trimColor, emissive: playerState.trimColor, emissiveIntensity: 0.35, metalness: 0.8 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: playerState.hairColor, roughness: 0.6 });
-    const capeMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, side: THREE.DoubleSide, roughness: 0.7 });
-
-    // الجذع والدرع الصدري
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.35, 0.52), armorMat);
-    torso.position.y = 1.68;
-    root.add(torso);
-
-    const chestEmblem = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.42, 0.58), trimMat);
-    chestEmblem.position.y = 1.9;
-    root.add(chestEmblem);
-
-    // دروع الأكتاف المجنحة (Pauldrons مثل الصورة 1)
-    const pauldronL = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 5), trimMat);
-    pauldronL.position.set(-0.78, 2.28, 0);
-    pauldronL.rotation.z = 0.55;
-    const pauldronR = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 5), trimMat);
-    pauldronR.position.set(0.78, 2.28, 0);
-    pauldronR.rotation.z = -0.55;
-    root.add(pauldronL, pauldronR);
-
-    // العباءة الملكية الخلفية (Flowing Cape مثل الصورة 1 و 3)
-    const cape = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.85), capeMat);
-    cape.position.set(0, 1.45, -0.34);
-    cape.rotation.x = 0.18;
-    root.add(cape);
-
-    // الرأس والوجه والشعر
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.64, 0.58), skinMat);
-    head.position.y = 2.72;
-    root.add(head);
-
-    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.34, 0.64), hairMat);
-    hair.position.y = 3.0;
-    root.add(hair);
-
-    // الأذرع والسيف الأسطوري المتوهج
-    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.1, 0.3), armorMat);
-    armL.position.set(-0.68, 1.7, 0);
-    const armR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.1, 0.3), armorMat);
-    armR.position.set(0.68, 1.7, 0);
-    root.add(armL, armR);
-
-    const weaponMat = new THREE.MeshStandardMaterial({
-      color: playerState.weaponColor,
-      emissive: playerState.weaponColor,
-      emissiveIntensity: 0.65
+    // الجزيئات
+    particles.forEach(p => {
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, p.life * 2);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+      ctx.fill();
     });
-    const sword = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 0.28), weaponMat);
-    sword.position.set(0, -1.0, 0.75);
-    sword.rotation.x = Math.PI / 2.3;
-    armR.add(sword);
+    ctx.globalAlpha = 1;
 
-    // الأرجل
-    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.05, 0.36), armorMat);
-    legL.position.set(-0.25, 0.52, 0);
-    const legR = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.05, 0.36), armorMat);
-    legR.position.set(0.25, 0.52, 0);
-    root.add(legL, legR);
-
-    return { root, cape, armL, armR, legL, legR, skinMat, armorMat, trimMat, hairMat, weaponMat };
+    ctx.restore();
+    updateHUD();
   }
 
-  const heroRig = buildValhallaHeroRig();
-  heroRig.root.position.set(0, 0, 2);
-  scene.add(heroRig.root);
-
-  function updateHero3DMaterials() {
-    heroRig.skinMat.color.setHex(playerState.skinColor);
-    heroRig.armorMat.color.setHex(playerState.armorColor);
-    heroRig.trimMat.color.setHex(playerState.trimColor);
-    heroRig.trimMat.emissive.setHex(playerState.trimColor);
-    heroRig.hairMat.color.setHex(playerState.hairColor);
-    heroRig.weaponMat.color.setHex(playerState.weaponColor);
-    heroRig.weaponMat.emissive.setHex(playerState.weaponColor);
-  }
-
-  // تدوير البطل بالإصبع في شاشة إنشاء الشخصية
-  let isDraggingPreview = false;
-  let prevDragX = 0;
-  canvas.addEventListener("touchstart", e => {
-    if (!playerState.inWorld) {
-      isDraggingPreview = true;
-      prevDragX = e.touches[0].clientX;
-    }
-  });
-  canvas.addEventListener("touchmove", e => {
-    if (!playerState.inWorld && isDraggingPreview) {
-      const dx = e.touches[0].clientX - prevDragX;
-      prevDragX = e.touches[0].clientX;
-      heroRig.root.rotation.y += dx * 0.015;
-    }
-  });
-  canvas.addEventListener("touchend", () => { isDraggingPreview = false; });
-
-  function enterValhallaWorld() {
-    document.getElementById("creationScreen").style.display = "none";
-    document.getElementById("gameHud").style.display = "block";
-    document.getElementById("hudClassIcon").textContent = playerState.selectedClass.icon;
-    worldGroup.visible = true;
-    playerState.inWorld = true;
-    heroRig.root.position.set(0, 0, 2);
-    heroRig.root.rotation.y = Math.PI;
-    spawnWorldMonsters();
-    showToast(`مرحباً بك في فالهالا أيها ${playerState.selectedClass.name}!`);
-  }
-
-  // =========================================================================
-  // 5. الوحوش والزعماء في عالم فالهالا
-  // =========================================================================
-  const worldMonsters = [];
-
-  function spawnMonster(cfg) {
-    const m = buildValhallaHeroRig();
-    m.armorMat.color.setHex(cfg.armor);
-    m.trimMat.color.setHex(cfg.trim);
-    m.trimMat.emissive.setHex(cfg.trim);
-    m.skinMat.color.setHex(cfg.skin);
-    m.weaponMat.color.setHex(cfg.weapon);
-    m.root.scale.set(cfg.scale, cfg.scale, cfg.scale);
-    m.root.position.set(cfg.x, 0, cfg.z);
-    worldGroup.add(m.root);
-
-    worldMonsters.push({
-      name: cfg.name,
-      isBoss: cfg.isBoss || false,
-      homeX: cfg.x,
-      homeZ: cfg.z,
-      hp: cfg.hp,
-      maxHp: cfg.hp,
-      gold: cfg.gold,
-      rig: m,
-      hitFlash: 0,
-      dead: false,
-      respawn: 0
-    });
-  }
-
-  function spawnWorldMonsters() {
-    // وحوش في جبال الصقيع الغربية
-    spawnMonster({ name: "ذئب الصقيع الجبلي", x: -38, z: -4, hp: 320, gold: 150, scale: 1.05, skin: 0x334155, armor: 0x0f172a, trim: 0x38bdf8, weapon: 0x7dd3fc });
-    spawnMonster({ name: "عملاق الجليد المتمرد", x: -44, z: 5, hp: 480, gold: 220, scale: 1.2, skin: 0x475569, armor: 0x1e293b, trim: 0x0ea5e9, weapon: 0x38bdf8 });
-    // حارس على الجسر الشمالي
-    spawnMonster({ name: "حارس بوابة فالهالا", x: 0, z: -22, hp: 400, gold: 180, scale: 1.1, skin: 0x7f1d1d, armor: 0x18181b, trim: 0xf59e0b, weapon: 0xfbbf24 });
-    // الزعيم العملاق في الساحة الشمالية
-    spawnMonster({ name: "👑 أودين المظلم: سيد فالهالا", isBoss: true, x: 0, z: -44, hp: 2200, gold: 1000, scale: 1.85, skin: 0x1e1b4b, armor: 0x090d16, trim: 0xf43f5e, weapon: 0xf43f5e });
-  }
-
-  // =========================================================================
-  // 6. عصا التحكم والقتال اليدوي / التلقائي
-  // =========================================================================
-  const joyArea = document.getElementById("joyArea");
-  const joyStick = document.getElementById("joyStick");
-  let joyVec = { x: 0, z: 0 };
-  let joyDown = false;
-
-  function moveJoy(cx, cy) {
-    const r = joyArea.getBoundingClientRect();
-    let dx = cx - (r.left + r.width / 2);
-    let dy = cy - (r.top + r.height / 2);
-    const max = 38;
-    const d = Math.hypot(dx, dy);
-    if (d > max) { dx = (dx / d) * max; dy = (dy / d) * max; }
-    joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
-    joyVec.x = dx / max;
-    joyVec.z = dy / max;
-    if (playerState.autoPlay && d > 8) toggleAutoPlay(false);
-  }
-
-  joyArea.addEventListener("touchstart", e => { e.preventDefault(); joyDown = true; moveJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-  joyArea.addEventListener("touchmove", e => { e.preventDefault(); if (joyDown) moveJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-  const endJoy = () => { joyDown = false; joyVec = { x: 0, z: 0 }; joyStick.style.transform = "translate(0,0)"; };
-  joyArea.addEventListener("touchend", endJoy);
-
-  let swingTimer = 0;
-
-  function getNearestMonster(range = 999) {
-    let best = null, bestD = range;
-    worldMonsters.forEach(m => {
-      if (m.dead) return;
-      const d = Math.hypot(m.rig.root.position.x - heroRig.root.position.x, m.rig.root.position.z - heroRig.root.position.z);
-      if (d < bestD) { bestD = d; best = m; }
-    });
-    return { monster: best, dist: bestD };
-  }
-
-  function basicAttack() {
-    swingTimer = 0.26;
-    const { monster } = getNearestMonster(4.8);
-    if (!monster) return;
-    const dx = monster.rig.root.position.x - heroRig.root.position.x;
-    const dz = monster.rig.root.position.z - heroRig.root.position.z;
-    heroRig.root.rotation.y = Math.atan2(dx, dz);
-    damageMonster(monster, Math.round(playerState.cp * 0.35));
-  }
-
-  function castHeroSkill(num) {
-    swingTimer = 0.34;
-    const { monster } = getNearestMonster(6.5);
-    if (!monster) return showToast("اقترب من الوحوش لتنفيذ المهارة!");
-    damageMonster(monster, Math.round(playerState.cp * (num === 1 ? 0.75 : 1.15)));
-    showToast(num === 1 ? "🔥 ضربة اللهب الملكي!" : "⚡ صاعقة فالهالا!");
-  }
-
-  function dashHero() {
-    const ang = heroRig.root.rotation.y;
-    heroRig.root.position.x += Math.sin(ang) * 4.2;
-    heroRig.root.position.z += Math.cos(ang) * 4.2;
-  }
-
-  function damageMonster(m, dmg) {
-    m.hp -= dmg;
-    m.hitFlash = 0.16;
-    if (m.hp <= 0) {
-      m.hp = 0;
-      m.dead = true;
-      m.respawn = 6.0;
-      m.rig.root.visible = false;
-      playerState.gold += m.gold;
-      playerState.cp += m.isBoss ? 120 : 28;
-      playerState.lvl += m.isBoss ? 2 : 1;
-      playerState.maxHp += 45;
-      playerState.hp = playerState.maxHp;
-      playerState.questKills++;
-      document.getElementById("questDescTxt").textContent = `اقضِ على وحوش فالهالا (${Math.min(3, playerState.questKills)}/3)`;
-      if (playerState.questKills === 3) {
-        playerState.gems += 150;
-        showToast("أكملت مهمة ملحمة الأبطال! +150 جوهرة!");
-      } else {
-        showToast(`قضيت على ${m.name}! +${m.gold} ذهب | القوة +28`);
-      }
-    }
-  }
-
-  function toggleAutoPlay(force) {
-    playerState.autoPlay = typeof force === "boolean" ? force : !playerState.autoPlay;
-    const btn = document.getElementById("btnAutoSwitch");
-    btn.textContent = playerState.autoPlay ? "🤖 تلقائي: يعمل الآن" : "🤖 تلقائي: متوقف (يدوي)";
-    btn.classList.toggle("active", playerState.autoPlay);
-  }
-
-  function autoNavigateQuest() {
-    toggleAutoPlay(true);
-    showToast("تم تفعيل التوجه التلقائي نحو الوحوش!");
-  }
-
-  function sendChatMsg() {
-    const inp = document.getElementById("chatInput");
-    const txt = inp.value.trim();
-    if (!txt) return;
-    inp.value = "";
-    const box = document.getElementById("chatLinesBox");
-    box.innerHTML += `<div><span class="chat-badge">دولتنا</span> <b>إبراهيم:</b> ${txt}</div>`;
-    box.scrollTop = box.scrollHeight;
-  }
-
-  // =========================================================================
-  // 7. القوائم (الخريطة، النمو، الحقيبة، الصناديق، المراحل المخفية)
-  // =========================================================================
-  function openPopup(type) {
-    const ov = document.getElementById("popupOverlay");
-    const title = document.getElementById("popupTitle");
-    const body = document.getElementById("popupBody");
-    ov.style.display = "flex";
-
-    if (type === "zones") {
-      title.textContent = "🗺️ مناطق عالم فالهالا المفتوح";
-      body.innerHTML = `
-        <div class="item-card"><div><h4>🏛️ ساحة معبد فالهالا الرئيسية</h4><p>المنصة الذهبية المركزية</p></div><button class="gold-btn" onclick="teleportTo(0, 2)">انتقال</button></div>
-        <div class="item-card"><div><h4>⛰️ جبال الصقيع والوحوش</h4><p>موطن ذئاب الصقيع وعمالقة الجليد</p></div><button class="gold-btn blue" onclick="teleportTo(-34, 0)">انتقال</button></div>
-        <div class="item-card"><div><h4>🍜 حانة ومطعم فالهالا</h4><p>تناول الطعام لزيادة القوة (CP) والصحة</p></div><button class="gold-btn green" onclick="teleportTo(38, 0)">انتقال</button></div>
-        <div class="item-card"><div><h4>👑 عرش أودين والبوابة المخفية</h4><p>ساحة الزعيم العملاق في الشمال</p></div><button class="gold-btn purple" onclick="teleportTo(0, -34)">انتقال</button></div>
-      `;
-    } else if (type === "growth") {
-      title.textContent = "📖 النمو وتطوير القوة (CP)";
-      body.innerHTML = `
-        <div class="item-card"><div><h4>⚔️ صقل السلاح الملكي</h4><p>يزيد القوة +65 فوراً</p></div><button class="gold-btn" ${playerState.gold < 200 ? 'disabled' : ''} onclick="upgradeCp(200, 65)">🪙 200</button></div>
-        <div class="item-card"><div><h4>🛡️ تعزيز درع فالهالا</h4><p>يزيد القوة +140 والصحة +150</p></div><button class="gold-btn blue" ${playerState.gold < 450 ? 'disabled' : ''} onclick="upgradeCp(450, 140)">🪙 450</button></div>
-      `;
-    } else if (type === "bag") {
-      title.textContent = "🎒 الحقيبة والهيئات";
-      body.innerHTML = `
-        <div class="item-card"><div><h4>🛡️ درع فالهالا القرمزي</h4><p>درع الفارس الملكي</p></div><button class="gold-btn" onclick="setHeroStyle('armor',0x991b1b,0xfbbf24);closePopup()">تجهيز</button></div>
-        <div class="item-card"><div><h4>🌑 درع سليل الظلام</h4><p>درع النخبة الأسطوري</p></div><button class="gold-btn purple" onclick="setHeroStyle('armor',0x1e1b4b,0xc084fc);closePopup()">تجهيز</button></div>
-        <div class="item-card"><div><h4>🍲 وليمة فالهالا (في الحقيبة)</h4><p>تعيد الصحة 100% + تزيد القوة +40</p></div><button class="gold-btn green" onclick="playerState.hp=playerState.maxHp;playerState.cp+=40;closePopup();showToast('استعدت صحتك وزادت قوتك +40!')">استخدام</button></div>
-      `;
-    } else if (type === "chests") {
-      title.textContent = "🎁 صناديق كنوز فالهالا";
-      body.innerHTML = `
-        <div class="item-card"><div><h4>📦 صندوق فالهالا الخشبي</h4><p>يمنح ذهباً ومفاتيح مراحل مخفية 🗝️</p></div><button class="gold-btn" ${playerState.gold < 250 ? 'disabled' : ''} onclick="playerState.gold-=250;playerState.keys++;closePopup();showToast('حصلت على +1 مفتاح سري 🗝️!')">🪙 250</button></div>
-        <div class="item-card"><div><h4>👑 صندوق الآلهة الذهبي</h4><p>يمنح +250 قوة (CP) ودرع النور</p></div><button class="gold-btn purple" ${playerState.gems < 150 ? 'disabled' : ''} onclick="playerState.gems-=150;playerState.cp+=250;setHeroStyle('armor',0xf8fafc,0x38bdf8);closePopup();showToast('حصلت على درع النور +250 قوة!')">💎 150</button></div>
-      `;
-    } else if (type === "secrets") {
-      title.textContent = "🔮 المرحلة المخفية: عرش التنين الخالد";
-      body.innerHTML = `
-        <div class="item-card">
-          <div><h4>🔮 استدعاء زعيم العالم المخفي</h4><p>يتطلب 1 مفتاح سري 🗝️ • الجائزة: +500 قوة و 300 جوهرة</p></div>
-          <button class="gold-btn purple" ${playerState.keys < 1 ? 'disabled' : ''} onclick="enterSecretBoss()">🗝️ 1 دخول</button>
-        </div>
-      `;
-    } else if (type === "lang") {
-      title.textContent = "🌐 اختر اللغة";
-      body.innerHTML = `
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="gold-btn" onclick="setLang('ar','العربية')">العربية</button>
-          <button class="gold-btn" onclick="setLang('ckb','کوردی')">کوردی</button>
-          <button class="gold-btn" onclick="setLang('kmr','بادینی')">بادینی</button>
-          <button class="gold-btn" onclick="setLang('tk','Türkmençe')">Türkmençe</button>
-          <button class="gold-btn" onclick="setLang('en','English')">English</button>
-          <button class="gold-btn" onclick="setLang('syr','ܣܘܪܝܝܐ')">ܣܘܪܝܝܐ</button>
-        </div>
-      `;
-    }
-  }
-
-  function closePopup() { document.getElementById("popupOverlay").style.display = "none"; }
-
-  function teleportTo(x, z) {
-    heroRig.root.position.set(x, 0, z);
-    closePopup();
-  }
-
-  function upgradeCp(cost, gain) {
-    if (playerState.gold < cost) return;
-    playerState.gold -= cost;
-    playerState.cp += gain;
-    playerState.maxHp += 80;
-    playerState.hp = playerState.maxHp;
-    openPopup("growth");
-    showToast(`ارتفعت قوتك +${gain}!`);
-  }
-
-  function enterSecretBoss() {
-    if (playerState.keys < 1) return;
-    playerState.keys--;
-    heroRig.root.position.set(0, 0, -36);
-    spawnMonster({ name: "🔮 التنين الإمبراطوري المخفي", isBoss: true, x: 6, z: -44, hp: 3500, gold: 2500, scale: 2.1, skin: 0x090d16, armor: 0x2e1065, trim: 0xc084fc, weapon: 0xe879f9 });
-    closePopup();
-    showToast("ظهر التنين الإمبراطوري المخفي أمامك!");
-  }
-
-  function setLang(code, label) {
-    playerState.lang = code;
-    document.documentElement.dir = (code === "en" || code === "tk") ? "ltr" : "rtl";
-    document.getElementById("createLangLbl").textContent = label;
-    closePopup();
-  }
-
-  // =========================================================================
-  // 8. حلقة الرسم والحركة الرئيسية
-  // =========================================================================
-  const clock = new THREE.Clock();
-  let autoClock = 0;
-
-  function renderLoop() {
-    requestAnimationFrame(renderLoop);
-    const dt = Math.min(0.05, clock.getDelta());
-    const t = clock.getElapsedTime();
-
-    // تموج العباءة الملكية باستمرار
-    heroRig.cape.rotation.x = 0.2 + Math.sin(t * 4) * 0.08;
-
-    if (!playerState.inWorld) {
-      // كاميرا سينمائية مقربة لشاشة إنشاء الشخصية (مطابقة للصورة 1 و 2)
-      camera.position.set(-0.6, 2.2, 4.6);
-      camera.lookAt(-0.4, 1.9, 0);
-      renderer.render(scene, camera);
-      return;
-    }
-
-    secretGate.rotation.z += dt * 1.6;
-
-    // حركة البطل في عالم فالهالا
-    let mx = joyVec.x;
-    let mz = joyVec.z;
-
-    if (playerState.autoPlay) {
-      const { monster, dist } = getNearestMonster(120);
-      if (monster) {
-        const dx = monster.rig.root.position.x - heroRig.root.position.x;
-        const dz = monster.rig.root.position.z - heroRig.root.position.z;
-        if (dist > 2.8) {
-          mx = dx / dist;
-          mz = dz / dist;
-        } else {
-          mx = 0; mz = 0;
-          heroRig.root.rotation.y = Math.atan2(dx, dz);
-          autoClock += dt;
-          if (autoClock >= 0.65) { autoClock = 0; basicAttack(); }
-        }
-      }
-    }
-
-    const moving = Math.hypot(mx, mz) > 0.08;
-    if (moving) {
-      const l = Math.hypot(mx, mz);
-      heroRig.root.position.x = Math.max(-48, Math.min(48, heroRig.root.position.x + (mx / l) * 9.5 * dt));
-      heroRig.root.position.z = Math.max(-54, Math.min(12, heroRig.root.position.z + (mz / l) * 9.5 * dt));
-      heroRig.root.rotation.y = Math.atan2(mx, mz);
-
-      const s = Math.sin(t * 14) * 0.65;
-      heroRig.legL.rotation.x = s;
-      heroRig.legR.rotation.x = -s;
-    } else {
-      heroRig.legL.rotation.x = 0;
-      heroRig.legR.rotation.x = 0;
-    }
-
-    if (swingTimer > 0) {
-      swingTimer -= dt;
-      heroRig.armR.rotation.x = -Math.PI * 0.8 * Math.sin((swingTimer / 0.26) * Math.PI);
-    } else {
-      heroRig.armR.rotation.x = moving ? Math.sin(t * 14) * 0.5 : -0.25;
-    }
-
-    // تحديث الوحوش
-    worldMonsters.forEach(m => {
-      if (m.dead) {
-        m.respawn -= dt;
-        if (m.respawn <= 0) {
-          m.dead = false;
-          m.hp = m.maxHp;
-          m.rig.root.position.set(m.homeX, 0, m.homeZ);
-          m.rig.root.visible = true;
-        }
-        return;
-      }
-      if (m.hitFlash > 0) {
-        m.hitFlash -= dt;
-        m.rig.armorMat.emissive.setHex(0xffffff);
-      } else {
-        m.rig.armorMat.emissive.setHex(0x000000);
-      }
-      const d = Math.hypot(heroRig.root.position.x - m.rig.root.position.x, heroRig.root.position.z - m.rig.root.position.z);
-      if (d < 12 && d > 2.6) {
-        const dx = (heroRig.root.position.x - m.rig.root.position.x) / d;
-        const dz = (heroRig.root.position.z - m.rig.root.position.z) / d;
-        m.rig.root.position.x += dx * 3.8 * dt;
-        m.rig.root.position.z += dz * 3.8 * dt;
-        m.rig.root.rotation.y = Math.atan2(dx, dz);
-      }
-    });
-
-    // كاميرا علوية مائلة مطابقة لزاوية الصورة 3 تماماً
-    const targetCamPos = new THREE.Vector3(
-      heroRig.root.position.x,
-      heroRig.root.position.y + 13.5,
-      heroRig.root.position.z + 13.5
-    );
-    camera.position.lerp(targetCamPos, 0.12);
-    camera.lookAt(heroRig.root.position.x, heroRig.root.position.y + 1.2, heroRig.root.position.z - 1.5);
-
-    // تحديث شريط الهدف العلوي والإحداثيات
-    const nearM = getNearestMonster(10).monster;
-    const tHud = document.getElementById("targetBossHud");
-    if (nearM) {
-      tHud.style.display = "block";
-      document.getElementById("targetBossName").textContent = nearM.name;
-      document.getElementById("targetBossHpTxt").textContent = `${nearM.hp}/${nearM.maxHp}`;
-      document.getElementById("targetBossHpFill").style.width = `${(nearM.hp / nearM.maxHp) * 100}%`;
-    } else {
-      tHud.style.display = "none";
-    }
-
-    document.getElementById("coordTxt").textContent = `${Math.round(heroRig.root.position.x - 65)},${Math.round(heroRig.root.position.z - 9)}`;
-    document.getElementById("hudLvl").textContent = playerState.lvl;
-    document.getElementById("hudCp").textContent = playerState.cp;
-    document.getElementById("hudHpTxt").textContent = `${playerState.hp}/${playerState.maxHp}`;
-    document.getElementById("hudHpFill").style.width = `${(playerState.hp / playerState.maxHp) * 100}%`;
-    document.getElementById("hudGold").textContent = playerState.gold;
-    document.getElementById("hudGems").textContent = playerState.gems;
-    document.getElementById("hudKeys").textContent = playerState.keys;
-
-    renderer.render(scene, camera);
-  }
-
-  initCreationUI();
-  renderLoop();
+  requestAnimationFrame(loop);
 </script>
 </body>
 </html>
