@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>أساطير الموريم: العالم المفتوح</title>
+  <title>Murim 3D: Open World Chronicles</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -18,387 +19,442 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #090d16;
+      background: #0b111a;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       color: #f8fafc;
     }
 
-    #gameCanvas {
-      display: block;
+    #game3d {
+      position: fixed;
+      inset: 0;
       width: 100vw;
       height: 100vh;
+      display: block;
       touch-action: none;
+      z-index: 1;
     }
 
-    /* HUD العلوي */
-    .top-hud {
+    /* ================= HUD العلوي الأيسر (نفس تصميم الصورة) ================= */
+    .hud-top-left {
       position: fixed;
       top: 10px;
       left: 10px;
-      right: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
+      width: 215px;
+      background: linear-gradient(180deg, rgba(15, 20, 28, 0.85), rgba(15, 20, 28, 0.45));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 6px 8px;
       z-index: 20;
-      gap: 8px;
+      backdrop-filter: blur(4px);
     }
 
-    .player-card {
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      border-radius: 14px;
-      padding: 8px 12px;
-      min-width: 185px;
-      max-width: 240px;
-      pointer-events: auto;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-    }
-
-    .player-header {
+    .player-top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5px;
-    }
-
-    .realm-badge {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 800;
+      margin-bottom: 5px;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .lvl-tag {
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid #f59e0b;
       color: #fbbf24;
-    }
-
-    .lvl-pill {
-      background: #f59e0b;
-      color: #000;
-      font-size: 0.7rem;
-      font-weight: 900;
       padding: 1px 6px;
-      border-radius: 6px;
+      border-radius: 4px;
+      font-size: 0.72rem;
     }
 
-    .bar-row {
+    .stat-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       margin-bottom: 4px;
     }
 
-    .bar-info {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.65rem;
-      color: #cbd5e1;
-      margin-bottom: 2px;
+    .stat-icon {
+      width: 14px;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 900;
     }
 
-    .bar-bg {
-      width: 100%;
-      height: 6px;
-      background: #1e293b;
-      border-radius: 99px;
+    .strip-track {
+      flex: 1;
+      height: 11px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
       overflow: hidden;
     }
 
-    .bar-fill {
+    .strip-fill {
       height: 100%;
-      transition: width 0.2s;
+      transition: width 0.2s ease;
     }
 
-    .hp-fill { background: linear-gradient(90deg, #dc2626, #f87171); }
-    .mana-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-    .qi-fill { background: linear-gradient(90deg, #d97706, #a855f7); }
+    .strip-val {
+      position: absolute;
+      left: 5px;
+      top: -1px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
 
-    .resources-row {
+    .fill-hp { background: linear-gradient(90deg, #65a30d, #84cc16); }
+    .fill-qi { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .fill-mana { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+
+    /* ================= HUD العلوي الأيمن (العملات + الخريطة + الأيقونات) ================= */
+    .hud-top-right {
+      position: fixed;
+      top: 10px;
+      right: 10px;
       display: flex;
-      justify-content: space-between;
-      font-size: 0.7rem;
-      margin-top: 5px;
-      padding-top: 4px;
-      border-top: 1px solid rgba(255,255,255,0.1);
-      color: #e2e8f0;
-      font-weight: 700;
+      align-items: flex-start;
+      gap: 8px;
+      z-index: 20;
     }
 
-    /* الخريطة المصغرة وأزرار القوائم */
-    .right-hud {
+    .top-icon-cluster {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 6px;
-      pointer-events: auto;
     }
 
-    .minimap-wrap {
-      width: 96px;
-      height: 96px;
+    .top-row-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .circle-hud-btn {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      border: 2px solid #f59e0b;
-      background: rgba(9, 13, 22, 0.9);
-      overflow: hidden;
-      position: relative;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
     }
 
-    #minimapCanvas {
+    .circle-hud-btn:active {
+      transform: scale(0.92);
+    }
+
+    .gold-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      border-radius: 6px;
+      padding: 3px 6px;
+      min-width: 105px;
+      margin-bottom: 5px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .gold-plus {
+      background: #334155;
+      color: #fff;
+      border: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .radar-box {
+      width: 105px;
+      height: 105px;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      background: rgba(12, 24, 18, 0.85);
+      position: relative;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+    }
+
+    #radarCanvas {
       width: 100%;
       height: 100%;
       display: block;
     }
 
-    .zone-label {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #38bdf8;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 8px;
-    }
-
-    .menu-bar {
+    .radar-tools {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 5px;
-      max-width: 210px;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: flex-end;
     }
 
-    .hud-btn {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #f8fafc;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 5px 8px;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-
-    .hud-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* صندوق المهمة النشطة */
-    .quest-tracker {
+    /* ================= شريط الأدوات السريع أسفل المنتصف ================= */
+    .hotbar {
       position: fixed;
-      top: 132px;
-      right: 10px;
-      background: rgba(15, 23, 42, 0.82);
-      border-right: 3px solid #10b981;
-      border-radius: 8px;
-      padding: 6px 10px;
-      max-width: 195px;
-      font-size: 0.7rem;
-      z-index: 15;
-      pointer-events: auto;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .hotbar-slot {
+      width: 54px;
+      height: 54px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     }
 
-    .quest-tracker .q-title {
-      color: #34d399;
+    .hotbar-slot.active {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.22);
+    }
+
+    .slot-icon {
+      font-size: 1.25rem;
+    }
+
+    .slot-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    .slot-count {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 0.65rem;
       font-weight: 800;
-      margin-bottom: 2px;
+      color: #fbbf24;
     }
 
-    .quest-tracker .q-desc {
-      color: #cbd5e1;
-      line-height: 1.3;
-    }
-
-    /* أزرار التحكم باللمس */
-    .touch-controls {
+    /* ================= أزرار التحكم باللمس (نفس أماكن الصورة) ================= */
+    .left-controls {
       position: fixed;
       bottom: 18px;
-      left: 16px;
-      right: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      pointer-events: none;
+      left: 18px;
       z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
     }
 
-    .joystick-zone {
-      width: 115px;
-      height: 115px;
+    .sub-atk-btn {
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.07);
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      color: #fff;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .joystick-base {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.35);
       position: relative;
-      pointer-events: auto;
       touch-action: none;
     }
 
-    .joystick-knob {
+    .joystick-stick {
       width: 46px;
       height: 46px;
       border-radius: 50%;
-      background: radial-gradient(circle, #fbbf24, #d97706);
+      background: radial-gradient(circle, #ffffff, #cbd5e1);
       position: absolute;
-      top: 32px;
-      left: 32px;
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+      top: 31px;
+      left: 31px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
       pointer-events: none;
     }
 
-    .action-pad {
-      position: relative;
-      width: 155px;
+    .right-controls {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      width: 145px;
       height: 145px;
-      pointer-events: auto;
+      z-index: 25;
     }
 
-    .act-btn {
+    .main-action-btn {
       position: absolute;
+      bottom: 18px;
+      right: 52px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.35);
+      background: rgba(15, 23, 42, 0.72);
+      border: 2.5px solid rgba(255, 255, 255, 0.75);
       color: #fff;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    .main-action-btn:active, .side-act-btn:active, .sub-atk-btn:active {
+      transform: scale(0.92);
+    }
+
+    .side-act-btn {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.68);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      color: #fff;
+      font-size: 0.72rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-direction: column;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
 
-    .act-btn:active {
-      transform: scale(0.92);
-    }
+    .btn-jump { bottom: 56px; right: 2px; }
+    .btn-dash { bottom: 2px; right: 4px; }
+    .btn-skill { bottom: 96px; right: 54px; border-color: #38bdf8; color: #38bdf8; }
 
-    .btn-attack {
-      width: 64px;
-      height: 64px;
-      bottom: 4px;
-      left: 4px;
-      background: radial-gradient(circle, #ef4444, #991b1b);
-      font-size: 0.85rem;
-    }
-
-    .btn-skill {
-      width: 50px;
-      height: 50px;
-      bottom: 72px;
-      left: 16px;
-      background: radial-gradient(circle, #38bdf8, #0369a1);
-      font-size: 0.72rem;
-    }
-
-    .btn-dash {
-      width: 48px;
-      height: 48px;
-      bottom: 14px;
-      left: 76px;
-      background: radial-gradient(circle, #a855f7, #6b21a8);
-      font-size: 0.7rem;
-    }
-
-    .btn-meditate {
-      width: 46px;
-      height: 46px;
-      bottom: 76px;
-      left: 76px;
-      background: radial-gradient(circle, #10b981, #047857);
-      font-size: 0.68rem;
-    }
-
-    /* النوافذ المنبثقة (الطائفة، الخيمياء، المهمات، الشخصية) */
-    .modal-overlay {
+    /* ================= النوافذ الإدارية والتخصيص والإضافات ================= */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      backdrop-filter: blur(5px);
+      background: rgba(5, 8, 15, 0.85);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
       z-index: 100;
     }
 
-    .modal-box {
+    .modal-window {
       background: #0f172a;
       border: 1px solid #f59e0b;
-      border-radius: 16px;
+      border-radius: 14px;
       width: 100%;
-      max-width: 460px;
-      max-height: 85vh;
+      max-width: 500px;
+      max-height: 86vh;
       overflow-y: auto;
-      padding: 16px;
-      box-shadow: 0 10px 35px rgba(0,0,0,0.8);
+      padding: 14px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
     }
 
-    .modal-head {
+    .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #1e293b;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
       margin-bottom: 12px;
     }
 
-    .modal-head h2 {
-      font-size: 1.05rem;
+    .modal-header h2 {
+      font-size: 1rem;
       color: #fbbf24;
     }
 
-    .close-btn {
-      background: #ef4444;
+    .btn-close {
+      background: #dc2626;
       color: #fff;
       border: none;
-      border-radius: 8px;
+      border-radius: 6px;
       padding: 4px 10px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .panel-card {
+    .box-section {
       background: #1e293b;
       border: 1px solid #334155;
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 10px;
       margin-bottom: 10px;
     }
 
-    .panel-card h3 {
-      font-size: 0.9rem;
+    .box-section h3 {
+      font-size: 0.86rem;
       color: #38bdf8;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
-    .panel-card p {
-      font-size: 0.78rem;
-      color: #cbd5e1;
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
       margin-bottom: 8px;
     }
 
-    .action-btn {
+    .input-ctrl, .select-ctrl {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 7px 8px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+    }
+
+    .ui-btn {
       width: 100%;
       padding: 9px;
       border: none;
-      border-radius: 9px;
+      border-radius: 8px;
       font-weight: 800;
       font-size: 0.82rem;
       cursor: pointer;
-      color: #fff;
       background: linear-gradient(135deg, #d97706, #f59e0b);
       color: #000;
+      margin-top: 4px;
     }
 
-    .action-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    .ui-btn.blue { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #000; }
+    .ui-btn.green { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .ui-btn.purple { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #fff; }
 
-    .action-btn.blue { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #000; }
-    .action-btn.green { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
-    .action-btn.purple { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #fff; }
-
-    .color-swatches {
+    .color-row {
       display: flex;
       gap: 8px;
-      margin: 6px 0 10px 0;
+      margin-bottom: 8px;
     }
 
-    .swatch {
+    .color-dot {
       width: 28px;
       height: 28px;
       border-radius: 50%;
@@ -406,1135 +462,1273 @@
       cursor: pointer;
     }
 
-    .toast-msg {
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .lang-btn {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 7px 4px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    .toast-banner {
       position: fixed;
-      top: 115px;
+      top: 125px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid #fbbf24;
       color: #fbbf24;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.8rem;
+      padding: 5px 14px;
+      border-radius: 16px;
+      font-size: 0.78rem;
       font-weight: 800;
-      z-index: 90;
-      pointer-events: none;
+      z-index: 95;
       opacity: 0;
       transition: opacity 0.25s;
+      pointer-events: none;
       white-space: nowrap;
     }
 
-    .credit-tag {
+    .creator-watermark {
       position: fixed;
-      bottom: 3px;
+      top: 2px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 0.65rem;
-      color: rgba(255,255,255,0.45);
+      font-size: 0.62rem;
+      color: rgba(255, 255, 255, 0.55);
+      z-index: 15;
       pointer-events: none;
-      z-index: 10;
+      text-shadow: 0 1px 2px #000;
     }
   </style>
 </head>
 <body>
 
-  <canvas id="gameCanvas"></canvas>
+  <canvas id="game3d"></canvas>
 
-  <!-- إشعار سريع -->
-  <div class="toast-msg" id="toastMsg">تم اكتساب طاقة تشي!</div>
+  <div class="creator-watermark">صنع من قبل إبراهيم إسماعيل | #made_by_Ibrahim_Ismail</div>
+  <div class="toast-banner" id="toastBanner">تم!</div>
 
-  <!-- HUD العلوي -->
-  <div class="top-hud">
-    <div class="player-card">
-      <div class="player-header">
-        <span class="realm-badge" id="hudRealm">مستجد الفنون</span>
-        <span class="lvl-pill">مستوى <span id="hudLevel">1</span></span>
-      </div>
+  <!-- HUD العلوي الأيسر (نفس تصميم الصورة) -->
+  <div class="hud-top-left" dir="ltr">
+    <div class="player-top-bar">
+      <span id="hudPlayerName">Ibrahim • مريد</span>
+      <span class="lvl-tag">LVL <span id="hudLvl">1</span></span>
+    </div>
 
-      <div class="bar-row">
-        <div class="bar-info"><span>الصحة</span><span id="hudHp">120/120</span></div>
-        <div class="bar-bg"><div class="bar-fill hp-fill" id="barHp" style="width:100%"></div></div>
-      </div>
-
-      <div class="bar-row">
-        <div class="bar-info"><span>المانا</span><span id="hudMana">60/60</span></div>
-        <div class="bar-bg"><div class="bar-fill mana-fill" id="barMana" style="width:100%"></div></div>
-      </div>
-
-      <div class="bar-row">
-        <div class="bar-info"><span>تشي الصقل</span><span id="hudQi">0/100</span></div>
-        <div class="bar-bg"><div class="bar-fill qi-fill" id="barQi" style="width:0%"></div></div>
-      </div>
-
-      <div class="resources-row">
-        <span style="color:#fbbf24;">أحجار: <span id="hudStones">50</span></span>
-        <span style="color:#34d399;">حبوب: <span id="hudPills">2</span></span>
-        <span style="color:#c084fc;" id="hudSectName">بدون طائفة</span>
+    <div class="stat-strip">
+      <span class="stat-icon" style="color:#84cc16;">+</span>
+      <div class="strip-track">
+        <div class="strip-fill fill-hp" id="barHp" style="width:100%"></div>
+        <span class="strip-val" id="valHp">100</span>
       </div>
     </div>
 
-    <div class="right-hud">
-      <div class="minimap-wrap">
-        <canvas id="minimapCanvas" width="96" height="96"></canvas>
+    <div class="stat-strip">
+      <span class="stat-icon" style="color:#f59e0b;">⚡</span>
+      <div class="strip-track">
+        <div class="strip-fill fill-qi" id="barQi" style="width:20%"></div>
+        <span class="strip-val" id="valQi">20 / 100</span>
       </div>
-      <div class="zone-label" id="zoneName">ساحة الطائفة الهادئة</div>
-      <div class="menu-bar">
-        <button class="hud-btn" onclick="openModal('charModal')">الشخصية</button>
-        <button class="hud-btn" onclick="openModal('sectModal')">الطائفة</button>
-        <button class="hud-btn" onclick="openModal('alchemyModal')">دمج الأعشاب</button>
-        <button class="hud-btn" onclick="openModal('questModal')">المهمات</button>
+    </div>
+
+    <div class="stat-strip" style="margin-bottom:0;">
+      <span class="stat-icon" style="color:#38bdf8;">💧</span>
+      <div class="strip-track">
+        <div class="strip-fill fill-mana" id="barMana" style="width:100%"></div>
+        <span class="strip-val" id="valMana">60</span>
       </div>
     </div>
   </div>
 
-  <!-- متتبع المهمة الحالية -->
-  <div class="quest-tracker" onclick="openModal('questModal')">
-    <div class="q-title" id="trackerTitle">المهمة الحالية: صقل البداية</div>
-    <div class="q-desc" id="trackerDesc">اهزم 3 وحوش في الغابة (0/3)</div>
-  </div>
-
-  <!-- أزرار التحكم باللمس -->
-  <div class="touch-controls">
-    <div class="joystick-zone" id="joystickZone">
-      <div class="joystick-knob" id="joystickKnob"></div>
+  <!-- HUD العلوي الأيمن (الأيقونات + العملات + الرادار) -->
+  <div class="hud-top-right" dir="ltr">
+    <div class="top-icon-cluster">
+      <div class="top-row-btns">
+        <button class="circle-hud-btn" onclick="openModal('shopModal')" title="المتجر">🛒</button>
+        <button class="circle-hud-btn" onclick="openModal('langModal')" title="اللغة">🌐</button>
+      </div>
+      <button class="circle-hud-btn" onclick="openModal('charModal')" title="الشخصية والملابس">👤</button>
+      <button class="circle-hud-btn" onclick="openModal('sectModal')" title="الطائفة والمهمات">🏯</button>
     </div>
 
-    <div class="action-pad">
-      <div class="act-btn btn-attack" ontouchstart="playerAttack()" onclick="playerAttack()">هجوم</div>
-      <div class="act-btn btn-skill" ontouchstart="playerSkill()" onclick="playerSkill()">فن قتالي</div>
-      <div class="act-btn btn-dash" ontouchstart="playerDash()" onclick="playerDash()">اندفاع</div>
-      <div class="act-btn btn-meditate" ontouchstart="toggleMeditate()" onclick="toggleMeditate()" id="meditateBtn">تأمل</div>
+    <div>
+      <div class="gold-pill">
+        <span style="color:#fbbf24;">🪙 <span id="hudGold">300</span></span>
+        <button class="gold-plus" onclick="addFreeGold()">+</button>
+      </div>
+      <div class="radar-box">
+        <canvas id="radarCanvas" width="105" height="105"></canvas>
+      </div>
+      <div class="radar-tools">
+        <button class="circle-hud-btn" style="border-color:#f59e0b;" onclick="openModal('modModal')" title="الإعدادات والإضافات">🛠️</button>
+        <button class="circle-hud-btn" onclick="openModal('alchemyModal')" title="الحقيبة ودمج الأعشاب">🎒</button>
+      </div>
     </div>
   </div>
 
-  <!-- نافذة تخصيص الشخصية والاختراق -->
-  <div class="modal-overlay" id="charModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h2>المقاتل وتخصيص المظهر</h2>
-        <button class="close-btn" onclick="closeModals()">إغلاق</button>
+  <!-- شريط الأدوات السريع أسفل المنتصف -->
+  <div class="hotbar" dir="ltr">
+    <div class="hotbar-slot active" id="slot0" onclick="selectSlot(0)">
+      <span class="slot-icon">⚔️</span>
+      <span class="slot-label" data-t="sword">سيف</span>
+    </div>
+    <div class="hotbar-slot" id="slot1" onclick="useHotbarItem(1)">
+      <span class="slot-icon">💊</span>
+      <span class="slot-label" data-t="pill">حبة صقل</span>
+      <span class="slot-count" id="countPills">x3</span>
+    </div>
+    <div class="hotbar-slot" id="slot2" onclick="useHotbarItem(2)">
+      <span class="slot-icon">🧪</span>
+      <span class="slot-label" data-t="mana">مانا</span>
+      <span class="slot-count" id="countMana">x3</span>
+    </div>
+    <div class="hotbar-slot" id="slot3" onclick="toggleMeditate()">
+      <span class="slot-icon">🧘</span>
+      <span class="slot-label" data-t="meditate">تأمل</span>
+    </div>
+  </div>
+
+  <!-- عصا التحكم اليسرى -->
+  <div class="left-controls">
+    <button class="sub-atk-btn" ontouchstart="doAttack()" onclick="doAttack()">✊</button>
+    <div class="joystick-base" id="joyBase">
+      <div class="joystick-stick" id="joyStick"></div>
+    </div>
+  </div>
+
+  <!-- أزرار القتال اليمنى -->
+  <div class="right-controls">
+    <button class="side-act-btn btn-skill" ontouchstart="doSkill()" onclick="doSkill()" data-t="skill">مهارة</button>
+    <button class="main-action-btn" ontouchstart="doAttack()" onclick="doAttack()">⚔️</button>
+    <button class="side-act-btn btn-jump" ontouchstart="doJump()" onclick="doJump()" data-t="jump">قفز</button>
+    <button class="side-act-btn btn-dash" ontouchstart="doDash()" onclick="doDash()" data-t="dash">اندفاع</button>
+  </div>
+
+  <!-- 1. نافذة تخصيص الشخصية والملابس -->
+  <div class="modal-backdrop" id="charModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 data-t="char_title">تخصيص المقاتل والملابس والارتقاء</h2>
+        <button class="btn-close" onclick="closeModals()">X</button>
       </div>
 
-      <div class="panel-card">
-        <h3>الارتقاء والاختراق</h3>
-        <p id="charStatsText">الهجوم: 18 | الدفاع: 10 | المسار: نظام النانو ماشين</p>
-        <button class="action-btn purple" id="breakBtn" onclick="doBreakthrough()">اختراق المستوى التالي</button>
+      <div class="box-section">
+        <h3 data-t="player_name_lbl">اسم المقاتل وعالم الصقل</h3>
+        <div class="form-grid">
+          <input type="text" id="inpPlayerName" class="input-ctrl" value="Ibrahim" onchange="updatePlayerName(this.value)" />
+          <button class="ui-btn purple" id="btnBreakthrough" onclick="breakthrough()">اختراق المستوى</button>
+        </div>
+        <p id="realmStatusText" style="font-size:0.78rem; color:#cbd5e1;"></p>
       </div>
 
-      <div class="panel-card">
-        <h3>لون رداء المقاتل</h3>
-        <div class="color-swatches">
-          <div class="swatch" style="background:#1e293b;" onclick="setAppearance('robe','#1e293b')"></div>
-          <div class="swatch" style="background:#7f1d1d;" onclick="setAppearance('robe','#7f1d1d')"></div>
-          <div class="swatch" style="background:#065f46;" onclick="setAppearance('robe','#065f46')"></div>
-          <div class="swatch" style="background:#1d4ed8;" onclick="setAppearance('robe','#1d4ed8')"></div>
-          <div class="swatch" style="background:#581c87;" onclick="setAppearance('robe','#581c87')"></div>
-          <div class="swatch" style="background:#f8fafc;" onclick="setAppearance('robe','#f8fafc')"></div>
+      <div class="box-section">
+        <h3 data-t="outfit_color">لون السترة / الدرع</h3>
+        <div class="color-row">
+          <div class="color-dot" style="background:#1e293b;" onclick="setCloth('jacket','#1e293b')"></div>
+          <div class="color-dot" style="background:#7f1d1d;" onclick="setCloth('jacket','#7f1d1d')"></div>
+          <div class="color-dot" style="background:#065f46;" onclick="setCloth('jacket','#065f46')"></div>
+          <div class="color-dot" style="background:#1d4ed8;" onclick="setCloth('jacket','#1d4ed8')"></div>
+          <div class="color-dot" style="background:#6b21a8;" onclick="setCloth('jacket','#6b21a8')"></div>
+          <div class="color-dot" style="background:#e2e8f0;" onclick="setCloth('jacket','#e2e8f0')"></div>
         </div>
 
-        <h3>لون الشعر</h3>
-        <div class="color-swatches">
-          <div class="swatch" style="background:#0f172a;" onclick="setAppearance('hair','#0f172a')"></div>
-          <div class="swatch" style="background:#f8fafc;" onclick="setAppearance('hair','#f8fafc')"></div>
-          <div class="swatch" style="background:#dc2626;" onclick="setAppearance('hair','#dc2626')"></div>
-          <div class="swatch" style="background:#38bdf8;" onclick="setAppearance('hair','#38bdf8')"></div>
-          <div class="swatch" style="background:#fbbf24;" onclick="setAppearance('hair','#fbbf24')"></div>
+        <h3 data-t="pants_color">لون البنطال القتالي</h3>
+        <div class="color-row">
+          <div class="color-dot" style="background:#78350f;" onclick="setCloth('pants','#78350f')"></div>
+          <div class="color-dot" style="background:#0f172a;" onclick="setCloth('pants','#0f172a')"></div>
+          <div class="color-dot" style="background:#334155;" onclick="setCloth('pants','#334155')"></div>
+          <div class="color-dot" style="background:#14532d;" onclick="setCloth('pants','#14532d')"></div>
         </div>
 
-        <h3>هالة السيف والطاقة</h3>
-        <div class="color-swatches">
-          <div class="swatch" style="background:#38bdf8;" onclick="setAppearance('aura','#38bdf8')"></div>
-          <div class="swatch" style="background:#a855f7;" onclick="setAppearance('aura','#a855f7')"></div>
-          <div class="swatch" style="background:#f59e0b;" onclick="setAppearance('aura','#f59e0b')"></div>
-          <div class="swatch" style="background:#ef4444;" onclick="setAppearance('aura','#ef4444')"></div>
-          <div class="swatch" style="background:#10b981;" onclick="setAppearance('aura','#10b981')"></div>
+        <h3 data-t="bag_color">لون الحقيبة والرداء الخلفي</h3>
+        <div class="color-row">
+          <div class="color-dot" style="background:#57534e;" onclick="setCloth('bag','#57534e')"></div>
+          <div class="color-dot" style="background:#b45309;" onclick="setCloth('bag','#b45309')"></div>
+          <div class="color-dot" style="background:#991b1b;" onclick="setCloth('bag','#991b1b')"></div>
+          <div class="color-dot" style="background:#0369a1;" onclick="setCloth('bag','#0369a1')"></div>
         </div>
-      </div>
 
-      <div class="panel-card">
-        <h3>تغيير الجوهر الأسطوري</h3>
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-          <button class="action-btn blue" onclick="setOrigin('nano')">النانو ماشين</button>
-          <button class="action-btn purple" onclick="setOrigin('demonic')">الإمبراطور</button>
-          <button class="action-btn" onclick="setOrigin('sword')">قديس السيف</button>
+        <h3 data-t="sword_aura">لون طاقة السيف والمهارة</h3>
+        <div class="color-row">
+          <div class="color-dot" style="background:#38bdf8;" onclick="setCloth('aura','#38bdf8')"></div>
+          <div class="color-dot" style="background:#a855f7;" onclick="setCloth('aura','#a855f7')"></div>
+          <div class="color-dot" style="background:#f59e0b;" onclick="setCloth('aura','#f59e0b')"></div>
+          <div class="color-dot" style="background:#ef4444;" onclick="setCloth('aura','#ef4444')"></div>
+          <div class="color-dot" style="background:#10b981;" onclick="setCloth('aura','#10b981')"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- نافذة نظام الطوائف -->
-  <div class="modal-overlay" id="sectModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h2>نظام طوائف الموريم</h2>
-        <button class="close-btn" onclick="closeModals()">إغلاق</button>
+  <!-- 2. نافذة اللغات -->
+  <div class="modal-backdrop" id="langModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 data-t="select_lang">لغة نظام اللعبة</h2>
+        <button class="btn-close" onclick="closeModals()">X</button>
       </div>
-      <div id="sectContent"></div>
+      <div class="lang-grid">
+        <button class="lang-btn active" onclick="setLanguage('ar', this)">العربية</button>
+        <button class="lang-btn" onclick="setLanguage('ckb', this)">کوردی (سۆرانی)</button>
+        <button class="lang-btn" onclick="setLanguage('kmr', this)">بادینی</button>
+        <button class="lang-btn" onclick="setLanguage('tk', this)">Türkmençe</button>
+        <button class="lang-btn" onclick="setLanguage('en', this)">English</button>
+        <button class="lang-btn" onclick="setLanguage('syr', this)">ܣܘܪܝܝܐ</button>
+      </div>
     </div>
   </div>
 
-  <!-- نافذة دمج الأعشاب والخيمياء -->
-  <div class="modal-overlay" id="alchemyModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h2>مرجل الخيمياء ودمج الأعشاب</h2>
-        <button class="close-btn" onclick="closeModals()">إغلاق</button>
+  <!-- 3. نافذة الطوائف والمهمات -->
+  <div class="modal-backdrop" id="sectModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 data-t="sect_quests_title">الطوائف والمهمات</h2>
+        <button class="btn-close" onclick="closeModals()">X</button>
       </div>
-      <div class="panel-card">
-        <h3>الأعشاب التي جمعتها من العالم المفتوح:</h3>
-        <p id="herbsInventoryText" style="color:#34d399; font-weight:700;"></p>
-        <button class="action-btn green" onclick="useCultivationPill()">تناول حبة صقل جاهزة (+80 تشي وشفاء)</button>
-      </div>
-      <div id="recipesList"></div>
+      <div id="sectBody"></div>
     </div>
   </div>
 
-  <!-- نافذة المهمات -->
-  <div class="modal-overlay" id="questModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h2>سجل مهمات الموريم</h2>
-        <button class="close-btn" onclick="closeModals()">إغلاق</button>
+  <!-- 4. نافذة الحقيبة ودمج الأعشاب -->
+  <div class="modal-backdrop" id="alchemyModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 data-t="alchemy_title">الحقيبة ودمج الأعشاب</h2>
+        <button class="btn-close" onclick="closeModals()">X</button>
       </div>
-      <div id="questsList"></div>
+      <div id="alchemyBody"></div>
     </div>
   </div>
 
-  <div class="credit-tag">صنع من قبل إبراهيم إسماعيل | #made_by_Ibrahim_Ismail</div>
+  <!-- 5. المتجر -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 data-t="shop_title">متجر الموريم</h2>
+        <button class="btn-close" onclick="closeModals()">X</button>
+      </div>
+      <div class="box-section">
+        <h3>حزمة حبوب الصقل (+3)</h3>
+        <button class="ui-btn green" onclick="buyPack('pills', 60)">شراء (60 عملة ذهبية)</button>
+      </div>
+      <div class="box-section">
+        <h3>جرعات المانا النقية (+3)</h3>
+        <button class="ui-btn blue" onclick="buyPack('mana', 50)">شراء (50 عملة ذهبية)</button>
+      </div>
+      <div class="box-section">
+        <h3>تطوير السيف الروحي (+15 هجوم دائم)</h3>
+        <button class="ui-btn" onclick="buyPack('atk', 120)">صقل السيف (120 عملة ذهبية)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. لوحة المطور والإضافات وإعدادات اللعبة (Mod Studio) -->
+  <div class="modal-backdrop" id="modModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 data-t="mod_title">لوحة الإضافات وإعدادات اللعبة (Creator Studio)</h2>
+        <button class="btn-close" onclick="closeModals()">X</button>
+      </div>
+
+      <div class="box-section">
+        <h3>1. إضافة وحش / زعيم جديد للعالم فوراً</h3>
+        <div class="form-grid">
+          <input type="text" id="newMonName" class="input-ctrl" placeholder="اسم الوحش (مثلاً: تنين النار)" />
+          <input type="number" id="newMonHp" class="input-ctrl" placeholder="نقاط الصحة (مثلاً: 300)" value="250" />
+        </div>
+        <div class="form-grid">
+          <select id="newMonColor" class="select-ctrl">
+            <option value="#dc2626">لون أحمر ناري</option>
+            <option value="#9333ea">لون بنفسجي شيطاني</option>
+            <option value="#0284c7">لون أزرق جليدي</option>
+            <option value="#16a34a">لون أخضر سام</option>
+          </select>
+          <input type="number" id="newMonGold" class="input-ctrl" placeholder="مكافأة الذهب" value="100" />
+        </div>
+        <button class="ui-btn purple" onclick="spawnCustomMonster()">+ إضافة الوحش إلى الخريطة الآن</button>
+      </div>
+
+      <div class="box-section">
+        <h3>2. إضافة عشبة / كنز جديد إلى العالم</h3>
+        <div class="form-grid">
+          <input type="text" id="newHerbName" class="input-ctrl" placeholder="اسم العشبة (مثلاً: لوتس السماء)" />
+          <input type="number" id="newHerbCount" class="input-ctrl" placeholder="العدد في الخريطة" value="5" />
+        </div>
+        <button class="ui-btn green" onclick="spawnCustomHerbs()">+ نشر الأعشاب في العالم المفتوح</button>
+      </div>
+
+      <div class="box-section">
+        <h3>3. التحكم بإعدادات اللعبة والبيئة</h3>
+        <div class="form-grid">
+          <button class="ui-btn blue" onclick="toggleDayNight()">تبديل الليل / النهار</button>
+          <button class="ui-btn" onclick="boostSpeed()">زيادة سرعة الحركة</button>
+        </div>
+        <div class="form-grid">
+          <button class="ui-btn green" onclick="grantResources()">+500 ذهب و +100 تشي</button>
+          <button class="ui-btn" style="background:#dc2626; color:#fff;" onclick="resetAllSave()">إعادة ضبط الحفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
-    const miniCanvas = document.getElementById("minimapCanvas");
-    const miniCtx = miniCanvas.getContext("2d");
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    const WORLD_SIZE = 3200;
-
-    const REALMS = [
-      "مستجد الفنون",
-      "صقل الجسد",
-      "جمع التشي",
-      "التأسيس الروحي",
-      "النواة الذهبية",
-      "الروح الوليدة",
-      "ذروة الموريم",
-      "الإمبراطور الخالد"
-    ];
-
-    const SECTS = [
-      { id: "heaven_sword", name: "طائفة السيف السماوي", bonusDesc: "+25% قوة هجوم السيف والمهارات", atkMult: 1.25, qiMult: 1.0 },
-      { id: "demonic_cult", name: "طائفة الشيطان السماوي", bonusDesc: "امتصاص صحة عند القتال +15% هجوم", atkMult: 1.15, qiMult: 1.1, vamp: true },
-      { id: "immortal_alchemy", name: "طائفة الخيمياء الخالدة", bonusDesc: "+40% سرعة صقل التشي والمانا", atkMult: 1.0, qiMult: 1.4 }
-    ];
-
-    const SECT_RANKS = ["تلميذ خارجي", "تلميذ داخلي", "تلميذ النخبة", "شيخ الطائفة", "سيد الطائفة"];
-
-    let player = {
-      x: 1600,
-      y: 1600,
-      vx: 0,
-      vy: 0,
-      speed: 220,
-      radius: 18,
-      facing: 0,
-      level: 1,
-      hp: 120,
-      maxHp: 120,
-      mana: 60,
-      maxMana: 60,
-      qi: 0,
-      maxQi: 100,
-      baseAtk: 20,
-      def: 8,
-      stones: 60,
-      pills: 2,
-      origin: "nano",
-      sectId: null,
-      sectRep: 0,
-      meditating: false,
-      dashCooldown: 0,
-      attackAnim: 0,
-      skillAnim: 0,
-      appearance: {
-        robe: "#1e293b",
-        hair: "#0f172a",
-        aura: "#38bdf8"
+    // ================= القاموس متعدد اللغات =================
+    const TRANSLATIONS = {
+      ar: {
+        dir: "rtl", sword: "سيف", pill: "حبة صقل", mana: "مانا", meditate: "تأمل",
+        skill: "مهارة", jump: "قفز", dash: "اندفاع",
+        char_title: "تخصيص المقاتل والملابس والارتقاء", player_name_lbl: "اسم المقاتل وعالم الصقل",
+        outfit_color: "لون السترة / الدرع", pants_color: "لون البنطال القتالي",
+        bag_color: "لون الحقيبة والرداء الخلفي", sword_aura: "لون طاقة السيف والمهارة",
+        select_lang: "لغة نظام اللعبة", sect_quests_title: "الطوائف والمهمات",
+        alchemy_title: "الحقيبة ودمج الأعشاب", shop_title: "متجر الموريم",
+        mod_title: "لوحة الإضافات وإعدادات اللعبة"
       },
-      herbs: {
-        spirit_grass: 2,
-        dragon_flower: 1,
-        jade_root: 0
+      ckb: {
+        dir: "rtl", sword: "شمشێر", pill: "حەبی مەشق", mana: "مانا", meditate: "تێڕامان",
+        skill: "هونەر", jump: "بازدان", dash: "خێرایی",
+        char_title: "ڕێکخستنی شەڕکەر و جلوبەرگ", player_name_lbl: "ناوی شەڕکەر و ئاست",
+        outfit_color: "ڕەنگی چاکەت و قەڵغان", pants_color: "ڕەنگی پانتۆڵ",
+        bag_color: "ڕەنگی جانتا", sword_aura: "ڕەنگی وزەی شمشێر",
+        select_lang: "زمانی سیستەمی یاری", sect_quests_title: "تایفەکان و ئەرکەکان",
+        alchemy_title: "جانتا و تێکەڵکردنی گیاکان", shop_title: "فرۆشگای مۆریم",
+        mod_title: "بەشی زیادکردن و ڕێکخستنەکان"
       },
-      stats: {
-        kills: 0,
-        herbsGathered: 0,
-        pillsCrafted: 0
+      kmr: {
+        dir: "rtl", sword: "شیر", pill: "حەبا هێزێ", mana: "مانا", meditate: "هزرکرن",
+        skill: "هونەر", jump: "بازدان", dash: "لەز",
+        char_title: "جلک و شێوێ شەڕکەری", player_name_lbl: "ناڤێ شەڕکەری",
+        outfit_color: "ڕەنگێ جلکان", pants_color: "ڕەنگێ شەروالی",
+        bag_color: "ڕەنگێ چانتەی", sword_aura: "ڕەنگێ هێزا شیری",
+        select_lang: "زمانێ یاریێ", sect_quests_title: "تایفە و ئەرک",
+        alchemy_title: "چانتە و گیایێن دەرمانی", shop_title: "بازاڕێ مۆریم",
+        mod_title: "زێدەکرن و ڕێکخستن"
       },
-      claimedQuests: []
+      tk: {
+        dir: "ltr", sword: "Kılıç", pill: "İksir", mana: "Mana", meditate: "Meditasyon",
+        skill: "Yetenek", jump: "Zıpla", dash: "Atıl",
+        char_title: "Karakter ve Kıyafet Özelleştirme", player_name_lbl: "Savaşçı Adı ve Seviye",
+        outfit_color: "Ceket / Zırh Rengi", pants_color: "Pantolon Rengi",
+        bag_color: "Çanta Rengi", sword_aura: "Kılıç Enerji Rengi",
+        select_lang: "Oyun Dili", sect_quests_title: "Klanlar ve Görevler",
+        alchemy_title: "Çanta ve Bitki Simyası", shop_title: "Murim Pazarı",
+        mod_title: "Eklenti ve Oyun Ayarları"
+      },
+      en: {
+        dir: "ltr", sword: "Sword", pill: "Qi Pill", mana: "Mana", meditate: "Meditate",
+        skill: "Skill", jump: "Jump", dash: "Dash",
+        char_title: "Character & Outfit Customization", player_name_lbl: "Warrior Name & Realm",
+        outfit_color: "Jacket / Armor Color", pants_color: "Pants Color",
+        bag_color: "Backpack Color", sword_aura: "Sword Aura Color",
+        select_lang: "Game System Language", sect_quests_title: "Sects & Quests",
+        alchemy_title: "Backpack & Herb Alchemy", shop_title: "Murim Shop",
+        mod_title: "Creator Studio & Game Settings"
+      },
+      syr: {
+        dir: "rtl", sword: "ܣܝܦܐ", pill: "ܣܡܐ", mana: "ܚܝܠܐ", meditate: "ܗܪܓܐ",
+        skill: "ܐܘܡܢܘܬܐ", jump: "ܫܘܪܐ", dash: "ܪܗܛܐ",
+        char_title: "ܠܒܘܫܐ ܘܕܡܘܬܐ", player_name_lbl: "ܫܡܐ ܕܩܪܒܬܢܐ",
+        outfit_color: "ܓܘܢܐ ܕܠܒܘܫܐ", pants_color: "ܓܘܢܐ ܕܫܪܘܠܐ",
+        bag_color: "ܓܘܢܐ ܕܬܪܡܠܐ", sword_aura: "ܓܘܢܐ ܕܣܝܦܐ",
+        select_lang: "ܠܫܢܐ ܕܫܥܬܐ", sect_quests_title: "ܟܢܘܫܝܐ ܘܦܘܩܕܢܐ",
+        alchemy_title: "ܬܪܡܠܐ ܘܥܣܒܐ", shop_title: "ܚܢܘܬܐ",
+        mod_title: "ܬܘܣܦܬܐ ܘܛܘܟܣܐ"
+      }
     };
 
-    // تحميل الحفظ إن وجد
+    const REALMS = [
+      "مستجد الموريم", "صقل الجسد", "جمع التشي", "التأسيس الروحي",
+      "النواة الذهبية", "الروح الوليدة", "ذروة الموريم", "الإمبراطور الخالد"
+    ];
+
+    // ================= حالة اللاعب المحفوظة =================
+    let state = {
+      name: "Ibrahim",
+      lang: "ar",
+      level: 1,
+      hp: 100,
+      maxHp: 100,
+      qi: 20,
+      maxQi: 100,
+      mana: 60,
+      maxMana: 60,
+      gold: 300,
+      atk: 25,
+      pills: 3,
+      manaPots: 3,
+      speedMult: 1,
+      isNight: false,
+      sect: null,
+      kills: 0,
+      herbsCollected: 0,
+      herbs: { spirit: 2, dragon: 1 },
+      cloth: {
+        jacket: "#1e293b",
+        pants: "#78350f",
+        bag: "#57534e",
+        aura: "#38bdf8"
+      }
+    };
+
     try {
-      const saved = localStorage.getItem("murim_openworld_v1");
+      const saved = localStorage.getItem("murim_3d_ibrahim_v1");
       if (saved) {
-        const parsed = JSON.parse(saved);
-        player = {
-          ...player,
-          ...parsed,
-          appearance: { ...player.appearance, ...(parsed.appearance || {}) },
-          herbs: { ...player.herbs, ...(parsed.herbs || {}) },
-          stats: { ...player.stats, ...(parsed.stats || {}) }
-        };
+        const p = JSON.parse(saved);
+        state = { ...state, ...p, cloth: { ...state.cloth, ...(p.cloth || {}) }, herbs: { ...state.herbs, ...(p.herbs || {}) } };
       }
     } catch (e) {}
 
-    function savePlayer() {
-      try {
-        localStorage.setItem("murim_openworld_v1", JSON.stringify(player));
-      } catch (e) {}
+    function saveState() {
+      try { localStorage.setItem("murim_3d_ibrahim_v1", JSON.stringify(state)); } catch (e) {}
     }
 
-    // عناصر العالم المفتوح
-    const trees = [];
-    const rocks = [];
-    const herbsWorld = [];
-    const monsters = [];
-    const projectiles = [];
-    const particles = [];
-    const floatingTexts = [];
+    function showToast(msg) {
+      const t = document.getElementById("toastBanner");
+      t.textContent = msg;
+      t.style.opacity = "1";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.opacity = "0"; }, 2200);
+    }
 
-    // توليد التضاريس والأشجار والصخور
-    for (let i = 0; i < 140; i++) {
-      const tx = Math.random() * WORLD_SIZE;
-      const ty = Math.random() * WORLD_SIZE;
-      if (Math.hypot(tx - 1600, ty - 1600) > 220) {
-        trees.push({ x: tx, y: ty, r: 24 + Math.random() * 14, hue: Math.random() > 0.5 ? "#14532d" : "#064e3b" });
+    // ================= إعداد مشهد THREE.JS ثلاثي الأبعاد =================
+    const canvas = document.getElementById("game3d");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.FogExp2(0x87ceeb, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 300);
+
+    // الإضاءة
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b4d3b, 0.85);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff5e4, 1.1);
+    dirLight.position.set(30, 50, 25);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    // الأرضية والعشب والماء (مستوحاة من بيئة الصورة)
+    const groundGeo = new THREE.PlaneGeometry(260, 260, 32, 32);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x4d5d43, roughness: 0.9 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // بحيرة / نهر في العالم
+    const waterGeo = new THREE.PlaneGeometry(75, 45);
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: 0x3b6e6c,
+      roughness: 0.15,
+      metalness: 0.6,
+      transparent: true,
+      opacity: 0.88
+    });
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.rotation.x = -Math.PI / 2;
+    water.position.set(0, 0.06, -24);
+    scene.add(water);
+
+    // أنابيب صناعية / أطلال قديمة مثل الصورة
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.6, metalness: 0.4 });
+    const pipe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 48, 16), pipeMat);
+    pipe1.rotation.z = Math.PI / 2;
+    pipe1.position.set(0, 1.8, -14);
+    scene.add(pipe1);
+
+    const pipe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 60, 16), pipeMat);
+    pipe2.rotation.z = Math.PI / 2;
+    pipe2.position.set(5, 5.5, -45);
+    scene.add(pipe2);
+
+    // بناء أشجار الصنوبر المحيطة
+    function createPineTree(x, z) {
+      const group = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.3, 0.45, 3, 8),
+        new THREE.MeshStandardMaterial({ color: 0x4a3525 })
+      );
+      trunk.position.y = 1.5;
+      group.add(trunk);
+
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x1e3f20, roughness: 0.8 });
+      for (let i = 0; i < 3; i++) {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(2.2 - i * 0.45, 3.5, 8), leafMat);
+        cone.position.y = 3.5 + i * 2.1;
+        group.add(cone);
       }
+      group.position.set(x, 0, z);
+      scene.add(group);
     }
+
     for (let i = 0; i < 65; i++) {
-      const rx = Math.random() * WORLD_SIZE;
-      const ry = Math.random() * WORLD_SIZE;
-      if (Math.hypot(rx - 1600, ry - 1600) > 200) {
-        rocks.push({ x: rx, y: ry, r: 16 + Math.random() * 14 });
-      }
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 28 + Math.random() * 85;
+      createPineTree(Math.cos(angle) * dist, Math.sin(angle) * dist);
     }
 
-    const HERB_TYPES = [
-      { key: "spirit_grass", name: "عشبة الروح الخضراء", color: "#10b981" },
-      { key: "dragon_flower", name: "زهرة دم التنين", color: "#ef4444" },
-      { key: "jade_root", name: "جذر اليشم السماوي", color: "#38bdf8" }
-    ];
+    // ================= بناء نموذج الشخصية ثلاثية الأبعاد (منظور الكتف) =================
+    const playerGroup = new THREE.Group();
+    scene.add(playerGroup);
 
-    function spawnHerb() {
-      const type = HERB_TYPES[Math.floor(Math.random() * HERB_TYPES.length)];
-      herbsWorld.push({
-        x: 150 + Math.random() * (WORLD_SIZE - 300),
-        y: 150 + Math.random() * (WORLD_SIZE - 300),
-        type: type
-      });
-    }
-    for (let i = 0; i < 45; i++) spawnHerb();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99b66 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
+    const jacketMat = new THREE.MeshStandardMaterial({ color: state.cloth.jacket });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: state.cloth.pants });
+    const bagMat = new THREE.MeshStandardMaterial({ color: state.cloth.bag });
+    const auraMat = new THREE.MeshBasicMaterial({ color: state.cloth.aura });
 
-    const MONSTER_TEMPLATES = [
-      { name: "ذئب الظل الروحي", lvl: 1, hp: 70, atk: 10, color: "#64748b", r: 18, rewardStones: 18, rewardQi: 30, zone: "forest" },
-      { name: "أفعى السم القرمزية", lvl: 2, hp: 110, atk: 15, color: "#16a34a", r: 20, rewardStones: 28, rewardQi: 45, zone: "forest" },
-      { name: "حارس الوادي الحجري", lvl: 4, hp: 220, atk: 24, color: "#d97706", r: 25, rewardStones: 55, rewardQi: 85, zone: "valley" },
-      { name: "مبعوث الطائفة الشيطانية", lvl: 7, hp: 380, atk: 38, color: "#9333ea", r: 22, rewardStones: 95, rewardQi: 150, zone: "demonic" },
-      { name: "التنين السماوي القديم (زعيم)", lvl: 12, hp: 950, atk: 65, color: "#dc2626", r: 36, rewardStones: 300, rewardQi: 450, zone: "boss" }
-    ];
+    // الأرجل
+    const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.95, 0.34), pantsMat);
+    leftLeg.position.set(-0.22, 0.48, 0);
+    playerGroup.add(leftLeg);
 
-    function spawnMonster() {
-      const tpl = MONSTER_TEMPLATES[Math.floor(Math.random() * MONSTER_TEMPLATES.length)];
-      let mx = 200 + Math.random() * (WORLD_SIZE - 400);
-      let my = 200 + Math.random() * (WORLD_SIZE - 400);
-      if (tpl.zone === "boss") {
-        mx = 2750 + (Math.random() - 0.5) * 300;
-        my = 450 + (Math.random() - 0.5) * 300;
-      } else if (Math.hypot(mx - 1600, my - 1600) < 320) {
-        mx += 450;
-      }
-      monsters.push({
-        ...tpl,
-        x: mx,
-        y: my,
-        maxHp: tpl.hp,
-        hitFlash: 0,
-        aiTimer: Math.random() * 2,
-        dirX: 0,
-        dirY: 0,
+    const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.95, 0.34), pantsMat);
+    rightLeg.position.set(0.22, 0.48, 0);
+    playerGroup.add(rightLeg);
+
+    // الجذع / السترة
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.05, 0.44), jacketMat);
+    torso.position.set(0, 1.45, 0);
+    playerGroup.add(torso);
+
+    // الحقيبة الخلفية (كما في الصورة تماماً)
+    const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.72, 0.32), bagMat);
+    backpack.position.set(0, 1.5, 0.34);
+    playerGroup.add(backpack);
+
+    // الرأس والقبعة/الشعر
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, 0.46), skinMat);
+    head.position.set(0, 2.25, 0);
+    playerGroup.add(head);
+
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 12), hairMat);
+    cap.position.set(0, 2.36, 0.02);
+    playerGroup.add(cap);
+
+    // الذراعان والسيف الروحي المتوهج
+    const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.88, 0.24), jacketMat);
+    leftArm.position.set(-0.56, 1.48, 0);
+    playerGroup.add(leftArm);
+
+    const rightArmGroup = new THREE.Group();
+    rightArmGroup.position.set(0.56, 1.85, 0);
+    playerGroup.add(rightArmGroup);
+
+    const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.88, 0.24), jacketMat);
+    rightArm.position.set(0, -0.38, 0);
+    rightArmGroup.add(rightArm);
+
+    // السيف المتوهج بيد المقاتل
+    const swordBlade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 1.65), auraMat);
+    swordBlade.position.set(0, -0.78, -0.75);
+    rightArmGroup.add(swordBlade);
+
+    // حلقة تأمل تحت اللاعب
+    const medRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.1, 1.35, 32),
+      new THREE.MeshBasicMaterial({ color: state.cloth.aura, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+    );
+    medRing.rotation.x = -Math.PI / 2;
+    medRing.position.y = 0.08;
+    playerGroup.add(medRing);
+
+    // ================= الوحوش والأعشاب والمقذوفات في العالم 3D =================
+    const monsters3D = [];
+    const herbs3D = [];
+    const slashWaves = [];
+
+    function createMonster3D(name, maxHp, colorHex, goldReward, x, z) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 1.8, 1.2),
+        new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4 })
+      );
+      body.position.y = 0.9;
+      g.add(body);
+
+      const eye = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 0.2, 0.2),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      eye.position.set(0, 1.45, 0.55);
+      g.add(eye);
+
+      g.position.set(x, 0, z);
+      scene.add(g);
+
+      monsters3D.push({
+        mesh: g,
+        name,
+        hp: maxHp,
+        maxHp,
+        gold: goldReward,
         atkCd: 0
       });
     }
-    for (let i = 0; i < 28; i++) spawnMonster();
 
-    // نظام المهمات
-    const QUESTS = [
-      { id: "q1", title: "صقل البداية", desc: "اهزم 3 وحوش في العالم المفتوح", check: () => player.stats.kills >= 3, prog: () => `${Math.min(3, player.stats.kills)}/3`, rewardStones: 60, rewardQi: 80 },
-      { id: "q2", title: "جامع الأعشاب الروحية", desc: "اجمع 4 أعشاب من الأرض", check: () => player.stats.herbsGathered >= 4, prog: () => `${Math.min(4, player.stats.herbsGathered)}/4`, rewardStones: 80, rewardQi: 100 },
-      { id: "q3", title: "سيد المرجل الخيميائي", desc: "ادمج الأعشاب واصنع حبة صقل واحدة", check: () => player.stats.pillsCrafted >= 1, prog: () => `${Math.min(1, player.stats.pillsCrafted)}/1`, rewardStones: 120, rewardQi: 150 },
-      { id: "q4", title: "اختراق الحدود", desc: "صل إلى المستوى 3 في الصقل", check: () => player.level >= 3, prog: () => `مستوى ${player.level}/3`, rewardStones: 200, rewardQi: 250 },
-      { id: "q5", title: "صائد الوحوش الكبار", desc: "اهزم 12 وحشاً في الموريم", check: () => player.stats.kills >= 12, prog: () => `${Math.min(12, player.stats.kills)}/12`, rewardStones: 350, rewardQi: 400 }
-    ];
+    // وحوش افتراضية في الخريطة
+    createMonster3D("حارس المستنقع", 120, 0x991b1b, 45, 10, -10);
+    createMonster3D("ذئب الموريم", 90, 0x475569, 30, -14, -18);
+    createMonster3D("شيطان الطائفة", 220, 0x6b21a8, 90, 18, -32);
+    createMonster3D("تنين الأرض", 400, 0xd97706, 180, -22, -38);
 
-    function showToast(msg) {
-      const el = document.getElementById("toastMsg");
-      el.textContent = msg;
-      el.style.opacity = "1";
-      clearTimeout(el._t);
-      el._t = setTimeout(() => { el.style.opacity = "0"; }, 2200);
+    function createHerb3D(type, x, z) {
+      const color = type === "dragon" ? 0xef4444 : 0x10b981;
+      const mesh = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.45, 0),
+        new THREE.MeshBasicMaterial({ color })
+      );
+      mesh.position.set(x, 0.55, z);
+      scene.add(mesh);
+      herbs3D.push({ mesh, type });
     }
 
-    function addFloatText(x, y, text, color) {
-      floatingTexts.push({ x, y, text, color, life: 1.0 });
+    for (let i = 0; i < 16; i++) {
+      createHerb3D(
+        i % 3 === 0 ? "dragon" : "spirit",
+        (Math.random() - 0.5) * 70,
+        (Math.random() - 0.5) * 70
+      );
     }
 
-    function getEffectiveAtk() {
-      let atk = player.baseAtk + (player.level - 1) * 7;
-      if (player.origin === "demonic") atk *= 1.2;
-      if (player.sectId) {
-        const s = SECTS.find(x => x.id === player.sectId);
-        if (s) atk *= s.atkMult;
-      }
-      return Math.round(atk);
-    }
-
-    function getQiRate() {
-      let rate = 8 + player.level * 2;
-      if (player.origin === "nano") rate *= 1.35;
-      if (player.sectId) {
-        const s = SECTS.find(x => x.id === player.sectId);
-        if (s) rate *= s.qiMult;
-      }
-      return Math.round(rate);
-    }
-
-    // التحكم عبر عصا اللمس ولوحة المفاتيح
-    let joyActive = false;
+    // ================= التحكم بالكاميرا وعصا الحركة =================
+    let camYaw = 0;
+    let camPitch = 0.28;
     let joyVec = { x: 0, y: 0 };
-    const joyZone = document.getElementById("joystickZone");
-    const joyKnob = document.getElementById("joystickKnob");
+    let playerVy = 0;
+    let isGrounded = true;
+    let meditating = false;
+    let attackTimer = 0;
+    let walkPhase = 0;
 
-    function handleJoyMove(clientX, clientY) {
-      const rect = joyZone.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      let dx = clientX - cx;
-      let dy = clientY - cy;
-      const maxR = 38;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxR) {
-        dx = (dx / dist) * maxR;
-        dy = (dy / dist) * maxR;
-      }
-      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      joyVec.x = dx / maxR;
-      joyVec.y = dy / maxR;
-      if (dist > 4) {
-        player.facing = Math.atan2(dy, dx);
-        player.meditating = false;
-      }
-    }
+    const joyBase = document.getElementById("joyBase");
+    const joyStick = document.getElementById("joyStick");
+    let joyTouchId = null;
 
-    joyZone.addEventListener("touchstart", e => {
+    joyBase.addEventListener("touchstart", e => {
       e.preventDefault();
-      joyActive = true;
-      handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      updateJoy(t.clientX, t.clientY);
     }, { passive: false });
 
-    joyZone.addEventListener("touchmove", e => {
+    joyBase.addEventListener("touchmove", e => {
       e.preventDefault();
-      if (joyActive) handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joyTouchId) {
+          updateJoy(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+        }
+      }
     }, { passive: false });
 
-    joyZone.addEventListener("touchend", () => {
-      joyActive = false;
-      joyVec = { x: 0, y: 0 };
-      joyKnob.style.transform = "translate(0px, 0px)";
+    joyBase.addEventListener("touchend", e => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joyTouchId) {
+          joyTouchId = null;
+          joyVec = { x: 0, y: 0 };
+          joyStick.style.transform = "translate(0px, 0px)";
+        }
+      }
     });
 
+    function updateJoy(cx, cy) {
+      const r = joyBase.getBoundingClientRect();
+      let dx = cx - (r.left + r.width / 2);
+      let dy = cy - (r.top + r.height / 2);
+      const max = 36;
+      const dist = Math.hypot(dx, dy);
+      if (dist > max) {
+        dx = (dx / dist) * max;
+        dy = (dy / dist) * max;
+      }
+      joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec.x = dx / max;
+      joyVec.y = dy / max;
+      meditating = false;
+    }
+
+    // تدوير الكاميرا بالسحب على الشاشة (مثل ألعاب العالم المفتوح)
+    let camTouchId = null;
+    let lastCamX = 0;
+    let lastCamY = 0;
+
+    canvas.addEventListener("touchstart", e => {
+      const t = e.changedTouches[0];
+      camTouchId = t.identifier;
+      lastCamX = t.clientX;
+      lastCamY = t.clientY;
+    });
+
+    canvas.addEventListener("touchmove", e => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === camTouchId) {
+          const dx = t.clientX - lastCamX;
+          const dy = t.clientY - lastCamY;
+          lastCamX = t.clientX;
+          lastCamY = t.clientY;
+          camYaw -= dx * 0.0075;
+          camPitch = Math.max(0.08, Math.min(0.85, camPitch + dy * 0.005));
+        }
+      }
+    });
+
+    canvas.addEventListener("touchend", e => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === camTouchId) camTouchId = null;
+      }
+    });
+
+    // دعم لوحة المفاتيح أيضاً
     const keys = {};
     window.addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; });
     window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
-    // أفعال القتال والحركة
-    function playerAttack() {
-      player.meditating = false;
-      if (player.attackAnim > 0) return;
-      player.attackAnim = 0.28;
+    // ================= أفعال القتال والحركة =================
+    function doAttack() {
+      meditating = false;
+      if (attackTimer > 0) return;
+      attackTimer = 0.32;
 
-      const reach = 95;
-      const dmg = getEffectiveAtk();
-      let hitAny = false;
+      const forwardX = -Math.sin(playerGroup.rotation.y);
+      const forwardZ = -Math.cos(playerGroup.rotation.y);
 
-      monsters.forEach(m => {
-        const d = Math.hypot(m.x - player.x, m.y - player.y);
-        if (d <= reach + m.r) {
-          hitAny = true;
-          let finalDmg = dmg;
-          if (player.origin === "nano" && Math.random() < 0.35) {
-            finalDmg = Math.round(dmg * 1.5);
-            addFloatText(m.x, m.y - 25, `حاسمة -${finalDmg}!`, "#38bdf8");
-          } else {
-            addFloatText(m.x, m.y - 25, `-${finalDmg}`, "#f87171");
-          }
-          m.hp -= finalDmg;
-          m.hitFlash = 0.18;
-
-          // دفع خفيف للوحش
-          const ang = Math.atan2(m.y - player.y, m.x - player.x);
-          m.x += Math.cos(ang) * 18;
-          m.y += Math.sin(ang) * 18;
-
-          const sect = SECTS.find(s => s.id === player.sectId);
-          if (player.origin === "demonic" || (sect && sect.vamp)) {
-            player.hp = Math.min(player.maxHp, player.hp + Math.round(finalDmg * 0.12));
-          }
+      monsters3D.forEach(m => {
+        const dx = m.mesh.position.x - playerGroup.position.x;
+        const dz = m.mesh.position.z - playerGroup.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 4.2) {
+          m.hp -= state.atk;
+          m.mesh.position.x += forwardX * 0.8;
+          m.mesh.position.z += forwardZ * 0.8;
+          showToast(`${m.name}: -${state.atk} HP`);
         }
       });
-
-      if (!hitAny) {
-        // جمع الأعشاب القريبة بضغطة الهجوم أيضاً
-        collectNearbyHerbs();
-      }
     }
 
-    function playerSkill() {
-      player.meditating = false;
-      const cost = player.origin === "sword" ? 12 : 16;
-      if (player.mana < cost) {
-        showToast("المانا غير كافية للفن القتالي!");
+    function doSkill() {
+      meditating = false;
+      if (state.mana < 15) {
+        showToast("المانا غير كافية!");
         return;
       }
-      player.mana -= cost;
-      player.skillAnim = 0.4;
+      state.mana -= 15;
+      attackTimer = 0.35;
 
-      // إطلاق موجة سيف طائرة
-      projectiles.push({
-        x: player.x,
-        y: player.y,
-        vx: Math.cos(player.facing) * 520,
-        vy: Math.sin(player.facing) * 520,
-        life: 0.75,
-        dmg: Math.round(getEffectiveAtk() * 2.1),
-        color: player.appearance.aura
+      const wave = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 0.25, 0.8),
+        new THREE.MeshBasicMaterial({ color: state.cloth.aura })
+      );
+      wave.position.copy(playerGroup.position);
+      wave.position.y = 1.3;
+      wave.rotation.y = playerGroup.rotation.y;
+      scene.add(wave);
+
+      slashWaves.push({
+        mesh: wave,
+        vx: -Math.sin(playerGroup.rotation.y) * 28,
+        vz: -Math.cos(playerGroup.rotation.y) * 28,
+        life: 0.9,
+        dmg: Math.round(state.atk * 2.2)
       });
     }
 
-    function playerDash() {
-      player.meditating = false;
-      if (player.dashCooldown > 0) return;
-      player.dashCooldown = 1.2;
-      player.x += Math.cos(player.facing) * 115;
-      player.y += Math.sin(player.facing) * 115;
-      player.x = Math.max(40, Math.min(WORLD_SIZE - 40, player.x));
-      player.y = Math.max(40, Math.min(WORLD_SIZE - 40, player.y));
-      for (let i = 0; i < 12; i++) {
-        particles.push({
-          x: player.x, y: player.y,
-          vx: (Math.random() - 0.5) * 160, vy: (Math.random() - 0.5) * 160,
-          life: 0.4, color: player.appearance.aura
-        });
+    function doJump() {
+      meditating = false;
+      if (isGrounded) {
+        playerVy = 8.5;
+        isGrounded = false;
       }
+    }
+
+    function doDash() {
+      meditating = false;
+      const fx = -Math.sin(playerGroup.rotation.y);
+      const fz = -Math.cos(playerGroup.rotation.y);
+      playerGroup.position.x += fx * 4.5;
+      playerGroup.position.z += fz * 4.5;
     }
 
     function toggleMeditate() {
-      player.meditating = !player.meditating;
-      document.getElementById("meditateBtn").textContent = player.meditating ? "إيقاف" : "تأمل";
-      if (player.meditating) showToast("بدأت جلسة صقل التشي والمانا...");
+      meditating = !meditating;
+      showToast(meditating ? "بدأت جلسة صقل التشي والمانا..." : "توقف التأمل");
     }
 
-    function collectNearbyHerbs() {
-      for (let i = herbsWorld.length - 1; i >= 0; i--) {
-        const h = herbsWorld[i];
-        if (Math.hypot(h.x - player.x, h.y - player.y) < 55) {
-          player.herbs[h.type.key] = (player.herbs[h.type.key] || 0) + 1;
-          player.stats.herbsGathered += 1;
-          addFloatText(h.x, h.y - 15, `+1 ${h.type.name}`, h.type.color);
-          herbsWorld.splice(i, 1);
-          setTimeout(spawnHerb, 4000);
-          savePlayer();
-        }
+    function selectSlot(idx) {
+      document.querySelectorAll(".hotbar-slot").forEach((s, i) => {
+        s.classList.toggle("active", i === idx);
+      });
+    }
+
+    function useHotbarItem(idx) {
+      if (idx === 1) {
+        if (state.pills <= 0) return showToast("لا تملك حبوب صقل!");
+        state.pills--;
+        state.qi = Math.min(state.maxQi, state.qi + 50);
+        state.hp = Math.min(state.maxHp, state.hp + 40);
+        showToast("+50 تشي صقل!");
+      } else if (idx === 2) {
+        if (state.manaPots <= 0) return showToast("لا تملك جرعات مانا!");
+        state.manaPots--;
+        state.mana = state.maxMana;
+        showToast("امتلأت المانا بالكامل!");
       }
+      saveState();
     }
 
-    // النوافذ والتخصيص
+    // ================= النوافذ الإدارية والتخصيص =================
     function openModal(id) {
-      document.querySelectorAll(".modal-overlay").forEach(m => m.style.display = "none");
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.style.display = "none");
       document.getElementById(id).style.display = "flex";
       if (id === "charModal") renderCharModal();
       if (id === "sectModal") renderSectModal();
       if (id === "alchemyModal") renderAlchemyModal();
-      if (id === "questModal") renderQuestModal();
     }
 
     function closeModals() {
-      document.querySelectorAll(".modal-overlay").forEach(m => m.style.display = "none");
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.style.display = "none");
     }
 
-    function setAppearance(part, color) {
-      player.appearance[part] = color;
-      savePlayer();
+    function setLanguage(lang, btn) {
+      state.lang = lang;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      applyTranslations();
+      saveState();
+      showToast("تم تغيير لغة النظام!");
+    }
+
+    function applyTranslations() {
+      const dict = TRANSLATIONS[state.lang] || TRANSLATIONS.ar;
+      document.documentElement.dir = dict.dir;
+      document.querySelectorAll("[data-t]").forEach(el => {
+        const key = el.getAttribute("data-t");
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    function setCloth(part, hex) {
+      state.cloth[part] = hex;
+      if (part === "jacket") jacketMat.color.set(hex);
+      if (part === "pants") pantsMat.color.set(hex);
+      if (part === "bag") bagMat.color.set(hex);
+      if (part === "aura") {
+        auraMat.color.set(hex);
+        medRing.material.color.set(hex);
+      }
+      saveState();
       showToast("تم تحديث مظهر المقاتل!");
     }
 
-    function setOrigin(orig) {
-      player.origin = orig;
-      savePlayer();
-      renderCharModal();
-      showToast("تم تفعيل الجوهر الأسطوري!");
+    function updatePlayerName(val) {
+      state.name = val.trim() || "Ibrahim";
+      saveState();
     }
 
     function renderCharModal() {
-      const origNames = { nano: "نظام النانو ماشين", demonic: "الإمبراطور الشيطاني", sword: "قديس السيف السماوي" };
-      document.getElementById("charStatsText").textContent =
-        `الهجوم: ${getEffectiveAtk()} | الدفاع: ${player.def} | المسار: ${origNames[player.origin]}`;
-      const btn = document.getElementById("breakBtn");
-      btn.disabled = player.qi < player.maxQi;
-      btn.textContent = player.qi >= player.maxQi
-        ? "اختراق عنق الزجاجة والارتقاء الآن!"
-        : `تحتاج إلى ${player.maxQi - player.qi} تشي إضافي للاختراق`;
+      document.getElementById("inpPlayerName").value = state.name;
+      const rName = REALMS[Math.min(REALMS.length - 1, Math.floor((state.level - 1) / 2))];
+      document.getElementById("realmStatusText").textContent =
+        `المرتبة: ${rName} | الهجوم: ${state.atk} | التشي: ${Math.round(state.qi)}/${state.maxQi}`;
+      document.getElementById("btnBreakthrough").disabled = state.qi < state.maxQi;
     }
 
-    function doBreakthrough() {
-      if (player.qi < player.maxQi) return;
-      player.level += 1;
-      player.qi = 0;
-      player.maxQi = Math.round(player.maxQi * 1.45);
-      player.maxHp += 40;
-      player.hp = player.maxHp;
-      player.maxMana += 20;
-      player.mana = player.maxMana;
-      player.def += 4;
-      savePlayer();
+    function breakthrough() {
+      if (state.qi < state.maxQi) return showToast("اجمع المزيد من طاقة التشي أولاً!");
+      state.level++;
+      state.qi = 0;
+      state.maxQi = Math.round(state.maxQi * 1.4);
+      state.maxHp += 30;
+      state.hp = state.maxHp;
+      state.maxMana += 15;
+      state.mana = state.maxMana;
+      state.atk += 10;
+      saveState();
       renderCharModal();
-      showToast(`اختراق ناجح! وصلت للمستوى ${player.level}!`);
+      showToast(`اختراق ناجح! وصلت إلى LVL ${state.level}!`);
     }
 
-    // نظام الطوائف
     function renderSectModal() {
-      const container = document.getElementById("sectContent");
-      if (!player.sectId) {
-        container.innerHTML = SECTS.map(s => `
-          <div class="panel-card">
-            <h3>${s.name}</h3>
-            <p>${s.bonusDesc}</p>
-            <button class="action-btn" onclick="joinSect('${s.id}')">الانضمام إلى الطائفة</button>
+      document.getElementById("sectBody").innerHTML = `
+        <div class="box-section">
+          <h3>الطائفة الحالية: ${state.sect || "مقاتل حر بدون طائفة"}</h3>
+          <div class="form-grid">
+            <button class="ui-btn" onclick="joinSect('طائفة السيف السماوي')">طائفة السيف السماوي</button>
+            <button class="ui-btn purple" onclick="joinSect('طائفة الشيطان السماوي')">طائفة الشيطان السماوي</button>
           </div>
-        `).join("");
-      } else {
-        const s = SECTS.find(x => x.id === player.sectId);
-        const rankIdx = Math.min(SECT_RANKS.length - 1, Math.floor(player.sectRep / 100));
-        container.innerHTML = `
-          <div class="panel-card">
-            <h3>${s.name}</h3>
-            <p>رتبتك الحالية: <strong style="color:#fbbf24;">${SECT_RANKS[rankIdx]}</strong> (نقاط المساهمة: ${player.sectRep})</p>
-            <p>ميزة الطائفة: ${s.bonusDesc}</p>
-            <button class="action-btn blue" onclick="contributeSect()">التبرع بـ 30 حجراً روحياً لرفع الرتبة (+40 مساهمة)</button>
-            <button class="action-btn" style="margin-top:8px; background:#475569; color:#fff;" onclick="leaveSect()">مغادرة الطائفة</button>
-          </div>
-        `;
-      }
+        </div>
+        <div class="box-section">
+          <h3>مهام العالم المفتوح</h3>
+          <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:6px;">الوحوش المهزومة: ${state.kills} | الأعشاب المجموعة: ${state.herbsCollected}</p>
+          <button class="ui-btn green" onclick="claimQuestReward()">استلام مكافأة الصيد (+100 عملة ذهبية)</button>
+        </div>
+      `;
     }
 
-    function joinSect(id) {
-      player.sectId = id;
-      player.sectRep = 10;
-      savePlayer();
+    function joinSect(name) {
+      state.sect = name;
+      state.atk += 8;
+      saveState();
       renderSectModal();
-      showToast("أصبحت تلميذاً رسمياً في الطائفة!");
+      showToast(`انضممت إلى ${name}! (+8 هجوم)`);
     }
 
-    function contributeSect() {
-      if (player.stones < 30) {
-        showToast("لا تملك 30 حجراً روحياً!");
-        return;
-      }
-      player.stones -= 30;
-      player.sectRep += 40;
-      savePlayer();
+    function claimQuestReward() {
+      if (state.kills < 1) return showToast("اهزم وحشاً واحداً على الأقل أولاً!");
+      state.kills--;
+      state.gold += 100;
+      saveState();
       renderSectModal();
-      showToast("ارتفعت مساهمتك في الطائفة!");
+      showToast("استلمت +100 عملة ذهبية!");
     }
-
-    function leaveSect() {
-      player.sectId = null;
-      player.sectRep = 0;
-      savePlayer();
-      renderSectModal();
-    }
-
-    // نظام دمج الأعشاب والخيمياء
-    const RECIPES = [
-      {
-        id: "qi_pill",
-        name: "حبة صقل الدانتيان النقية",
-        desc: "تمنح +80 طاقة تشي وتستعيد الصحة والمانا بالكامل.",
-        req: { spirit_grass: 2, dragon_flower: 1 },
-        reqText: "المطلوب: 2 عشبة الروح + 1 زهرة دم التنين",
-        craft: () => { player.pills += 1; }
-      },
-      {
-        id: "perm_atk_elixir",
-        name: "إكسير تنين الدم (دائم)",
-        desc: "يرفع قوة الهجوم الأساسية بشكل دائم بمقدار +6.",
-        req: { dragon_flower: 2, jade_root: 1 },
-        reqText: "المطلوب: 2 زهرة دم التنين + 1 جذر اليشم السماوي",
-        craft: () => { player.baseAtk += 6; }
-      },
-      {
-        id: "jade_body_pill",
-        name: "حبة جسد اليشم الخالد (دائم)",
-        desc: "ترفع الصحة القصوى +50 والدفاع +4 بشكل دائم.",
-        req: { spirit_grass: 2, jade_root: 2 },
-        reqText: "المطلوب: 2 عشبة الروح + 2 جذر اليشم السماوي",
-        craft: () => { player.maxHp += 50; player.hp += 50; player.def += 4; }
-      }
-    ];
 
     function renderAlchemyModal() {
-      document.getElementById("herbsInventoryText").textContent =
-        `عشبة الروح: ${player.herbs.spirit_grass || 0} | زهرة التنين: ${player.herbs.dragon_flower || 0} | جذر اليشم: ${player.herbs.jade_root || 0}`;
-
-      document.getElementById("recipesList").innerHTML = RECIPES.map(r => {
-        const canCraft = Object.keys(r.req).every(k => (player.herbs[k] || 0) >= r.req[k]);
-        return `
-          <div class="panel-card">
-            <h3>${r.name}</h3>
-            <p>${r.desc}<br><span style="color:#fbbf24;">${r.reqText}</span></p>
-            <button class="action-btn purple" ${canCraft ? "" : "disabled"} onclick="craftRecipe('${r.id}')">
-              ${canCraft ? "دمج الأعشاب وصنع الإكسير" : "الأعشاب غير كافية"}
-            </button>
-          </div>
-        `;
-      }).join("");
+      document.getElementById("alchemyBody").innerHTML = `
+        <div class="box-section">
+          <h3>الأعشاب الموجودة في حقيبتك</h3>
+          <p style="font-size:0.82rem; color:#34d399;">عشبة الروح الخضراء: ${state.herbs.spirit} | زهرة دم التنين: ${state.herbs.dragon}</p>
+        </div>
+        <div class="box-section">
+          <h3>دمج الأعشاب لصنع حبة صقل الدانتيان</h3>
+          <p style="font-size:0.78rem; color:#cbd5e1; margin-bottom:6px;">المطلوب: 2 عشبة روح + 1 زهرة دم التنين</p>
+          <button class="ui-btn purple" onclick="craftPill()">دمج الأعشاب الآن (+1 حبة صقل)</button>
+        </div>
+      `;
     }
 
-    function craftRecipe(id) {
-      const r = RECIPES.find(x => x.id === id);
-      if (!r) return;
-      const canCraft = Object.keys(r.req).every(k => (player.herbs[k] || 0) >= r.req[k]);
-      if (!canCraft) return;
-
-      Object.keys(r.req).forEach(k => { player.herbs[k] -= r.req[k]; });
-      r.craft();
-      player.stats.pillsCrafted += 1;
-      savePlayer();
+    function craftPill() {
+      if (state.herbs.spirit < 2 || state.herbs.dragon < 1) {
+        return showToast("اجمع المزيد من الأعشاب المضيئة من الأرض!");
+      }
+      state.herbs.spirit -= 2;
+      state.herbs.dragon -= 1;
+      state.pills++;
+      saveState();
       renderAlchemyModal();
-      showToast(`نجح الدمج! صنعت [${r.name}]!`);
+      showToast("تم دمج الأعشاب بنجاح وصنع حبة صقل!");
     }
 
-    function useCultivationPill() {
-      if (player.pills <= 0) {
-        showToast("لا تملك حبوب صقل جاهزة!");
-        return;
+    function buyPack(type, cost) {
+      if (state.gold < cost) return showToast("العملات الذهبية غير كافية!");
+      state.gold -= cost;
+      if (type === "pills") state.pills += 3;
+      if (type === "mana") state.manaPots += 3;
+      if (type === "atk") state.atk += 15;
+      saveState();
+      showToast("تمت عملية الشراء بنجاح!");
+    }
+
+    function addFreeGold() {
+      state.gold += 100;
+      saveState();
+      showToast("+100 عملة ذهبية!");
+    }
+
+    // ================= وظائف لوحة المطور والإضافات (Mod Studio) =================
+    function spawnCustomMonster() {
+      const name = document.getElementById("newMonName").value.trim() || "وحش مخصص";
+      const hp = Math.max(20, parseInt(document.getElementById("newMonHp").value) || 200);
+      const color = document.getElementById("newMonColor").value;
+      const gold = Math.max(10, parseInt(document.getElementById("newMonGold").value) || 100);
+
+      const px = playerGroup.position.x - Math.sin(playerGroup.rotation.y) * 9;
+      const pz = playerGroup.position.z - Math.cos(playerGroup.rotation.y) * 9;
+      createMonster3D(name, hp, color, gold, px, pz);
+      closeModals();
+      showToast(`تم استدعاء [${name}] أمامك في العالم!`);
+    }
+
+    function spawnCustomHerbs() {
+      const count = Math.min(30, Math.max(1, parseInt(document.getElementById("newHerbCount").value) || 5));
+      for (let i = 0; i < count; i++) {
+        createHerb3D(
+          i % 2 === 0 ? "dragon" : "spirit",
+          playerGroup.position.x + (Math.random() - 0.5) * 24,
+          playerGroup.position.z + (Math.random() - 0.5) * 24
+        );
       }
-      player.pills -= 1;
-      player.qi = Math.min(player.maxQi, player.qi + 80);
-      player.hp = player.maxHp;
-      player.mana = player.maxMana;
-      savePlayer();
-      showToast("تناولت حبة الصقل! امتلأت طاقتك وتشي الدانتيان!");
+      closeModals();
+      showToast(`تم نشر ${count} أعشاب نادرة حولك!`);
     }
 
-    // نظام المهمات
-    function renderQuestModal() {
-      document.getElementById("questsList").innerHTML = QUESTS.map(q => {
-        const claimed = player.claimedQuests.includes(q.id);
-        const done = q.check();
-        return `
-          <div class="panel-card">
-            <h3>${q.title} (${q.prog()})</h3>
-            <p>${q.desc}<br><span style="color:#34d399;">المكافأة: +${q.rewardStones} حجر روحي، +${q.rewardQi} تشي</span></p>
-            <button class="action-btn ${done && !claimed ? "green" : ""}" ${done && !claimed ? "" : "disabled"} onclick="claimQuest('${q.id}')">
-              ${claimed ? "تم استلام المكافأة" : (done ? "استلام المكافأة الآن!" : "قيد التنفيذ")}
-            </button>
-          </div>
-        `;
-      }).join("");
+    function toggleDayNight() {
+      state.isNight = !state.isNight;
+      if (state.isNight) {
+        scene.background = new THREE.Color(0x090d16);
+        scene.fog.color.set(0x090d16);
+        hemiLight.intensity = 0.35;
+        dirLight.intensity = 0.3;
+      } else {
+        scene.background = new THREE.Color(0x87ceeb);
+        scene.fog.color.set(0x87ceeb);
+        hemiLight.intensity = 0.85;
+        dirLight.intensity = 1.1;
+      }
+      saveState();
+      showToast(state.isNight ? "تم التحويل إلى الوضع الليلي" : "تم التحويل إلى وضع النهار");
     }
 
-    function claimQuest(id) {
-      const q = QUESTS.find(x => x.id === id);
-      if (!q || !q.check() || player.claimedQuests.includes(id)) return;
-      player.claimedQuests.push(id);
-      player.stones += q.rewardStones;
-      player.qi = Math.min(player.maxQi, player.qi + q.rewardQi);
-      savePlayer();
-      renderQuestModal();
-      showToast(`أكملت مهمة [${q.title}]!`);
+    function boostSpeed() {
+      state.speedMult = state.speedMult >= 2 ? 1 : state.speedMult + 0.5;
+      saveState();
+      showToast(`سرعة الحركة الآن: ${state.speedMult}x`);
     }
 
-    // حلقة التحديث والرسم الرئيسية
-    let lastTime = performance.now();
-    let medTimer = 0;
+    function grantResources() {
+      state.gold += 500;
+      state.qi = Math.min(state.maxQi, state.qi + 100);
+      saveState();
+      showToast("تمت إضافة +500 ذهب و +100 تشي!");
+    }
 
-    function update(dt) {
-      // حركة اللاعب
-      let mx = joyVec.x;
-      let my = joyVec.y;
-      if (keys["w"] || keys["arrowup"]) my -= 1;
-      if (keys["s"] || keys["arrowdown"]) my += 1;
-      if (keys["a"] || keys["arrowleft"]) mx -= 1;
-      if (keys["d"] || keys["arrowright"]) mx += 1;
+    function resetAllSave() {
+      localStorage.removeItem("murim_3d_ibrahim_v1");
+      location.reload();
+    }
 
-      const len = Math.hypot(mx, my);
-      if (len > 0.05) {
-        mx /= Math.max(1, len);
-        my /= Math.max(1, len);
-        player.x += mx * player.speed * dt;
-        player.y += my * player.speed * dt;
-        player.facing = Math.atan2(my, mx);
-        player.meditating = false;
-        collectNearbyHerbs();
+    // ================= حلقة التحديث والرسم 3D + الرادار =================
+    const radarCanvas = document.getElementById("radarCanvas");
+    const radarCtx = radarCanvas.getContext("2d");
+    const clock = new THREE.Clock();
+    let regenTimer = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+
+      // حركة اللاعب نسبة لزاوية الكاميرا
+      let inX = joyVec.x;
+      let inY = joyVec.y;
+      if (keys["w"] || keys["arrowup"]) inY -= 1;
+      if (keys["s"] || keys["arrowdown"]) inY += 1;
+      if (keys["a"] || keys["arrowleft"]) inX -= 1;
+      if (keys["d"] || keys["arrowright"]) inX += 1;
+
+      const moveLen = Math.hypot(inX, inY);
+      if (moveLen > 0.05) {
+        inX /= Math.max(1, moveLen);
+        inY /= Math.max(1, moveLen);
+
+        const sinY = Math.sin(camYaw);
+        const cosY = Math.cos(camYaw);
+        const worldX = inX * cosY + inY * sinY;
+        const worldZ = -inX * sinY + inY * cosY;
+
+        const speed = 11 * state.speedMult;
+        playerGroup.position.x += worldX * speed * dt;
+        playerGroup.position.z += worldZ * speed * dt;
+        playerGroup.rotation.y = Math.atan2(-worldX, -worldZ);
+
+        // حركة الأرجل أثناء المشي
+        walkPhase += dt * 12;
+        leftLeg.rotation.x = Math.sin(walkPhase) * 0.65;
+        rightLeg.rotation.x = -Math.sin(walkPhase) * 0.65;
+        leftArm.rotation.x = -Math.sin(walkPhase) * 0.45;
+      } else {
+        leftLeg.rotation.x = 0;
+        rightLeg.rotation.x = 0;
+        leftArm.rotation.x = 0;
       }
 
-      player.x = Math.max(30, Math.min(WORLD_SIZE - 30, player.x));
-      player.y = Math.max(30, Math.min(WORLD_SIZE - 30, player.y));
-
-      if (player.dashCooldown > 0) player.dashCooldown -= dt;
-      if (player.attackAnim > 0) player.attackAnim -= dt;
-      if (player.skillAnim > 0) player.skillAnim -= dt;
-
-      // تجديد المانا والصقل أثناء التأمل
-      medTimer += dt;
-      if (medTimer >= 1.0) {
-        medTimer = 0;
-        player.mana = Math.min(player.maxMana, player.mana + 3);
-        if (player.meditating) {
-          const gain = getQiRate();
-          player.qi = Math.min(player.maxQi, player.qi + gain);
-          player.hp = Math.min(player.maxHp, player.hp + 8);
-          player.mana = Math.min(player.maxMana, player.mana + 10);
-          addFloatText(player.x, player.y - 30, `+${gain} تشي`, "#c084fc");
-          savePlayer();
+      // القفز والجاذبية
+      if (!isGrounded) {
+        playerGroup.position.y += playerVy * dt;
+        playerVy -= 22 * dt;
+        if (playerGroup.position.y <= 0) {
+          playerGroup.position.y = 0;
+          playerVy = 0;
+          isGrounded = true;
         }
       }
 
-      // تحديث المقذوفات (الفنون القتالية)
-      for (let i = projectiles.length - 1; i >= 0; i--) {
-        const p = projectiles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.life -= dt;
+      // حركة السيف أثناء الضرب
+      if (attackTimer > 0) {
+        attackTimer -= dt;
+        rightArmGroup.rotation.x = Math.sin(attackTimer * 18) * 1.8;
+      } else {
+        rightArmGroup.rotation.x = 0;
+      }
 
-        monsters.forEach(m => {
-          if (Math.hypot(m.x - p.x, m.y - p.y) < m.r + 22) {
-            m.hp -= p.dmg;
-            m.hitFlash = 0.2;
-            addFloatText(m.x, m.y - 25, `فن -${p.dmg}!`, "#38bdf8");
-            p.life = 0;
+      // حلقة التأمل
+      medRing.material.opacity = meditating ? 0.75 : 0;
+      if (meditating) medRing.rotation.z += dt * 2;
+
+      // تجديد المانا والتشي
+      regenTimer += dt;
+      if (regenTimer >= 1.0) {
+        regenTimer = 0;
+        state.mana = Math.min(state.maxMana, state.mana + 2);
+        if (meditating) {
+          state.qi = Math.min(state.maxQi, state.qi + 12);
+          state.hp = Math.min(state.maxHp, state.hp + 6);
+          state.mana = Math.min(state.maxMana, state.mana + 8);
+        }
+      }
+
+      // جمع الأعشاب تلقائياً عند الاقتراب
+      for (let i = herbs3D.length - 1; i >= 0; i--) {
+        const h = herbs3D[i];
+        h.mesh.rotation.y += dt * 2;
+        if (h.mesh.position.distanceTo(playerGroup.position) < 2.1) {
+          state.herbs[h.type] = (state.herbs[h.type] || 0) + 1;
+          state.herbsCollected++;
+          scene.remove(h.mesh);
+          herbs3D.splice(i, 1);
+          showToast(h.type === "dragon" ? "+1 زهرة دم التنين" : "+1 عشبة الروح");
+          saveState();
+        }
+      }
+
+      // تحديث موجات السيف
+      for (let i = slashWaves.length - 1; i >= 0; i--) {
+        const w = slashWaves[i];
+        w.mesh.position.x += w.vx * dt;
+        w.mesh.position.z += w.vz * dt;
+        w.life -= dt;
+
+        monsters3D.forEach(m => {
+          if (m.mesh.position.distanceTo(w.mesh.position) < 2.4) {
+            m.hp -= w.dmg;
+            w.life = 0;
+            showToast(`${m.name}: -${w.dmg}!`);
           }
         });
 
-        if (p.life <= 0) projectiles.splice(i, 1);
+        if (w.life <= 0) {
+          scene.remove(w.mesh);
+          slashWaves.splice(i, 1);
+        }
       }
 
-      // تحديث الوحوش
-      for (let i = monsters.length - 1; i >= 0; i--) {
-        const m = monsters[i];
-        if (m.hitFlash > 0) m.hitFlash -= dt;
-        if (m.atkCd > 0) m.atkCd -= dt;
-
+      // ذكاء الوحوش
+      for (let i = monsters3D.length - 1; i >= 0; i--) {
+        const m = monsters3D[i];
         if (m.hp <= 0) {
-          player.stones += m.rewardStones;
-          player.qi = Math.min(player.maxQi, player.qi + m.rewardQi);
-          player.stats.kills += 1;
-          addFloatText(m.x, m.y, `+${m.rewardStones} حجر | +${m.rewardQi} تشي`, "#fbbf24");
-          monsters.splice(i, 1);
-          setTimeout(spawnMonster, 5000);
-          savePlayer();
+          state.gold += m.gold;
+          state.qi = Math.min(state.maxQi, state.qi + 35);
+          state.kills++;
+          showToast(`هزمت ${m.name}! +${m.gold} ذهب`);
+          scene.remove(m.mesh);
+          monsters3D.splice(i, 1);
+          saveState();
           continue;
         }
 
-        const dist = Math.hypot(player.x - m.x, player.y - m.y);
-        if (dist < 280) {
-          // مطاردة اللاعب
-          const ang = Math.atan2(player.y - m.y, player.x - m.x);
-          if (dist > m.r + player.radius + 8) {
-            m.x += Math.cos(ang) * 95 * dt;
-            m.y += Math.sin(ang) * 95 * dt;
-          } else if (m.atkCd <= 0) {
-            m.atkCd = 1.4;
-            const dmgTaken = Math.max(2, m.atk - Math.floor(player.def * 0.5));
-            player.hp -= dmgTaken;
-            addFloatText(player.x, player.y - 25, `-${dmgTaken}`, "#ef4444");
-            if (player.hp <= 0) {
-              player.hp = player.maxHp;
-              player.x = 1600;
-              player.y = 1600;
-              showToast("سقطت في المعركة! تمت إعادتك إلى ساحة الطائفة.");
+        const dist = m.mesh.position.distanceTo(playerGroup.position);
+        if (dist < 18) {
+          m.mesh.lookAt(playerGroup.position.x, 0, playerGroup.position.z);
+          if (dist > 2.3) {
+            const ang = Math.atan2(playerGroup.position.x - m.mesh.position.x, playerGroup.position.z - m.mesh.position.z);
+            m.mesh.position.x += Math.sin(ang) * 4.2 * dt;
+            m.mesh.position.z += Math.cos(ang) * 4.2 * dt;
+          } else {
+            m.atkCd -= dt;
+            if (m.atkCd <= 0) {
+              m.atkCd = 1.5;
+              state.hp = Math.max(0, state.hp - 8);
+              if (state.hp === 0) {
+                state.hp = state.maxHp;
+                playerGroup.position.set(0, 0, 0);
+                showToast("سقطت في القتال! عدت لنقطة البداية");
+              }
             }
           }
-        } else {
-          m.aiTimer -= dt;
-          if (m.aiTimer <= 0) {
-            m.aiTimer = 2 + Math.random() * 2;
-            const a = Math.random() * Math.PI * 2;
-            m.dirX = Math.cos(a) * 35;
-            m.dirY = Math.sin(a) * 35;
-          }
-          m.x = Math.max(50, Math.min(WORLD_SIZE - 50, m.x + m.dirX * dt));
-          m.y = Math.max(50, Math.min(WORLD_SIZE - 50, m.y + m.dirY * dt));
         }
       }
 
-      // الجزيئات والنصوص الطافية
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.life -= dt;
-        if (pt.life <= 0) particles.splice(i, 1);
-      }
-      for (let i = floatingTexts.length - 1; i >= 0; i--) {
-        const ft = floatingTexts[i];
-        ft.y -= 35 * dt;
-        ft.life -= dt;
-        if (ft.life <= 0) floatingTexts.splice(i, 1);
-      }
+      // تحديث كاميرا الكتف الثالثة (Over-the-shoulder 3D Camera)
+      const camDist = 6.2;
+      const camHeight = 3.2 + camPitch * 4.5;
+      const targetCamX = playerGroup.position.x + Math.sin(camYaw) * camDist;
+      const targetCamZ = playerGroup.position.z + Math.cos(camYaw) * camDist;
+      camera.position.lerp(new THREE.Vector3(targetCamX, playerGroup.position.y + camHeight, targetCamZ), 0.18);
+      camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.65, playerGroup.position.z);
 
-      updateHUD();
+      // تحديث واجهة HUD
+      document.getElementById("hudPlayerName").textContent = `${state.name} • ${REALMS[Math.min(REALMS.length - 1, Math.floor((state.level - 1) / 2))]}`;
+      document.getElementById("hudLvl").textContent = state.level;
+      document.getElementById("valHp").textContent = Math.round(state.hp);
+      document.getElementById("barHp").style.width = `${(state.hp / state.maxHp) * 100}%`;
+      document.getElementById("valQi").textContent = `${Math.round(state.qi)} / ${state.maxQi}`;
+      document.getElementById("barQi").style.width = `${Math.min(100, (state.qi / state.maxQi) * 100)}%`;
+      document.getElementById("valMana").textContent = Math.round(state.mana);
+      document.getElementById("barMana").style.width = `${(state.mana / state.maxMana) * 100}%`;
+      document.getElementById("hudGold").textContent = state.gold;
+      document.getElementById("countPills").textContent = `x${state.pills}`;
+      document.getElementById("countMana").textContent = `x${state.manaPots}`;
+
+      // رسم الرادار العلوي الأيمن
+      radarCtx.clearRect(0, 0, 105, 105);
+      radarCtx.fillStyle = "#1a2e22";
+      radarCtx.fillRect(0, 0, 105, 105);
+      // الماء في الرادار
+      radarCtx.fillStyle = "#2b5957";
+      radarCtx.fillRect(20, 22, 65, 25);
+
+      // الأعشاب في الرادار
+      radarCtx.fillStyle = "#eab308";
+      herbs3D.forEach(h => {
+        const rx = 52.5 + (h.mesh.position.x - playerGroup.position.x) * 1.1;
+        const rz = 52.5 + (h.mesh.position.z - playerGroup.position.z) * 1.1;
+        if (rx > 2 && rx < 102 && rz > 2 && rz < 102) {
+          radarCtx.beginPath();
+          radarCtx.arc(rx, rz, 2.5, 0, Math.PI * 2);
+          radarCtx.fill();
+        }
+      });
+
+      // الوحوش في الرادار
+      radarCtx.fillStyle = "#ef4444";
+      monsters3D.forEach(m => {
+        const rx = 52.5 + (m.mesh.position.x - playerGroup.position.x) * 1.1;
+        const rz = 52.5 + (m.mesh.position.z - playerGroup.position.z) * 1.1;
+        if (rx > 2 && rx < 102 && rz > 2 && rz < 102) {
+          radarCtx.fillRect(rx - 2.5, rz - 2.5, 5, 5);
+        }
+      });
+
+      // سهم اللاعب في منتصف الرادار
+      radarCtx.fillStyle = "#ffffff";
+      radarCtx.beginPath();
+      radarCtx.moveTo(52.5, 47);
+      radarCtx.lineTo(48.5, 57);
+      radarCtx.lineTo(56.5, 57);
+      radarCtx.closePath();
+      radarCtx.fill();
+
+      renderer.render(scene, camera);
     }
 
-    function updateHUD() {
-      const realmIdx = Math.min(REALMS.length - 1, Math.floor((player.level - 1) / 3));
-      document.getElementById("hudRealm").textContent = REALMS[realmIdx];
-      document.getElementById("hudLevel").textContent = player.level;
-      document.getElementById("hudHp").textContent = `${Math.max(0, Math.round(player.hp))}/${player.maxHp}`;
-      document.getElementById("barHp").style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
 
-      document.getElementById("hudMana").textContent = `${Math.round(player.mana)}/${player.maxMana}`;
-      document.getElementById("barMana").style.width = `${(player.mana / player.maxMana) * 100}%`;
-
-      document.getElementById("hudQi").textContent = `${Math.round(player.qi)}/${player.maxQi}`;
-      document.getElementById("barQi").style.width = `${Math.min(100, (player.qi / player.maxQi) * 100)}%`;
-
-      document.getElementById("hudStones").textContent = player.stones;
-      document.getElementById("hudPills").textContent = player.pills;
-
-      const s = SECTS.find(x => x.id === player.sectId);
-      document.getElementById("hudSectName").textContent = s ? s.name : "بدون طائفة";
-
-      // اسم المنطقة الحالية
-      const distCenter = Math.hypot(player.x - 1600, player.y - 1600);
-      let zone = "غابة الضباب الروحية";
-      if (distCenter < 260) zone = "ساحة الطائفة الهادئة";
-      else if (player.x > 2300 && player.y < 900) zone = "عرين التنين السماوي (خطر)";
-      else if (player.y > 2300) zone = "وادي السيوف المكسورة";
-      document.getElementById("zoneName").textContent = zone;
-
-      // تحديث متتبع المهمة
-      const activeQ = QUESTS.find(q => !player.claimedQuests.includes(q.id)) || QUESTS[QUESTS.length - 1];
-      document.getElementById("trackerTitle").textContent = `مهمة: ${activeQ.title}`;
-      document.getElementById("trackerDesc").textContent = `${activeQ.desc} (${activeQ.prog()})`;
-    }
-
-    function draw() {
-      const camX = player.x - canvas.width / 2;
-      const camY = player.y - canvas.height / 2;
-
-      // خلفية الأرضية العشبية الفانتازية
-      ctx.fillStyle = "#0f2419";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.save();
-      ctx.translate(-camX, -camY);
-
-      // شبكة خفيفة للأرضية لإعطاء إحساس بالحركة
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
-      ctx.lineWidth = 1;
-      const startGridX = Math.floor(camX / 120) * 120;
-      const startGridY = Math.floor(camY / 120) * 120;
-      for (let gx = startGridX; gx < camX + canvas.width + 120; gx += 120) {
-        ctx.beginPath();
-        ctx.moveTo(gx, camY);
-        ctx.lineTo(gx, camY + canvas.height);
-        ctx.stroke();
-      }
-      for (let gy = startGridY; gy < camY + canvas.height + 120; gy += 120) {
-        ctx.beginPath();
-        ctx.moveTo(camX, gy);
-        ctx.lineTo(camX + canvas.width, gy);
-        ctx.stroke();
-      }
-
-      // حدود العالم
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 6;
-      ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-
-      // ساحة الطائفة المركزية (دائرة التشي الذهبية)
-      ctx.beginPath();
-      ctx.arc(1600, 1600, 180, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(245, 158, 11, 0.08)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // رسم الأعشاب المتوهجة
-      herbsWorld.forEach(h => {
-        if (Math.abs(h.x - player.x) > canvas.width || Math.abs(h.y - player.y) > canvas.height) return;
-        ctx.beginPath();
-        ctx.arc(h.x, h.y, 12, 0, Math.PI * 2);
-        ctx.fillStyle = h.type.color + "33";
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(h.x, h.y, 6, 0, Math.PI * 2);
-        ctx.fillStyle = h.type.color;
-        ctx.fill();
-      });
-
-      // رسم الصخور
-      rocks.forEach(rk => {
-        if (Math.abs(rk.x - player.x) > canvas.width || Math.abs(rk.y - player.y) > canvas.height) return;
-        ctx.beginPath();
-        ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2);
-        ctx.fillStyle = "#334155";
-        ctx.fill();
-      });
-
-      // رسم الوحوش
-      monsters.forEach(m => {
-        if (Math.abs(m.x - player.x) > canvas.width || Math.abs(m.y - player.y) > canvas.height) return;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = m.hitFlash > 0 ? "#ffffff" : m.color;
-        ctx.fill();
-        ctx.strokeStyle = "#000";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // اسم الوحش وشريط صحته
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`${m.name} (م.${m.lvl})`, m.x, m.y - m.r - 12);
-
-        const bw = 46;
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(m.x - bw / 2, m.y - m.r - 8, bw, 5);
-        ctx.fillStyle = "#ef4444";
-        ctx.fillRect(m.x - bw / 2, m.y - m.r - 8, bw * Math.max(0, m.hp / m.maxHp), 5);
-      });
-
-      // رسم اللاعب
-      // هالة الصقل حول اللاعب
-      ctx.beginPath();
-      ctx.arc(player.x, player.y, player.meditating ? 36 : 24, 0, Math.PI * 2);
-      ctx.fillStyle = player.appearance.aura + "26";
-      ctx.fill();
-
-      // السيف الروحي
-      const swordAngle = player.facing + (player.attackAnim > 0 ? Math.sin(player.attackAnim * 25) * 1.4 : 0.4);
-      const sx = player.x + Math.cos(swordAngle) * 28;
-      const sy = player.y + Math.sin(swordAngle) * 28;
-      ctx.beginPath();
-      ctx.moveTo(player.x, player.y);
-      ctx.lineTo(sx, sy);
-      ctx.strokeStyle = player.appearance.aura;
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      // قوس ضربة السيف
-      if (player.attackAnim > 0) {
-        ctx.beginPath();
-        ctx.arc(player.x, player.y, 75, player.facing - 0.9, player.facing + 0.9);
-        ctx.strokeStyle = player.appearance.aura;
-        ctx.lineWidth = 5;
-        ctx.stroke();
-      }
-
-      // جسد ورداء اللاعب
-      ctx.beginPath();
-      ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-      ctx.fillStyle = player.appearance.robe;
-      ctx.fill();
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // رأس وشعر اللاعب
-      ctx.beginPath();
-      ctx.arc(player.x, player.y - 3, 10, 0, Math.PI * 2);
-      ctx.fillStyle = player.appearance.hair;
-      ctx.fill();
-
-      // الأشجار (ترسم فوق اللاعب لإعطاء عمق)
-      trees.forEach(tr => {
-        if (Math.abs(tr.x - player.x) > canvas.width || Math.abs(tr.y - player.y) > canvas.height) return;
-        ctx.beginPath();
-        ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2);
-        ctx.fillStyle = tr.hue;
-        ctx.fill();
-        ctx.strokeStyle = "#022c22";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      });
-
-      // المقذوفات
-      projectiles.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 14, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.fill();
-      });
-
-      // الجزيئات
-      particles.forEach(pt => {
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = pt.color;
-        ctx.fill();
-      });
-
-      // النصوص الطافية
-      floatingTexts.forEach(ft => {
-        ctx.fillStyle = ft.color;
-        ctx.font = "bold 13px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(ft.text, ft.x, ft.y);
-      });
-
-      ctx.restore();
-
-      // رسم الخريطة المصغرة (Mini-Map)
-      miniCtx.clearRect(0, 0, 96, 96);
-      const scale = 96 / WORLD_SIZE;
-      // الساحة المركزية
-      miniCtx.fillStyle = "#f59e0b";
-      miniCtx.fillRect(1600 * scale - 2, 1600 * scale - 2, 4, 4);
-      // الأعشاب
-      miniCtx.fillStyle = "#10b981";
-      herbsWorld.forEach(h => miniCtx.fillRect(h.x * scale, h.y * scale, 2, 2));
-      // الوحوش
-      miniCtx.fillStyle = "#ef4444";
-      monsters.forEach(m => miniCtx.fillRect(m.x * scale, m.y * scale, 2.5, 2.5));
-      // اللاعب
-      miniCtx.beginPath();
-      miniCtx.arc(player.x * scale, player.y * scale, 3.5, 0, Math.PI * 2);
-      miniCtx.fillStyle = "#38bdf8";
-      miniCtx.fill();
-    }
-
-    function gameLoop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-      update(dt);
-      draw();
-      requestAnimationFrame(gameLoop);
-    }
-
-    requestAnimationFrame(gameLoop);
+    applyTranslations();
+    animate();
   </script>
 </body>
 </html>
