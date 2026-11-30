@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Murim Chronicles: Manhwa Awakening</title>
+  <title>Murim & Soul Chronicles: Anime Duel</title>
   <style>
     * {
       box-sizing: border-box;
@@ -18,431 +18,467 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #07090d;
+      background: #060913;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       color: #f8fafc;
     }
 
-    /* حاوية عمودية 9:16 متوافقة مع الهواتف */
-    #gameWrapper {
+    #appRoot {
       position: relative;
       width: 100vw;
       height: 100vh;
-      max-width: 560px;
-      margin: 0 auto;
       overflow: hidden;
-      background: #07090d;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.95);
+      background: radial-gradient(circle at 50% 30%, #10203a 0%, #050811 100%);
     }
 
-    #manhwaCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-      z-index: 1;
-    }
-
-    .creator-watermark {
-      position: absolute;
-      top: 2px;
+    .watermark {
+      position: fixed;
+      top: 3px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 0.58rem;
+      font-size: 0.6rem;
       color: rgba(255, 255, 255, 0.55);
-      z-index: 35;
+      z-index: 90;
       pointer-events: none;
       text-shadow: 0 1px 3px #000;
       white-space: nowrap;
     }
 
-    /* ================= HUD العلوي الأيسر (الحالة والرتبة) ================= */
-    .hud-top-left {
+    /* ================= 1. شاشة البداية والتحميل (مطابقة للفيديو) ================= */
+    #splashScreen {
       position: absolute;
-      top: 16px;
-      left: 8px;
-      width: 48%;
-      background: linear-gradient(180deg, rgba(10, 13, 20, 0.92), rgba(10, 13, 20, 0.65));
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 10px;
-      padding: 6px 8px;
-      z-index: 20;
-      backdrop-filter: blur(8px);
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .player-top-bar {
+    #splashCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .splash-top-bar {
+      position: relative;
+      z-index: 5;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.68rem;
+      padding: 18px 12px 6px;
+    }
+
+    .splash-notice {
+      font-size: 0.65rem;
+      color: #93c5fd;
+      background: rgba(6, 12, 24, 0.75);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .splash-top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
       font-weight: 800;
-      margin-bottom: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
       gap: 4px;
     }
 
-    .player-top-bar span:first-child {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: #f8fafc;
-    }
-
-    .lvl-tag {
-      background: rgba(245, 158, 11, 0.18);
-      border: 1px solid #f59e0b;
-      color: #fbbf24;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 0.62rem;
-      flex-shrink: 0;
-    }
-
-    .stat-strip {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      margin-bottom: 4px;
-    }
-
-    .stat-icon {
-      width: 12px;
+    .splash-center-title {
+      position: relative;
+      z-index: 5;
       text-align: center;
-      font-size: 0.66rem;
-      font-weight: 900;
-    }
-
-    .strip-track {
-      flex: 1;
-      height: 9px;
-      background: rgba(0, 0, 0, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      position: relative;
-      border-radius: 3px;
-      overflow: hidden;
-    }
-
-    .strip-fill {
-      height: 100%;
-      transition: width 0.2s ease;
-    }
-
-    .strip-val {
-      position: absolute;
-      left: 4px;
-      top: -1px;
-      font-size: 0.56rem;
-      font-weight: 800;
-      color: #fff;
-      text-shadow: 0 1px 2px #000;
-    }
-
-    .fill-hp { background: linear-gradient(90deg, #991b1b, #ef4444); }
-    .fill-qi { background: linear-gradient(90deg, #b45309, #f59e0b); }
-    .fill-mana { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-
-    /* ================= HUD العلوي الأيمن ================= */
-    .hud-top-right {
-      position: absolute;
-      top: 16px;
-      right: 8px;
-      display: flex;
-      align-items: flex-start;
-      gap: 5px;
-      z-index: 20;
-    }
-
-    .top-icon-cluster {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 5px;
-    }
-
-    .top-row-btns { display: flex; gap: 5px; }
-
-    .circle-hud-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: rgba(12, 16, 24, 0.9);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
-      position: relative;
-    }
-
-    .circle-hud-btn:active { transform: scale(0.92); }
-
-    .badge-dot {
-      position: absolute;
-      top: -2px;
-      right: -2px;
-      width: 8px;
-      height: 8px;
-      background: #ef4444;
-      border-radius: 50%;
-      border: 1.5px solid #fff;
-    }
-
-    .gold-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(12, 16, 24, 0.92);
-      border: 1px solid rgba(245, 158, 11, 0.6);
-      border-radius: 5px;
-      padding: 2px 5px;
-      width: 80px;
-      margin-bottom: 4px;
-      font-size: 0.68rem;
-      font-weight: 800;
-    }
-
-    .res-badge {
-      font-size: 0.56rem;
-      background: #0284c7;
-      color: #fff;
-      padding: 1px 4px;
-      border-radius: 3px;
-      font-weight: 900;
-    }
-
-    .radar-box {
-      width: 80px;
-      height: 80px;
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
-      background: rgba(8, 11, 18, 0.92);
-      position: relative;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    #radarCanvas { width: 100%; height: 100%; display: block; }
-
-    .radar-tools {
-      display: flex;
-      gap: 5px;
-      margin-top: 5px;
-      justify-content: flex-end;
-    }
-
-    /* ================= شريط المهمة الحالية المباشر ================= */
-    .quest-tracker {
-      position: absolute;
-      top: 106px;
-      left: 8px;
-      width: 58%;
-      background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.45));
-      border-right: 3px solid #f59e0b;
-      border-radius: 6px;
-      padding: 6px 8px;
-      z-index: 18;
-      cursor: pointer;
-    }
-
-    .quest-chapter {
-      font-size: 0.62rem;
-      color: #fbbf24;
-      font-weight: 800;
-    }
-
-    .quest-obj {
-      font-size: 0.72rem;
-      color: #f8fafc;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .quest-prog-bar {
-      width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 4px;
-      margin-top: 4px;
-      overflow: hidden;
-    }
-
-    .quest-prog-fill {
-      height: 100%;
-      background: #f59e0b;
-      transition: width 0.25s;
-    }
-
-    /* ================= شريط الأدوات السريع ================= */
-    .hotbar {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 5px;
-      z-index: 22;
-    }
-
-    .hotbar-slot {
-      width: 44px;
-      height: 46px;
-      background: rgba(12, 16, 24, 0.9);
-      border: 1.5px solid rgba(255, 255, 255, 0.3);
-      border-radius: 7px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      cursor: pointer;
-    }
-
-    .hotbar-slot.active {
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.2);
-    }
-
-    .hotbar-slot.locked {
-      opacity: 0.45;
-      border-color: #475569;
-    }
-
-    .slot-icon { font-size: 1.05rem; }
-    .slot-label { font-size: 0.55rem; font-weight: 700; color: #e2e8f0; margin-top: 1px; }
-    .slot-count { position: absolute; top: 1px; right: 3px; font-size: 0.56rem; font-weight: 800; color: #fbbf24; }
-
-    /* ================= أزرار التحكم باللمس (عمودي مريح) ================= */
-    .left-controls {
-      position: absolute;
-      bottom: 68px;
-      left: 12px;
-      z-index: 25;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .sub-atk-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(20, 15, 25, 0.88);
-      border: 2px solid #ef4444;
-      color: #fff;
-      font-size: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      position: relative;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
-    }
-
-    .joystick-base {
-      width: 94px;
-      height: 94px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(56, 189, 248, 0.38);
-      position: relative;
-      touch-action: none;
-    }
-
-    .joystick-stick {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #e0f2fe, #38bdf8);
-      position: absolute;
-      top: 26px;
-      left: 26px;
-      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.6);
+      margin-top: 8px;
       pointer-events: none;
     }
 
-    .right-controls {
-      position: absolute;
-      bottom: 68px;
-      right: 12px;
-      width: 132px;
-      height: 138px;
-      z-index: 25;
+    .splash-center-title h1 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: linear-gradient(180deg, #ffffff 0%, #7dd3fc 55%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 12px rgba(56, 189, 248, 0.65));
     }
 
-    .main-action-btn {
-      position: absolute;
-      bottom: 8px;
-      right: 44px;
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
+    .splash-center-title p {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+      text-shadow: 0 2px 6px #000;
+    }
+
+    /* نافذة إشعار تحديث الموارد 1.21 GB كما في الفيديو */
+    .update-popup-card {
+      position: relative;
+      z-index: 6;
+      width: min(88vw, 360px);
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(18, 28, 48, 0.96), rgba(10, 15, 28, 0.98));
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9), 0 0 25px rgba(245, 158, 11, 0.25);
+    }
+
+    .update-popup-card h3 {
+      color: #fbbf24;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .update-popup-card p {
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .gold-confirm-btn {
+      background: linear-gradient(180deg, #fde047, #d97706);
+      color: #1e1b18;
+      border: none;
+      padding: 9px 26px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.5);
+    }
+
+    .splash-menu-btns {
+      position: relative;
+      z-index: 6;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      margin: 0 auto;
+      width: min(86vw, 330px);
+    }
+
+    .main-enter-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid #38bdf8;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
+    }
+
+    .secondary-splash-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .sec-splash-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
       background: rgba(15, 23, 42, 0.88);
-      border: 2.5px solid #38bdf8;
-      color: #fff;
-      font-size: 1.35rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
-    }
-
-    .side-act-btn {
-      position: absolute;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
-      color: #fff;
-      font-size: 0.64rem;
+      color: #f8fafc;
+      font-size: 0.75rem;
       font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       cursor: pointer;
     }
 
-    .btn-jump { bottom: 52px; right: 0px; }
-    .btn-dash { bottom: 2px; right: 2px; }
-    .btn-skill { bottom: 82px; right: 48px; border-color: #ef4444; color: #fca5a5; }
-    .btn-awaken { bottom: 96px; right: 4px; border-color: #f59e0b; color: #fde047; }
-
-    .lock-overlay {
-      opacity: 0.42 !important;
-      filter: grayscale(1);
+    /* شريط التحميل السفلي مثل الفيديو */
+    .splash-bottom-loader {
+      position: relative;
+      z-index: 5;
+      padding: 10px 14px 18px;
+      background: linear-gradient(0deg, rgba(4, 7, 15, 0.95), transparent);
     }
 
-    /* ================= النوافذ الإدارية والمهام والإعدادات ================= */
-    .modal-backdrop {
+    .loader-text-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: #bae6fd;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .loader-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #f59e0b);
+      transition: width 0.15s linear;
+    }
+
+    /* ================= 2. شاشة اللعب والمحاكاة السهلة (Bimu Duel Style) ================= */
+    #gameScreen {
       position: absolute;
       inset: 0;
-      background: rgba(5, 8, 15, 0.9);
+      display: none;
+      z-index: 10;
+    }
+
+    #battleCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* شريط الصحة العلوي (مطابق لصورة Dragon Lance / Bimu Duel) */
+    .duel-top-hud {
+      position: absolute;
+      top: 18px;
+      left: 8px;
+      right: 8px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fighters-bars-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(8, 12, 22, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      padding: 6px 8px;
+      backdrop-filter: blur(6px);
+    }
+
+    .fighter-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .fighter-name-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .hp-bar-bg {
+      width: 100%;
+      height: 9px;
+      background: #1e293b;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #dc2626, #f59e0b);
+      transition: width 0.15s;
+    }
+
+    .qi-bar-bg {
+      width: 100%;
+      height: 5px;
+      background: #0f172a;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .qi-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      transition: width 0.15s;
+    }
+
+    .stage-center-badge {
+      background: radial-gradient(circle, #78350f, #1e1b18);
+      border: 1.5px solid #f59e0b;
+      color: #fde047;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-align: center;
+      min-width: 54px;
+    }
+
+    .quick-nav-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-chip-btn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* أزرار التحكم السهلة في الأسفل (مطابقة لصور القتال) */
+    .duel-controls-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 12px;
+      right: 12px;
+      z-index: 25;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .move-pad {
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .pad-circle-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.82);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .pad-circle-btn:active {
+      transform: scale(0.9);
+      border-color: #38bdf8;
+    }
+
+    .skills-cluster {
+      position: relative;
+      width: 165px;
+      height: 135px;
+      pointer-events: auto;
+    }
+
+    .atk-btn {
+      position: absolute;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+    }
+
+    .atk-btn:active { transform: scale(0.92); }
+
+    .btn-light {
+      bottom: 4px;
+      right: 4px;
+      width: 62px;
+      height: 62px;
+      background: radial-gradient(circle, #1e293b, #0f172a);
+      border: 2.5px solid #38bdf8;
+      font-size: 0.72rem;
+    }
+
+    .btn-heavy {
+      bottom: 8px;
+      right: 76px;
+      width: 48px;
+      height: 48px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 2px solid #f59e0b;
+      font-size: 0.65rem;
+    }
+
+    .btn-special {
+      bottom: 74px;
+      right: 12px;
+      width: 52px;
+      height: 52px;
+      background: radial-gradient(circle, #7e22ce, #3b0764);
+      border: 2px solid #e879f9;
+      font-size: 0.65rem;
+    }
+
+    .btn-guard {
+      bottom: 64px;
+      right: 74px;
+      width: 44px;
+      height: 44px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid #34d399;
+      font-size: 0.62rem;
+    }
+
+    /* ================= 3. النوافذ (القصص + الفيديو التفاعلي + الأبطال + اللغات) ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.92);
       backdrop-filter: blur(8px);
+      z-index: 80;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 12px;
-      z-index: 100;
     }
 
-    .modal-window {
-      background: #0d121c;
-      border: 1px solid #38bdf8;
-      border-radius: 14px;
+    .modal-card {
       width: 100%;
-      max-height: 86vh;
+      max-width: 520px;
+      max-height: 88vh;
       overflow-y: auto;
+      background: #0d1322;
+      border: 1.5px solid #38bdf8;
+      border-radius: 16px;
       padding: 14px;
       box-shadow: 0 12px 45px rgba(0, 0, 0, 0.95);
     }
 
-    .modal-header {
+    .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -451,147 +487,189 @@
       margin-bottom: 12px;
     }
 
-    .modal-header h2 { font-size: 0.94rem; color: #38bdf8; }
+    .modal-head h2 {
+      font-size: 0.96rem;
+      color: #38bdf8;
+    }
 
-    .btn-close {
+    .close-x {
       background: #dc2626;
       color: #fff;
       border: none;
-      border-radius: 6px;
+      border-radius: 7px;
       padding: 4px 10px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
     }
 
-    .tabs-bar { display: flex; gap: 5px; margin-bottom: 10px; }
+    /* بطاقات القصص والمراحل مع الصور المولدة */
+    .story-stage-card {
+      background: #131c31;
+      border: 1px solid #283655;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
 
-    .tab-pill {
-      flex: 1;
-      padding: 7px 4px;
-      background: #172033;
-      border: 1px solid #334155;
+    .story-art-canvas {
+      width: 100%;
+      height: 150px;
+      display: block;
+      background: #090d16;
+    }
+
+    .story-card-body {
+      padding: 10px 12px;
+    }
+
+    .story-tag {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      margin-bottom: 4px;
+    }
+
+    .story-card-body h3 {
+      font-size: 0.9rem;
+      color: #f8fafc;
+      margin-bottom: 5px;
+    }
+
+    .story-card-body p {
+      font-size: 0.78rem;
       color: #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .tab-pill.active {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: #38bdf8;
-      color: #38bdf8;
-    }
-
-    .box-section {
-      background: #141b29;
-      border: 1px solid #263145;
-      border-radius: 10px;
-      padding: 10px;
+      line-height: 1.55;
       margin-bottom: 10px;
     }
 
-    .box-section h3 { font-size: 0.84rem; color: #fbbf24; margin-bottom: 4px; }
-    .box-section p { font-size: 0.74rem; color: #cbd5e1; margin-bottom: 6px; line-height: 1.45; }
-
-    /* أزرار اختيارات الإعدادات بأسلوب PUBG */
-    .pubg-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-top: 6px;
+    .play-stage-btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
 
-    .pubg-opt {
-      background: #0b0f17;
-      border: 1px solid #334155;
-      color: #94a3b8;
-      padding: 7px 6px;
-      border-radius: 7px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
+    /* مشغّل الفيديو السينمائي التفاعلي للمانهوا */
+    #cinemaCanvas {
+      width: 100%;
+      height: 230px;
+      border-radius: 12px;
+      border: 1.5px solid #a855f7;
+      background: #050811;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .cinema-subtitle-box {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
       text-align: center;
     }
 
-    .pubg-opt.selected {
+    .cinema-subtitle-box h4 {
+      color: #fbbf24;
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+    }
+
+    .cinema-subtitle-box p {
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
+    .cinema-chapters-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .cinema-chap-btn {
+      flex-shrink: 0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cinema-chap-btn.active {
       border-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.18);
+      background: rgba(245, 158, 11, 0.22);
       color: #fbbf24;
     }
 
-    .dl-progress {
-      width: 100%;
-      height: 6px;
-      background: #1e293b;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 6px;
-      display: none;
+    /* شبكة اختيار الأبطال */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
 
-    .dl-bar {
-      height: 100%;
-      background: linear-gradient(90deg, #10b981, #38bdf8);
-      width: 0%;
-      transition: width 0.12s;
-    }
-
-    .ui-btn {
-      padding: 8px 11px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.75rem;
+    .hero-select-card {
+      background: #131c31;
+      border: 1.5px solid #283655;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
       cursor: pointer;
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      color: #000;
-      white-space: nowrap;
     }
 
-    .ui-btn.full { width: 100%; margin-top: 4px; }
-    .ui-btn.blue { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #000; }
-    .ui-btn.green { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
-    .ui-btn.purple { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #fff; }
-    .ui-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .hero-select-card.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
 
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
 
-    .input-ctrl, .select-ctrl {
-      width: 100%;
-      background: #0b0f17;
-      border: 1px solid #475569;
+    .lang-choice {
+      background: #131c31;
+      border: 1px solid #334155;
       color: #fff;
-      padding: 7px 8px;
-      border-radius: 7px;
-      font-size: 0.76rem;
-    }
-
-    .lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .lang-btn {
-      background: #0b0f17;
-      border: 1px solid #475569;
-      color: #f8fafc;
-      padding: 8px 4px;
-      border-radius: 7px;
-      font-size: 0.74rem;
-      font-weight: 700;
+      padding: 10px 4px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
       cursor: pointer;
     }
-    .lang-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.22); color: #38bdf8; }
 
-    .toast-banner {
-      position: absolute;
-      top: 158px;
+    .lang-choice.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.22);
+      color: #38bdf8;
+    }
+
+    .toast-msg {
+      position: fixed;
+      top: 105px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(10, 14, 22, 0.95);
-      border: 1px solid #38bdf8;
-      color: #38bdf8;
+      background: rgba(10, 15, 28, 0.95);
+      border: 1px solid #f59e0b;
+      color: #fde047;
       padding: 5px 14px;
       border-radius: 16px;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 800;
       z-index: 95;
       opacity: 0;
@@ -603,1604 +681,1374 @@
 </head>
 <body>
 
-<div id="gameWrapper">
-  <canvas id="manhwaCanvas"></canvas>
+<div id="appRoot">
+  <div class="watermark">صنع من قبل إبراهيم إسماعيل | #made_by_Ibrahim_Ismail</div>
+  <div class="toast-msg" id="toastMsg">تم!</div>
 
-  <div class="creator-watermark">صنع من قبل إبراهيم إسماعيل | #made_by_Ibrahim_Ismail</div>
-  <div class="toast-banner" id="toastBanner">تم!</div>
+  <!-- ================= 1. واجهة البداية والتحميل مع حلقات الروح ================= -->
+  <div id="splashScreen">
+    <canvas id="splashCanvas"></canvas>
 
-  <!-- HUD العلوي الأيسر -->
-  <div class="hud-top-left" dir="ltr">
-    <div class="player-top-bar">
-      <span id="hudPlayerName">Ibrahim • تلميذ مبتدئ</span>
-      <span class="lvl-tag">LVL <span id="hudLvl">1</span></span>
-    </div>
-
-    <div class="stat-strip">
-      <span class="stat-icon" style="color:#ef4444;">+</span>
-      <div class="strip-track">
-        <div class="strip-fill fill-hp" id="barHp" style="width:100%"></div>
-        <span class="strip-val" id="valHp">100</span>
+    <div class="splash-top-bar">
+      <div class="splash-notice" id="uiNotice">عالم الموريم وأرض الأرواح • نسخة الأنمي</div>
+      <div class="splash-top-actions">
+        <button class="pill-btn" onclick="openModal('langModal')">🌐 <span id="curLangBadge">العربية</span></button>
+        <button class="pill-btn" onclick="toggleMute()" id="muteBtn">🔊</button>
       </div>
     </div>
 
-    <div class="stat-strip">
-      <span class="stat-icon" style="color:#f59e0b;">⚡</span>
-      <div class="strip-track">
-        <div class="strip-fill fill-qi" id="barQi" style="width:0%"></div>
-        <span class="strip-val" id="valQi">0 / 100</span>
+    <div class="splash-center-title">
+      <h1 id="uiGameTitle">ملحمة الموريم وحلقات الروح</h1>
+      <p id="uiGameSub">محاكاة الأنمي والمانهوا القتالية الشاملة</p>
+    </div>
+
+    <!-- نافذة تحديث حزمة الموارد 1.21 GB كما في الفيديو -->
+    <div class="update-popup-card" id="updateBox">
+      <h3 id="uiUpdTitle">إشعار النظام: تحديث حزمة المانهوا</h3>
+      <p id="uiUpdDesc">تم اكتشاف حزم شخصيات وقصص الموريم وحلقات الروح عالية الدقة (حجم التحديث 1.21 GB). اضغط للتحديث والدخول.</p>
+      <button class="gold-confirm-btn" id="uiUpdBtn" onclick="startResourceDownload()">تحديث الآن (1.21 GB)</button>
+    </div>
+
+    <!-- أزرار الدخول بعد اكتمال التحميل -->
+    <div class="splash-menu-btns" id="splashMenuBtns">
+      <button class="main-enter-btn" id="uiEnterGameBtn" onclick="enterDuelGame()">⚔️ دخول ساحة القتال والمحاكاة</button>
+      <div class="secondary-splash-row">
+        <button class="sec-splash-btn" id="uiOpenStoryBtn" onclick="openModal('storyModal')">📖 القصص والمراحل</button>
+        <button class="sec-splash-btn" id="uiOpenVideoBtn" onclick="openModal('videoModal')">🎬 فيديو المانهوا</button>
+        <button class="sec-splash-btn" id="uiOpenHeroesBtn" onclick="openModal('heroesModal')">👤 الأبطال</button>
       </div>
     </div>
 
-    <div class="stat-strip" style="margin-bottom:0;">
-      <span class="stat-icon" style="color:#38bdf8;">💧</span>
-      <div class="strip-track">
-        <div class="strip-fill fill-mana" id="barMana" style="width:100%"></div>
-        <span class="strip-val" id="valMana">50</span>
+    <!-- شريط التحميل السفلي -->
+    <div class="splash-bottom-loader">
+      <div class="loader-text-row">
+        <span id="loaderStatusText">في انتظار تأكيد حزمة الموارد...</span>
+        <span id="loaderPctText">0%</span>
+      </div>
+      <div class="loader-track">
+        <div class="loader-fill" id="loaderFill"></div>
       </div>
     </div>
   </div>
 
-  <!-- HUD العلوي الأيمن -->
-  <div class="hud-top-right" dir="ltr">
-    <div class="top-icon-cluster">
-      <div class="top-row-btns">
-        <button class="circle-hud-btn" onclick="openModal('dlModal')" title="مركز تحميل الحزم والموارد">
-          ⬇️<span class="badge-dot" id="dlBadge"></span>
+  <!-- ================= 2. شاشة القتال والمحاكاة السهلة ================= -->
+  <div id="gameScreen">
+    <canvas id="battleCanvas"></canvas>
+
+    <div class="duel-top-hud">
+      <div class="fighters-bars-row" dir="ltr">
+        <div class="fighter-box">
+          <div class="fighter-name-line">
+            <span id="hudHeroName">Tang San</span>
+            <span id="hudHeroHp">1000</span>
+          </div>
+          <div class="hp-bar-bg"><div class="hp-bar-fill" id="heroHpFill" style="width:100%"></div></div>
+          <div class="qi-bar-bg"><div class="qi-bar-fill" id="heroQiFill" style="width:40%"></div></div>
+        </div>
+
+        <div class="stage-center-badge">
+          <div id="hudStageNum">CH 1</div>
+          <div style="font-size:0.55rem; color:#fde047;">VS</div>
+        </div>
+
+        <div class="fighter-box">
+          <div class="fighter-name-line">
+            <span id="hudBossHp">1200</span>
+            <span id="hudBossName">عنكبوت الهاوية</span>
+          </div>
+          <div class="hp-bar-bg"><div class="hp-bar-fill" id="bossHpFill" style="width:100%"></div></div>
+          <div class="qi-bar-bg"><div class="qi-bar-fill" style="width:100%; background:#a855f7;"></div></div>
+        </div>
+      </div>
+
+      <div class="quick-nav-strip">
+        <button class="nav-chip-btn" onclick="openModal('storyModal')" id="navStoryBtn">📖 قصة المرحلة</button>
+        <button class="nav-chip-btn" onclick="openModal('videoModal')" id="navVideoBtn">🎬 فيديو المانهوا</button>
+        <button class="nav-chip-btn" onclick="openModal('heroesModal')" id="navHeroBtn">👤 الأبطال</button>
+        <button class="nav-chip-btn" onclick="openModal('langModal')">🌐</button>
+      </div>
+    </div>
+
+    <!-- أزرار التحكم السهلة -->
+    <div class="duel-controls-bottom" dir="ltr">
+      <div class="move-pad">
+        <button class="pad-circle-btn" ontouchstart="setMove(-1)" ontouchend="setMove(0)" onmousedown="setMove(-1)" onmouseup="setMove(0)">◀</button>
+        <button class="pad-circle-btn" ontouchstart="setMove(1)" ontouchend="setMove(0)" onmousedown="setMove(1)" onmouseup="setMove(0)">▶</button>
+      </div>
+
+      <div class="skills-cluster">
+        <button class="atk-btn btn-special" ontouchstart="heroSpecial()" onclick="heroSpecial()">
+          <span>🐉</span>
+          <span id="btnLblSpecial">مهارة</span>
         </button>
-        <button class="circle-hud-btn" onclick="openModal('settingsModal')" title="إعدادات الدقة والتحكم">⚙️</button>
-      </div>
-      <button class="circle-hud-btn" onclick="openModal('questsModal')" title="فصول القصة والمهمات">📜</button>
-      <button class="circle-hud-btn" onclick="openModal('murimModal')" title="موسوعة المانهوا والطوائف">🐉</button>
-    </div>
-
-    <div>
-      <div class="gold-pill">
-        <span style="color:#fbbf24;">🪙 <span id="hudGold">50</span></span>
-        <span class="res-badge" id="hudResTag">4K</span>
-      </div>
-      <div class="radar-box">
-        <canvas id="radarCanvas" width="80" height="80"></canvas>
-      </div>
-      <div class="radar-tools">
-        <button class="circle-hud-btn" onclick="openModal('langModal')" title="اللغات">🌐</button>
-        <button class="circle-hud-btn" onclick="openModal('alchemyModal')" title="الحقيبة والمرجل">🎒</button>
+        <button class="atk-btn btn-guard" ontouchstart="heroGuard()" onclick="heroGuard()">
+          <span>🧘</span>
+          <span id="btnLblGuard">تأمل</span>
+        </button>
+        <button class="atk-btn btn-heavy" ontouchstart="heroHeavy()" onclick="heroHeavy()">
+          <span>💥</span>
+          <span id="btnLblHeavy">قوية</span>
+        </button>
+        <button class="atk-btn btn-light" ontouchstart="heroLight()" onclick="heroLight()">
+          <span>⚔️</span>
+          <span id="btnLblLight">ضربة</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- متتبع المهمة الحالية المباشر -->
-  <div class="quest-tracker" onclick="openModal('questsModal')">
-    <div class="quest-chapter" id="qtChapter">الفصل 1: حافة السحاب في الموريم</div>
-    <div class="quest-obj" id="qtObjective">المهمة: اجمع 3 أعشاب روحية لفتح قدرة التأمل (0/3)</div>
-    <div class="quest-prog-bar"><div class="quest-prog-fill" id="qtFill" style="width:0%"></div></div>
-  </div>
-
-  <!-- شريط الأدوات السريع -->
-  <div class="hotbar" dir="ltr">
-    <div class="hotbar-slot active" id="slot0" onclick="selectSlot(0)">
-      <span class="slot-icon">⚔️</span>
-      <span class="slot-label" data-t="sword">سيف</span>
-    </div>
-    <div class="hotbar-slot" id="slot1" onclick="useHotbarItem(1)">
-      <span class="slot-icon">💊</span>
-      <span class="slot-label" data-t="pill">حبة صقل</span>
-      <span class="slot-count" id="countPills">x1</span>
-    </div>
-    <div class="hotbar-slot" id="slot2" onclick="useHotbarItem(2)">
-      <span class="slot-icon">🧪</span>
-      <span class="slot-label" data-t="mana">مانا</span>
-      <span class="slot-count" id="countMana">x1</span>
-    </div>
-    <div class="hotbar-slot locked" id="slot3" onclick="toggleMeditate()">
-      <span class="slot-icon" id="medIcon">🔒</span>
-      <span class="slot-label" data-t="meditate">تأمل</span>
+  <!-- ================= 3. نافذة القصص والمراحل المترجمة بالكامل ================= -->
+  <div class="modal-overlay" id="storyModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalStoryTitle">📖 موسوعة قصص الموريم والمراحل</h2>
+        <button class="close-x" onclick="closeModals()">X</button>
+      </div>
+      <div id="storiesContainer"></div>
     </div>
   </div>
 
-  <!-- عصا التحكم اليسرى -->
-  <div class="left-controls">
-    <button class="sub-atk-btn lock-overlay" id="btnClaw" ontouchstart="doClawAttack()" onclick="doClawAttack()" title="مخلب النانو والشيطان">🔒</button>
-    <div class="joystick-base" id="joyBase">
-      <div class="joystick-stick" id="joyStick"></div>
+  <!-- ================= 4. مشغّل الفيديو السينمائي التفاعلي لكل المانهوات ================= -->
+  <div class="modal-overlay" id="videoModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalVideoTitle">🎬 العرض السينمائي لكل عوالم المانهوا والموريم</h2>
+        <button class="close-x" onclick="closeModals()">X</button>
+      </div>
+      <canvas id="cinemaCanvas" width="480" height="230"></canvas>
+      <div class="cinema-subtitle-box">
+        <h4 id="cinemaClipTitle">أرض الأرواح: صحوة عشيرة تانغ</h4>
+        <p id="cinemaClipDesc">تشرح القصة هنا...</p>
+      </div>
+      <div class="cinema-chapters-row" id="cinemaChaptersRow"></div>
     </div>
   </div>
 
-  <!-- أزرار القتال اليمنى -->
-  <div class="right-controls">
-    <button class="side-act-btn btn-awaken lock-overlay" id="btnAwaken" ontouchstart="triggerAwakening()" onclick="triggerAwakening()">🔒</button>
-    <button class="side-act-btn btn-skill lock-overlay" id="btnSkill" ontouchstart="doSkill()" onclick="doSkill()">🔒</button>
-    <button class="main-action-btn" ontouchstart="doAttack()" onclick="doAttack()">⚔️</button>
-    <button class="side-act-btn btn-jump" ontouchstart="doJump()" onclick="doJump()" data-t="jump">قفز</button>
-    <button class="side-act-btn btn-dash" ontouchstart="doDash()" onclick="doDash()" data-t="dash">اندفاع</button>
-  </div>
-
-  <!-- 1. نافذة المهمات المتسلسلة وفصول المانهوا -->
-  <div class="modal-backdrop" id="questsModal">
-    <div class="modal-window">
-      <div class="modal-header">
-        <h2>تسلسل القصة ومراحل المانهوا والطوائف</h2>
-        <button class="btn-close" onclick="closeModals()">X</button>
+  <!-- ================= 5. نافذة اختيار الأبطال (Roster) ================= -->
+  <div class="modal-overlay" id="heroesModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalHeroesTitle">👤 أبطال المانهوا وحلقات الروح</h2>
+        <button class="close-x" onclick="closeModals()">X</button>
       </div>
-      <div id="questsListBody"></div>
+      <div class="roster-grid" id="heroesRosterGrid"></div>
     </div>
   </div>
 
-  <!-- 2. مركز تحميل الحزم والموارد (MB / GB Resource Packs) -->
-  <div class="modal-backdrop" id="dlModal">
-    <div class="modal-window">
-      <div class="modal-header">
-        <h2>مركز تحميل حزم الموارد والجرافيك (Resource Packs)</h2>
-        <button class="btn-close" onclick="closeModals()">X</button>
-      </div>
-      <p style="font-size:0.73rem; color:#94a3b8; margin-bottom:10px;">
-        حمّل حزم الرسوميات الفائقة، الأصوات القتالية، وحزم الزعماء لتفعيل مؤثرات المانهوا الكاملة:
-      </p>
-      <div id="packsDownloadBody"></div>
-    </div>
-  </div>
-
-  <!-- 3. إعدادات الدقة والتحرك (مثل PUBG و Call of Duty) -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal-window">
-      <div class="modal-header">
-        <h2>إعدادات الرسوميات والتحكم (Graphics & Controls)</h2>
-        <button class="btn-close" onclick="closeModals()">X</button>
-      </div>
-
-      <div class="box-section">
-        <h3>دقة العرض ومعالجة الصورة (Resolution & AI Upscaling)</h3>
-        <div class="pubg-grid" id="resGrid">
-          <div class="pubg-opt" onclick="setResolution('HD', 1.0, this)">HD (720p) سلسة</div>
-          <div class="pubg-opt" onclick="setResolution('2K', 1.5, this)">2K (1440p) متوازنة</div>
-          <div class="pubg-opt selected" onclick="setResolution('4K', 2.0, this)">4K Ultra فائقة</div>
-          <div class="pubg-opt" onclick="setResolution('8K', 2.6, this)">8K AI Cinema قصوى</div>
-        </div>
-      </div>
-
-      <div class="box-section">
-        <h3>معدل الإطارات (Frame Rate / FPS)</h3>
-        <div class="pubg-grid" id="fpsGrid">
-          <div class="pubg-opt" onclick="setFpsLimit(30, this)">30 FPS (توفير البطارية)</div>
-          <div class="pubg-opt selected" onclick="setFpsLimit(60, this)">60 FPS (عالية)</div>
-          <div class="pubg-opt" onclick="setFpsLimit(90, this)">90 FPS (فائقة)</div>
-          <div class="pubg-opt" onclick="setFpsLimit(120, this)">120 FPS (احترافية)</div>
-        </div>
-      </div>
-
-      <div class="box-section">
-        <h3>نمط المشهد والبيئة السينمائية</h3>
-        <div class="pubg-grid" id="sceneGrid">
-          <div class="pubg-opt selected" onclick="setSceneEnv('cliff', this)">حافة السحاب والموريم</div>
-          <div class="pubg-opt" onclick="setSceneEnv('mirror', this)">بحيرة السماء العاكسة</div>
-          <div class="pubg-opt" onclick="setSceneEnv('crimson', this)">معبد الشيطان القرمزي</div>
-          <div class="pubg-opt" onclick="setSceneEnv('peak', this)">قمة الصخرة الذهبية</div>
-        </div>
-      </div>
-
-      <div class="box-section">
-        <h3>الصوت واهتزاز الكاميرا واسم المقاتل</h3>
-        <div class="form-grid">
-          <input type="text" id="inpPlayerName" class="input-ctrl" value="Ibrahim" onchange="updatePlayerName(this.value)" />
-          <button class="ui-btn blue" id="btnSoundToggle" onclick="toggleAudio()">الصوت القتالي: مفعّل 🔊</button>
-        </div>
-        <button class="ui-btn" style="background:#dc2626; color:#fff; width:100%;" onclick="resetAllSave()">إعادة بدء القصة من الصفر</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. موسوعة المانهوا وطبقات الصقل -->
-  <div class="modal-backdrop" id="murimModal">
-    <div class="modal-window">
-      <div class="modal-header">
-        <h2>موسوعة عوالم الموريم وأسياد المانهوا</h2>
-        <button class="btn-close" onclick="closeModals()">X</button>
-      </div>
-      <div class="tabs-bar">
-        <button class="tab-pill active" onclick="switchMurimTab('realms', this)">طبقات الصقل</button>
-        <button class="tab-pill" onclick="switchMurimTab('legends', this)">أبطال المانهوا</button>
-        <button class="tab-pill" onclick="switchMurimTab('sects', this)">الطوائف</button>
-      </div>
-      <div id="murimTabBody"></div>
-    </div>
-  </div>
-
-  <!-- 5. الحقيبة والمرجل -->
-  <div class="modal-backdrop" id="alchemyModal">
-    <div class="modal-window">
-      <div class="modal-header">
-        <h2>الحقيبة ومرجل صقل الحبوب</h2>
-        <button class="btn-close" onclick="closeModals()">X</button>
-      </div>
-      <div id="alchemyBody"></div>
-    </div>
-  </div>
-
-  <!-- 6. اللغات -->
-  <div class="modal-backdrop" id="langModal">
-    <div class="modal-window">
-      <div class="modal-header">
-        <h2>لغة نظام اللعبة</h2>
-        <button class="btn-close" onclick="closeModals()">X</button>
+  <!-- ================= 6. نافذة اختيار اللغة ================= -->
+  <div class="modal-overlay" id="langModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🌐 اختر لغة اللعبة والقصص</h2>
+        <button class="close-x" onclick="closeModals()">X</button>
       </div>
       <div class="lang-grid">
-        <button class="lang-btn active" onclick="setLanguage('ar', this)">العربية</button>
-        <button class="lang-btn" onclick="setLanguage('ckb', this)">کوردی (سۆرانی)</button>
-        <button class="lang-btn" onclick="setLanguage('kmr', this)">بادینی</button>
-        <button class="lang-btn" onclick="setLanguage('tk', this)">Türkmençe</button>
-        <button class="lang-btn" onclick="setLanguage('en', this)">English</button>
-        <button class="lang-btn" onclick="setLanguage('syr', this)">ܣܘܪܝܝܐ</button>
+        <button class="lang-choice active" onclick="changeLanguage('ar', this)">العربية</button>
+        <button class="lang-choice" onclick="changeLanguage('ckb', this)">کوردی (سۆرانی)</button>
+        <button class="lang-choice" onclick="changeLanguage('kmr', this)">بادینی</button>
+        <button class="lang-choice" onclick="changeLanguage('tk', this)">Türkmençe</button>
+        <button class="lang-choice" onclick="changeLanguage('en', this)">English</button>
+        <button class="lang-choice" onclick="changeLanguage('syr', this)">ܣܘܪܝܝܐ</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-  // ================= نظام المؤثرات الصوتية السينمائية (Web Audio API) =================
+  // ================= الصوت التفاعلي =================
+  let soundEnabled = true;
   let audioCtx = null;
-  function playSfx(type) {
-    if (!state.soundOn) return;
+
+  function playTone(freq, endFreq, dur, type = "sawtooth", vol = 0.16) {
+    if (!soundEnabled) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       const now = audioCtx.currentTime;
-
-      if (type === "slash") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(90, now + 0.14);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      } else if (type === "claw") {
-        osc.type = "square";
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.exponentialRampToValueAtTime(55, now + 0.22);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
-      } else if (type === "skill") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(180, now);
-        osc.frequency.exponentialRampToValueAtTime(760, now + 0.28);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-      } else if (type === "lightning") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(900, now);
-        osc.frequency.exponentialRampToValueAtTime(45, now + 0.45);
-        gain.gain.setValueAtTime(0.3, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
-      }
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.48);
+      osc.stop(now + dur + 0.02);
     } catch (e) {}
   }
 
-  // ================= القاموس =================
-  const TRANSLATIONS = {
-    ar: { dir: "rtl", sword: "سيف", pill: "حبة صقل", mana: "مانا", meditate: "تأمل", jump: "قفز", dash: "اندفاع" },
-    ckb: { dir: "rtl", sword: "شمشێر", pill: "حەبی مەشق", mana: "مانا", meditate: "تێڕامان", jump: "بازدان", dash: "خێرایی" },
-    kmr: { dir: "rtl", sword: "شیر", pill: "حەبا هێزێ", mana: "مانا", meditate: "هزرکرن", jump: "بازدان", dash: "لەز" },
-    tk: { dir: "ltr", sword: "Kılıç", pill: "İksir", mana: "Mana", meditate: "Meditasyon", jump: "Zıpla", dash: "Atıl" },
-    en: { dir: "ltr", sword: "Sword", pill: "Qi Pill", mana: "Mana", meditate: "Meditate", jump: "Jump", dash: "Dash" },
-    syr: { dir: "rtl", sword: "ܣܝܦܐ", pill: "ܣܡܐ", mana: "ܚܝܠܐ", meditate: "ܗܪܓܐ", jump: "ܫܘܪܐ", dash: "ܪܗܛܐ" }
-  };
-
-  // ================= تسلسل القصة والمهام (Story Progression - لا شيء مفتوح مسبقاً) =================
-  const STORY_QUESTS = [
-    {
-      id: 0,
-      chapter: "الفصل 1: بوابة الموريم (حافة السحاب)",
-      manhwa: "بداية الرحلة",
-      title: "استشعار طاقة الطبيعة",
-      desc: "اجمع 3 أعشاب روحية مضيئة من الوادي لفتح تقنية [التأمل وصقل التشي 🧘].",
-      type: "collect_herbs",
-      target: 3,
-      rewardText: "فتح قدرة التأمل (🧘) + 100 ذهب",
-      unlockKey: "meditate",
-      goldReward: 100
-    },
-    {
-      id: 1,
-      chapter: "الفصل 2: طائفة جبل هوا (Mount Hua Sect)",
-      manhwa: "Return of the Mount Hua Sect",
-      title: "تطهير الوادي من المتنمرين",
-      desc: "تأمل لجمع 100 تشي واخترق الطبقة الأولى، ثم اهزم 3 من تلاميذ الطائفة المتسللين.",
-      type: "kill_cultists",
-      target: 3,
-      rewardText: "فتح موجة السيف القاطعة (🔥 مهارة) + 200 ذهب",
-      unlockKey: "skill",
-      goldReward: 200
-    },
-    {
-      id: 2,
-      chapter: "الفصل 3: آلة النانو (Nano Machine)",
-      manhwa: "Nano Machine",
-      title: "إيقاظ مخلب الشيطان السماوي",
-      desc: "اهزم 4 من حراس طائفة الدم لدمج طاقة النانو في ذراعك وفتح [مخلب الشيطان 🦾].",
-      type: "kill_cultists",
-      target: 4,
-      rewardText: "فتح مخلب النانو (🦾) + هالة اللهب الأزرق",
-      unlockKey: "claw",
-      goldReward: 350
-    },
-    {
-      id: 3,
-      chapter: "الفصل 4: الإمبراطور السحري (Magic Emperor)",
-      manhwa: "Magic Emperor",
-      title: "إيقاظ الهالة الشيطانية المطلقة",
-      desc: "اجمع 5 أزهار دم التنين الحمراء لفتح [وضع الإيقاظ والعيون المتوهجة ⚡].",
-      type: "collect_dragon",
-      target: 5,
-      rewardText: "فتح وضع الإيقاظ المطلق (⚡ إيقاظ) + 500 ذهب",
-      unlockKey: "awaken",
-      goldReward: 500
-    },
-    {
-      id: 4,
-      chapter: "الفصل 5: أسطورة النصل الشمالي (Northern Blade)",
-      manhwa: "Legend of the Northern Blade",
-      title: "مواجهة تنين الهاوية الأسود",
-      desc: "تحدَّ الزعيم العملاق (تنين الهاوية الأسود ذو العيون الحمراء) واقضِ عليه لتصبح سيد الموريم!",
-      type: "kill_dragon",
-      target: 1,
-      rewardText: "لقب [الإمبراطور السماوي الخالد] + 2000 ذهب",
-      unlockKey: "master",
-      goldReward: 2000
-    }
-  ];
-
-  const RESOURCE_PACKS = [
-    {
-      id: "pack_4k_shaders",
-      name: "حزمة رسوميات 4K/8K Manhwa Shaders & Aura VFX",
-      size: "680 MB",
-      desc: "تفعيل الإضاءة الحجمية، انعكاسات بحيرة السماء، وتوهج النانو الفائق."
-    },
-    {
-      id: "pack_audio_hq",
-      name: "حزمة المؤثرات الصوتية القتالية (HD Spatial Audio)",
-      size: "340 MB",
-      desc: "أصوات السيوف المعدنية، زئير التنين، وصواعق المحنة السماوية."
-    },
-    {
-      id: "pack_manhwa_arcs",
-      name: "حزمة فصول المانهوا الكاملة (Nano + Mount Hua + Magic Emperor)",
-      size: "1.2 GB",
-      desc: "إضافة زعماء الطوائف، حركات الهالة المزدوجة، ومشاهد الاختراق."
-    }
-  ];
-
-  const MURIM_REALMS = [
-    { lvl: 1, name: "تلميذ مبتدئ (Novice)" },
-    { lvl: 2, name: "عالم جمع التشي (Qi Gathering)" },
-    { lvl: 3, name: "عالم صقل الجسد (Body Tempering)" },
-    { lvl: 4, name: "عالم الدرجة الأولى (First-Rate)" },
-    { lvl: 5, name: "عالم الذروة (Peak Realm)" },
-    { lvl: 6, name: "عالم التسامي (Transcendent)" },
-    { lvl: 7, name: "عالم النواة الذهبية (Golden Core)" },
-    { lvl: 8, name: "الإمبراطور السماوي الخالد (Heavenly God)" }
-  ];
-
-  // ================= حالة اللعبة المحفوظة =================
-  let state = {
-    name: "Ibrahim",
-    lang: "ar",
-    level: 1,
-    hp: 100,
-    maxHp: 100,
-    qi: 0,
-    maxQi: 100,
-    mana: 50,
-    maxMana: 50,
-    gold: 50,
-    atk: 24,
-    pills: 1,
-    manaPots: 1,
-    questIndex: 0,
-    questProgress: 0,
-    unlocked: {
-      meditate: false,
-      skill: false,
-      claw: false,
-      awaken: false
-    },
-    awakenedMode: false,
-    awakenTimer: 0,
-    tribulationActive: false,
-    tribulationStrikes: 0,
-    resLabel: "4K",
-    pixelScale: 2.0,
-    fpsLimit: 60,
-    sceneEnv: "cliff",
-    soundOn: true,
-    downloadedPacks: ["pack_4k_shaders"],
-    herbs: { spirit: 0, dragon: 0 }
-  };
-
-  try {
-    const saved = localStorage.getItem("murim_manhwa_rpg_v5");
-    if (saved) {
-      const p = JSON.parse(saved);
-      state = {
-        ...state,
-        ...p,
-        unlocked: { ...state.unlocked, ...(p.unlocked || {}) },
-        herbs: { ...state.herbs, ...(p.herbs || {}) },
-        downloadedPacks: p.downloadedPacks || ["pack_4k_shaders"]
-      };
-    }
-  } catch (e) {}
-
-  function saveState() {
-    try { localStorage.setItem("murim_manhwa_rpg_v5", JSON.stringify(state)); } catch (e) {}
+  function toggleMute() {
+    soundEnabled = !soundEnabled;
+    document.getElementById("muteBtn").textContent = soundEnabled ? "🔊" : "🔇";
   }
+
+  // ================= قاعدة البيانات المترجمة بالكامل (6 لغات لكل واجهة وقصة) =================
+  const I18N = {
+    ar: {
+      dir: "rtl", langName: "العربية",
+      notice: "عالم الموريم وأرض الأرواح • نسخة الأنمي",
+      title: "ملحمة الموريم وحلقات الروح",
+      sub: "محاكاة الأنمي والمانهوا القتالية الشاملة",
+      updTitle: "إشعار النظام: تحديث حزمة المانهوا",
+      updDesc: "تم اكتشاف حزم شخصيات وقصص الموريم وحلقات الروح عالية الدقة (حجم التحديث 1.21 GB). اضغط للتحديث والدخول.",
+      updBtn: "تحديث الآن (1.21 GB)",
+      waitLoader: "في انتظار تأكيد حزمة الموارد...",
+      downloading: "جاري تحميل وفك ضغط حزم الموارد (1.21 GB)...",
+      readyLoader: "اكتمل التحديث! جاهز لدخول عالم الموريم",
+      enterGame: "⚔️ دخول ساحة القتال والمحاكاة",
+      openStory: "📖 القصص والمراحل",
+      openVideo: "🎬 فيديو المانهوا",
+      openHeroes: "👤 الأبطال",
+      navStory: "📖 قصة المرحلة",
+      navVideo: "🎬 فيديو المانهوا",
+      navHero: "👤 الأبطال",
+      light: "ضربة", heavy: "قوية", special: "مهارة", guard: "تأمل",
+      modalStory: "📖 موسوعة قصص الموريم والمراحل",
+      modalVideo: "🎬 العرض السينمائي لكل عوالم المانهوا والموريم",
+      modalHeroes: "👤 أبطال المانهوا وحلقات الروح",
+      playStage: "⚔️ ابدأ معركة هذه المرحلة الآن",
+      stages: [
+        {
+          tag: "المرحلة 1 • أرض الأرواح (Soul Land)",
+          title: "غابة النجوم: صيد الوحش الروحي العملاق",
+          story: "في أعماق غابة النجوم المتوهجة، يقف تانغ سان ورفاقه بحلقات الروح البنفسجية والحمراء لمواجهة وحش العنكبوت الشيطاني وامتصاص طاقته الأسطورية.",
+          bossName: "وحش غابة النجوم",
+          bgType: "forest",
+          bossColor: "#7e22ce"
+        },
+        {
+          tag: "المرحلة 2 • عشيرة تانغ (Tang Sect)",
+          title: "نهضة عشيرة تانغ والأسلحة المخفية",
+          story: "يستدعي تانغ سان لوتس الغضب الذهبي والأسلحة المخفية السماوية للدفاع عن شرف الطائفة في مبارزة الأبطال الكبرى.",
+          bossName: "حارس قصر الأرواح",
+          bgType: "palace",
+          bossColor: "#f59e0b"
+        },
+        {
+          tag: "المرحلة 3 • آلة النانو (Nano Machine)",
+          title: "صحوة سيد طائفة الشيطان السماوي",
+          story: "بعد اندماج نظام النانو المستقبلي بجسد تشون يو-وون، يوقظ نصل الشيطان السماوي الأزرق ومخلب الطاقة لسحق خصومه في أكاديمية الشيطان.",
+          bossName: "شيخ طائفة الدم",
+          bgType: "crimson",
+          bossColor: "#dc2626"
+        },
+        {
+          tag: "المرحلة 4 • قصر الجليد الشمالي (Murim Duel)",
+          title: "سولهوا: سيدة سيف الصقيع الأبدي",
+          story: "من قصر الجليد في بحر الشمال، تسل سولهوا سيفها الجليدي الذي يجمّد العواصف وتزهر معه بتلات الثلج عند كل ضربة قاطعة.",
+          bossName: "سيد الظل هيوكبونغ",
+          bgType: "ice",
+          bossColor: "#0284c7"
+        },
+        {
+          tag: "المرحلة 5 • الإمبراطور السحري (Magic Emperor)",
+          title: "زئير التنين الشيطاني الأسود",
+          story: "في قمة جبل الموريم، يطلق تشو فان طاقة التنين الشيطاني المطلقة لمواجهة التنين الأسود العملاق وحسم مصير العالم.",
+          bossName: "تنين الهاوية الأسود",
+          bgType: "dragon",
+          bossColor: "#991b1b"
+        }
+      ]
+    },
+    ckb: {
+      dir: "rtl", langName: "کوردی سۆرانی",
+      notice: "جیهانی مۆریم و خاکی ڕۆحەکان • وەشانی ئەنیمی",
+      title: "داستانی مۆریم و ئەڵقەکانی ڕۆح",
+      sub: "یاری شەڕی ئەنیمی و مانهوای مۆریم",
+      updTitle: "ئاگاداری سیستەم: نوێکردنەوەی مانهوا",
+      updDesc: "پاکێجی کارەکتەر و چیرۆکەکانی مۆریم بە کوالێتی بەرز دۆزرایەوە (1.21 GB). کلیک بکە بۆ دابەزاندن.",
+      updBtn: "نوێکردنەوە (1.21 GB)",
+      waitLoader: "چاوەڕوانی دابەزاندنی فایلەکان...",
+      downloading: "خەریکی دابەزاندنی پاکێجەکانە (1.21 GB)...",
+      readyLoader: "نوێکردنەوە تەواو بوو! ئامادەیە بۆ یاری",
+      enterGame: "⚔️ چوونە ناو گۆڕەپانی شەڕ",
+      openStory: "📖 چیرۆک و قۆناغەکان",
+      openVideo: "🎬 ڤیدیۆی مانهوا",
+      openHeroes: "👤 پاڵەوانەکان",
+      navStory: "📖 چیرۆکی قۆناغ",
+      navVideo: "🎬 ڤیدیۆی مانهوا",
+      navHero: "👤 پاڵەوانەکان",
+      light: "لێدان", heavy: "بەهێز", special: "هونەر", guard: "تێڕامان",
+      modalStory: "📖 ئینسایکلۆپیدیای چیرۆک و قۆناغەکانی مۆریم",
+      modalVideo: "🎬 نمایشی سینەمایی هەموو جیهانەکانی مانهوا",
+      modalHeroes: "👤 پاڵەوانەکانی مانهوا و ئەڵقەکانی ڕۆح",
+      playStage: "⚔️ دەستپێکردنی شەڕی ئەم قۆناغە",
+      stages: [
+        {
+          tag: "قۆناغی 1 • خاکی ڕۆحەکان (Soul Land)",
+          title: "دارستانی ئەستێرەکان: ڕاوکردنی دڕندەی ڕۆحی",
+          story: "لە قووڵایی دارستانی ئەستێرەکاندا، تانگ سان و هاوڕێکانی بە ئەڵقە ڕۆحییە مۆر و سوورەکانەوە ڕووبەڕووی جاڵجاڵۆکە شەیتانییەکە دەبنەوە.",
+          bossName: "دڕندەی دارستان",
+          bgType: "forest",
+          bossColor: "#7e22ce"
+        },
+        {
+          tag: "قۆناغی 2 • خێڵی تانگ (Tang Sect)",
+          title: "هەستانەوەی خێڵی تانگ و چەکە نهێنییەکان",
+          story: "تانگ سان گوڵی زێڕین و چەکە نهێنییەکانی ئاسمان بانگهێشت دەکات بۆ پاراستنی شکۆی تایفەکەی لە پاڵەوانێتی گەورەدا.",
+          bossName: "پاسەوانی کۆشکی ڕۆح",
+          bgType: "palace",
+          bossColor: "#f59e0b"
+        },
+        {
+          tag: "قۆناغی 3 • ئامێری نانۆ (Nano Machine)",
+          title: "بەئاگاهاتنەوەی گەورەی تایفەی شەیتانی ئاسمانی",
+          story: "دوای تێکەڵبوونی سیستەمی نانۆ بە جەستەی چۆن یۆ-وون، شمشێری شینی شەیتانی ئاسمانی و چنگە وزەییەکەی بەکاردەهێنێت.",
+          bossName: "پیری تایفەی خوێن",
+          bgType: "crimson",
+          bossColor: "#dc2626"
+        },
+        {
+          tag: "قۆناغی 4 • کۆشکی سەهۆڵی باکوور",
+          title: "سۆلهوا: خاتوونی شمشێری بەستەڵەک",
+          story: "لە کۆشکی سەهۆڵی دەریای باکوورەوە، سۆلهوا شمشێرە سەهۆڵینەکەی دەردەهێنێت کە گەردەلوولەکان دەبەستێت.",
+          bossName: "گەورەی سێبەر هیوکپونگ",
+          bgType: "ice",
+          bossColor: "#0284c7"
+        },
+        {
+          tag: "قۆناغی 5 • ئیمپراتۆری جادوویی",
+          title: "نەڕەی ئەژدیهای ڕەشی شەیتانی",
+          story: "لە لوتکەی شاخی مۆریم، چۆ فان هێزی ئەژدیهای شەیتانی بەکاردەهێنێت بۆ بەزاندنی ئەژدیها ڕەشە زەبەلاحەکە.",
+          bossName: "ئەژدیهای ڕەشی دۆزەخ",
+          bgType: "dragon",
+          bossColor: "#991b1b"
+        }
+      ]
+    },
+    kmr: {
+      dir: "rtl", langName: "بادینی",
+      notice: "جیهانا مۆریم و ئەردێ ڕۆحان • وەشانێ ئەنیمی",
+      title: "داستانا مۆریم و خەلەکێن ڕۆحی",
+      sub: "یارییا شەڕێ ئەنیمی و مانهوا مۆریم",
+      updTitle: "ئاگەهدارییا سیستەمی: نویکرنا مانهوا",
+      updDesc: "پاکێجێ کارەکتەر و چیڕۆکێن مۆریم ب کوالێتییا بلند هاتە دیتن (1.21 GB). کلیک بکە بۆ داگرتنێ.",
+      updBtn: "نویکرن (1.21 GB)",
+      waitLoader: "ل هیڤییا داگرتنا فایلان...",
+      downloading: "یێ پاکێجان دادگریت (1.21 GB)...",
+      readyLoader: "نویکرن ب دوماهیک هات! ئامادەیە بۆ یاریێ",
+      enterGame: "⚔️ چوونا ناڤ مەیدانا شەڕی",
+      openStory: "📖 چیڕۆک و قۆناغ",
+      openVideo: "🎬 ڤیدیۆیا مانهوا",
+      openHeroes: "👤 قارەمان",
+      navStory: "📖 چیڕۆکا قۆناغێ",
+      navVideo: "🎬 ڤیدیۆ",
+      navHero: "👤 قارەمان",
+      light: "لێدان", heavy: "بهێز", special: "هونەر", guard: "هزرکرن",
+      modalStory: "📖 چیڕۆک و قۆناغێن مۆریم ب بادینی",
+      modalVideo: "🎬 ڤیدیۆیا هەمی جیهانێن مانهوا و مۆریم",
+      modalHeroes: "👤 قارەمانێن مانهوا و خەلەکێن ڕۆحی",
+      playStage: "⚔️ دەستپێکرنا شەڕێ ڤێ قۆناغێ",
+      stages: [
+        {
+          tag: "قۆناغا 1 • ئەردێ ڕۆحان (Soul Land)",
+          title: "دارستانا ستێران: نێچیرکرنا دڕندێ ڕۆحی",
+          story: "د کویراتییا دارستانا ستێران دا، تانگ سان و هەڤالێن خۆ ب خەلەکێن ڕۆحی یێن مۆر و سۆر ڕووبەڕووی دڕندێ مەزن دبن.",
+          bossName: "دڕندێ دارستانێ",
+          bgType: "forest",
+          bossColor: "#7e22ce"
+        },
+        {
+          tag: "قۆناغا 2 • عەشیرەتا تانگ (Tang Sect)",
+          title: "ڕابوونا عەشیرەتا تانگ و چەکێن نهێنی",
+          story: "تانگ سان گولا زێڕین و چەکێن نهێنی یێن ئەسمانی دئینیت دا بەرگریێ ژ تایفا خۆ بکەت د قارەمانییا مەزن دا.",
+          bossName: "زێرەڤانێ قەسرا ڕۆحان",
+          bgType: "palace",
+          bossColor: "#f59e0b"
+        },
+        {
+          tag: "قۆناغا 3 • ئامیرێ نانۆ (Nano Machine)",
+          title: "هشیاربوونا سەرۆکێ تایفا شەیتانێ ئەسمانی",
+          story: "پشتی تێکەلبوونا سیستەمێ نانۆ دگەل لەشێ چۆن یۆ-وون، شیرێ شین یێ شەیتانی و چنگێ وزێ بکاردهینیت.",
+          bossName: "مەزنێ تایفا خوینێ",
+          bgType: "crimson",
+          bossColor: "#dc2626"
+        },
+        {
+          tag: "قۆناغا 4 • قەسرا بەفرێ یا باکوور",
+          title: "سۆلهوا: خانمە شیربازا سەهۆڵێ",
+          story: "ژ قەسرا بەفرێ ل دەریا باکوور، سۆلهوا شیرێ خۆ یێ سەهۆڵی دکێشیت کو باهۆزان دقەرسینیت.",
+          bossName: "سەرۆکێ سیبەرێ هیوکپونگ",
+          bgType: "ice",
+          bossColor: "#0284c7"
+        },
+        {
+          tag: "قۆناغا 5 • ئیمپراتۆرێ سێحرباز",
+          title: "نەڕینا ئەژدیهایێ ڕەش یێ شەیتانی",
+          story: "ل سەرێ چیایێ مۆریم، چۆ فان هێزا ئەژدیهایێ شەیتانی بکاردهینیت دا ئەژدیهایێ ڕەش یێ مەزن بشکێنیت.",
+          bossName: "ئەژدیهایێ ڕەش",
+          bgType: "dragon",
+          bossColor: "#991b1b"
+        }
+      ]
+    },
+    tk: {
+      dir: "ltr", langName: "Türkmençe",
+      notice: "Murim ve Ruhlar Diyarı • Anime Sürümü",
+      title: "Murim ve Ruh Halkaları Destanı",
+      sub: "Kapsamlı Anime ve Manhwa Dövüş Simülasyonu",
+      updTitle: "Sistem Bildirimi: Manhwa Paketi Güncellemesi",
+      updDesc: "Yüksek çözünürlüklü Murim karakterleri ve hikaye paketleri bulundu (1.21 GB). Güncellemek için dokunun.",
+      updBtn: "Şimdi Güncelle (1.21 GB)",
+      waitLoader: "Kaynak paketi onayı bekleniyor...",
+      downloading: "Kaynak paketleri indiriliyor (1.21 GB)...",
+      readyLoader: "Güncelleme tamamlandı! Murim dünyasına hazır",
+      enterGame: "⚔️ Savaş Arenasına Gir",
+      openStory: "📖 Hikayeler ve Aşamalar",
+      openVideo: "🎬 Manhwa Videosu",
+      openHeroes: "👤 Kahramanlar",
+      navStory: "📖 Aşama Hikayesi",
+      navVideo: "🎬 Video",
+      navHero: "👤 Kahramanlar",
+      light: "Hafif", heavy: "Ağır", special: "Yetenek", guard: "Meditasyon",
+      modalStory: "📖 Murim Hikayeleri ve Aşamalar Ansiklopedisi",
+      modalVideo: "🎬 Tüm Murim Manhwa Dünyaları Sinematik Videosu",
+      modalHeroes: "👤 Manhwa Kahramanları ve Ruh Halkaları",
+      playStage: "⚔️ Bu Aşamanın Savaşını Başlat",
+      stages: [
+        {
+          tag: "Aşama 1 • Ruhlar Diyarı (Soul Land)",
+          title: "Yıldız Ormanı: Dev Ruh Canavarı Avı",
+          story: "Parlayan Yıldız Ormanı'nın derinliklerinde Tang San ve arkadaşları, mor ve kırmızı ruh halkalarıyla şeytani örümcek canavarına karşı duruyor.",
+          bossName: "Yıldız Ormanı Canavarı",
+          bgType: "forest",
+          bossColor: "#7e22ce"
+        },
+        {
+          tag: "Aşama 2 • Tang Klanı (Tang Sect)",
+          title: "Tang Klanının Yükselişi ve Gizli Silahlar",
+          story: "Tang San, büyük şampiyonlar düellosunda klanının onurunu korumak için altın lotusu ve göksel gizli silahları çağırır.",
+          bossName: "Ruh Sarayı Muhafızı",
+          bgType: "palace",
+          bossColor: "#f59e0b"
+        },
+        {
+          tag: "Aşama 3 • Nano Makine (Nano Machine)",
+          title: "Göksel İblis Tarikatı Liderinin Uyanışı",
+          story: "Gelecekten gelen nano sistem Cheon Yeo-Woon'un bedenine entegre olduktan sonra mavi Göksel İblis Kılıcını uyandırır.",
+          bossName: "Kan Tarikatı Lideri",
+          bgType: "crimson",
+          bossColor: "#dc2626"
+        },
+        {
+          tag: "Aşama 4 • Kuzey Buz Sarayı",
+          title: "Seolhwa: Ebedi Buz Kılıcı Bakiresi",
+          story: "Kuzey Denizi Buz Sarayı'ndan Seolhwa, fırtınaları donduran kılıcını çeker ve her darbede kar çiçekleri açar.",
+          bossName: "Gölge Ustası Heukpung",
+          bgType: "ice",
+          bossColor: "#0284c7"
+        },
+        {
+          tag: "Aşama 5 • Büyü İmparatoru (Magic Emperor)",
+          title: "Kara İblis Ejderhasının Kükremesi",
+          story: "Murim Dağı'nın zirvesinde Zhuo Fan, dev Kara Ejderha ile yüzleşmek için mutlak iblis ejderha gücünü serbest bırakır.",
+          bossName: "Kara Uçurum Ejderhası",
+          bgType: "dragon",
+          bossColor: "#991b1b"
+        }
+      ]
+    },
+    en: {
+      dir: "ltr", langName: "English",
+      notice: "Murim & Soul Land Chronicles • Anime Edition",
+      title: "Murim & Spirit Rings Chronicles",
+      sub: "Complete Anime & Manhwa Martial Arts Simulation",
+      updTitle: "System Notice: Manhwa Resource Update",
+      updDesc: "High-definition Murim characters, Spirit Rings, and full story packs detected (Update Size: 1.21 GB).",
+      updBtn: "Update Now (1.21 GB)",
+      waitLoader: "Waiting for resource pack confirmation...",
+      downloading: "Downloading and extracting packs (1.21 GB)...",
+      readyLoader: "Update Complete! Ready to enter Murim",
+      enterGame: "⚔️ Enter Duel Arena",
+      openStory: "📖 Stories & Stages",
+      openVideo: "🎬 Manhwa Cinema",
+      openHeroes: "👤 Heroes",
+      navStory: "📖 Stage Story",
+      navVideo: "🎬 Manhwa Video",
+      navHero: "👤 Heroes",
+      light: "Light", heavy: "Heavy", special: "Special", guard: "Meditate",
+      modalStory: "📖 Murim Stories & Stages Encyclopedia",
+      modalVideo: "🎬 Cinematic Showcase of All Murim Manhwas",
+      modalHeroes: "👤 Manhwa Heroes & Spirit Rings",
+      playStage: "⚔️ Start This Stage Battle Now",
+      stages: [
+        {
+          tag: "Stage 1 • Soul Land",
+          title: "Star Dou Forest: Giant Spirit Beast Hunt",
+          story: "Deep inside the glowing Star Dou Forest, Tang San and his allies activate purple and red Spirit Rings to confront the demonic arachnid beast.",
+          bossName: "Star Forest Beast",
+          bgType: "forest",
+          bossColor: "#7e22ce"
+        },
+        {
+          tag: "Stage 2 • Tang Sect",
+          title: "Rise of Tang Sect & Hidden Weapons",
+          story: "Tang San summons the Golden Fury Lotus and celestial hidden weapons to defend his sect's honor in the Grand Champion Duel.",
+          bossName: "Spirit Hall Guardian",
+          bgType: "palace",
+          bossColor: "#f59e0b"
+        },
+        {
+          tag: "Stage 3 • Nano Machine",
+          title: "Awakening of the Heavenly Demon Lord",
+          story: "After merging with the futuristic Nano system, Cheon Yeo-Woon awakens the azure Heavenly Demon Blade and demonic energy claw.",
+          bossName: "Blood Cult Elder",
+          bgType: "crimson",
+          bossColor: "#dc2626"
+        },
+        {
+          tag: "Stage 4 • North Sea Ice Palace",
+          title: "Seolhwa: The Frost Sword Maiden",
+          story: "From the North Sea Ice Palace, Seolhwa draws a blade colder than northern snow, blooming frost flowers with every slash.",
+          bossName: "Shadow Master Heukpung",
+          bgType: "ice",
+          bossColor: "#0284c7"
+        },
+        {
+          tag: "Stage 5 • Magic Emperor",
+          title: "Roar of the Black Abyss Dragon",
+          story: "At the peak of Mount Murim, Zhuo Fan unleashes the Demonic Dragon Sovereign power to defeat the colossal Black Dragon.",
+          bossName: "Black Abyss Dragon",
+          bgType: "dragon",
+          bossColor: "#991b1b"
+        }
+      ]
+    },
+    syr: {
+      dir: "rtl", langName: "ܣܘܪܝܝܐ",
+      notice: "ܥܠܡܐ ܕܡܘܪܝܡ ܘܪܘܚܐ • ܨܘܪܬܐ ܕܐܢܝܡܝ",
+      title: "ܬܫܥܝܬܐ ܕܡܘܪܝܡ ܘܚܠܩܐ ܕܪܘܚܐ",
+      sub: "ܫܥܬܐ ܕܩܪܒܐ ܘܬܫܥܝܬܐ ܕܡܘܪܝܡ",
+      updTitle: "ܡܘܕܥܢܘܬܐ ܕܛܟܣܐ: ܚܘܕܬܐ ܕܡܐܢܗܘܐ",
+      updDesc: "ܐܫܬܟܚܘ ܨܘܪܬܐ ܘܬܫܥܝܬܐ ܚܕܬܬܐ ܕܡܘܪܝܡ (1.21 GB). ܕܘܫ ܠܚܘܕܬܐ.",
+      updBtn: "ܚܕܬ ܗܫܐ (1.21 GB)",
+      waitLoader: "ܡܣܟܐ ܠܚܘܕܬܐ...",
+      downloading: "ܡܚܬ ܨܘܪܬܐ ܘܬܫܥܝܬܐ (1.21 GB)...",
+      readyLoader: "ܫܠܡ ܚܘܕܬܐ! ܡܛܝܒܐ ܠܥܠܡܐ ܕܡܘܪܝܡ",
+      enterGame: "⚔️ ܥܘܠ ܠܕܪܐ ܕܩܪܒܐ",
+      openStory: "📖 ܬܫܥܝܬܐ ܘܕܪܓܐ",
+      openVideo: "🎬 ܚܙܘܐ ܕܡܐܢܗܘܐ",
+      openHeroes: "👤 ܓܢܒܪܐ",
+      navStory: "📖 ܬܫܥܝܬܐ",
+      navVideo: "🎬 ܚܙܘܐ",
+      navHero: "👤 ܓܢܒܪܐ",
+      light: "ܡܚܘܬܐ", heavy: "ܚܝܠܬܢܐ", special: "ܐܘܡܢܘܬܐ", guard: "ܗܪܓܐ",
+      modalStory: "📖 ܣܦܪܐ ܕܬܫܥܝܬܐ ܕܡܘܪܝܡ",
+      modalVideo: "🎬 ܚܙܘܐ ܕܟܠܗܘܢ ܥܠܡܐ ܕܡܘܪܝܡ",
+      modalHeroes: "👤 ܓܢܒܪܐ ܕܡܐܢܗܘܐ",
+      playStage: "⚔️ ܫܪܐ ܩܪܒܐ ܕܗܢܐ ܕܪܓܐ",
+      stages: [
+        {
+          tag: "ܕܪܓܐ 1 • ܐܪܥܐ ܕܪܘܚܐ",
+          title: "ܥܒܐ ܕܟܘܟܒܐ: ܨܝܕܐ ܕܚܝܘܬܐ ܪܒܬܐ",
+          story: "ܒܥܘܡܩܐ ܕܥܒܐ ܕܟܘܟܒܐ، ܩܐܡ ܬܐܢܓ ܣܐܢ ܥܡ ܚܠܩܐ ܕܪܘܚܐ ܠܡܩܪܒܘ ܥܡ ܚܝܘܬܐ ܕܚܫܘܟܐ.",
+          bossName: "ܚܝܘܬܐ ܕܥܒܐ",
+          bgType: "forest",
+          bossColor: "#7e22ce"
+        },
+        {
+          tag: "ܕܪܓܐ 2 • ܫܒܛܐ ܕܬܐܢܓ",
+          title: "ܩܝܡܬܐ ܕܫܒܛܐ ܕܬܐܢܓ",
+          story: "ܬܐܢܓ ܣܐܢ ܡܝܬܐ ܙܝܢܐ ܟܣܝܐ ܕܫܡܝܐ ܠܡܓܢ ܥܠ ܐܝܩܪܐ ܕܫܒܛܗ.",
+          bossName: "ܢܛܪܐ ܕܗܝܟܠܐ",
+          bgType: "palace",
+          bossColor: "#f59e0b"
+        },
+        {
+          tag: "ܕܪܓܐ 3 • ܢܐܢܘ ܡܐܫܝܢ",
+          title: "ܥܝܪܘܬܐ ܕܡܪܐ ܕܡܘܪܝܡ",
+          story: "ܬܫܘܢ ܝܘ-ܘܘܢ ܡܥܝܪ ܣܝܦܐ ܬܟܠܬܐ ܕܫܡܝܐ ܠܡܙܟܐ ܠܒܥܠܕܒܒܘܗܝ.",
+          bossName: "ܪܒܐ ܕܫܒܛܐ ܕܕܡܐ",
+          bgType: "crimson",
+          bossColor: "#dc2626"
+        },
+        {
+          tag: "ܕܪܓܐ 4 • ܗܝܟܠܐ ܕܓܠܝܕܐ",
+          title: "ܣܘܠܗܘܐ: ܒܬܘܠܬܐ ܕܣܝܦܐ ܕܓܠܝܕܐ",
+          story: "ܡܢ ܗܝܟܠܐ ܕܓܠܝܕܐ ܒܝܡܐ ܕܓܪܒܝܐ، ܫܡܛܐ ܣܘܠܗܘܐ ܣܝܦܗ ܕܡܓܠܕ ܠܪܘܚܐ.",
+          bossName: "ܡܪܐ ܕܛܠܠܐ",
+          bgType: "ice",
+          bossColor: "#0284c7"
+        },
+        {
+          tag: "ܕܪܓܐ 5 • ܡܠܟܐ ܪܒܐ",
+          title: "ܢܗܡܬܐ ܕܬܢܝܢܐ ܐܘܟܡܐ",
+          story: "ܒܪܝܫ ܛܘܪܐ ܕܡܘܪܝܡ، ܡܦܩ ܬܫܘ ܦܐܢ ܚܝܠܐ ܕܬܢܝܢܐ ܠܡܙܟܐ ܠܬܢܝܢܐ ܐܘܟܡܐ.",
+          bossName: "ܬܢܝܢܐ ܐܘܟܡܐ",
+          bgType: "dragon",
+          bossColor: "#991b1b"
+        }
+      ]
+    }
+  };
+
+  const HERO_ROSTER = [
+    {
+      id: "tang_san",
+      name: "Tang San (تانغ سان)",
+      sect: "Tang Sect • Blue Silver Emperor",
+      robe: "#1e3a8a",
+      trim: "#f59e0b",
+      hair: "#1d4ed8",
+      ring1: "#a855f7",
+      ring2: "#ef4444",
+      weapon: "trident"
+    },
+    {
+      id: "seolhwa",
+      name: "Seolhwa (سولهوا - سيف الجليد)",
+      sect: "North Sea Ice Palace",
+      robe: "#e0f2fe",
+      trim: "#38bdf8",
+      hair: "#f8fafc",
+      ring1: "#38bdf8",
+      ring2: "#bae6fd",
+      weapon: "sword"
+    },
+    {
+      id: "cheon",
+      name: "Cheon Yeo-Woon (تشون يو-وون)",
+      sect: "Heavenly Demon • Nano Machine",
+      robe: "#111827",
+      trim: "#38bdf8",
+      hair: "#090d16",
+      ring1: "#38bdf8",
+      ring2: "#ef4444",
+      weapon: "blade"
+    },
+    {
+      id: "zhuo_fan",
+      name: "Zhuo Fan (تشو فان - الإمبراطور)",
+      sect: "Demonic Emperor • Magic Emperor",
+      robe: "#3b0764",
+      trim: "#f97316",
+      hair: "#0f172a",
+      ring1: "#ef4444",
+      ring2: "#f59e0b",
+      weapon: "claw"
+    }
+  ];
+
+  // ================= حالة اللعبة =================
+  let curLang = "ar";
+  let curHeroIdx = 0;
+  let curStageIdx = 0;
+  let resourceUpdated = false;
+  let cinemaIdx = 0;
 
   function showToast(msg) {
-    const t = document.getElementById("toastBanner");
+    const t = document.getElementById("toastMsg");
     t.textContent = msg;
     t.style.opacity = "1";
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => { t.style.opacity = "0"; }, 2600);
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.style.opacity = "0"; }, 2400);
   }
 
-  // ================= إعداد Canvas عالي الدقة (4K / 8K Super-Sampling) =================
-  const wrapper = document.getElementById("gameWrapper");
-  const canvas = document.getElementById("manhwaCanvas");
-  const ctx = canvas.getContext("2d");
-  const radarCanvas = document.getElementById("radarCanvas");
-  const radarCtx = radarCanvas.getContext("2d");
+  // ================= 1. شاشة البداية المتحركة بحلقات الروح (Splash Canvas) =================
+  const splashCanvas = document.getElementById("splashCanvas");
+  const sCtx = splashCanvas.getContext("2d");
 
-  let viewW = wrapper.clientWidth;
-  let viewH = wrapper.clientHeight;
-
-  function applyCanvasResolution() {
-    viewW = wrapper.clientWidth;
-    viewH = wrapper.clientHeight;
-    const scale = state.pixelScale;
-    canvas.width = Math.round(viewW * scale);
-    canvas.height = Math.round(viewH * scale);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  function resizeCanvases() {
+    splashCanvas.width = window.innerWidth;
+    splashCanvas.height = window.innerHeight;
+    battleCanvas.width = window.innerWidth;
+    battleCanvas.height = window.innerHeight;
   }
-  window.addEventListener("resize", applyCanvasResolution);
-  applyCanvasResolution();
 
-  const WORLD_W = 2400;
-  const WORLD_H = 2000;
-
-  const player = {
-    x: 1200,
-    y: 1150,
-    z: 0,
-    vz: 0,
-    facing: 1,
-    walkTime: 0,
-    attackAnim: 0,
-    clawAnim: 0,
-    meditating: false
-  };
-
-  let screenShake = 0;
-
-  // جزيئات وشرارات المانهوا
-  const embers = [];
+  const fireflies = [];
   for (let i = 0; i < 65; i++) {
-    embers.push({
-      x: Math.random() * 560,
-      y: Math.random() * 900,
-      r: 1.2 + Math.random() * 2.4,
-      vy: -30 - Math.random() * 55,
-      vx: (Math.random() - 0.5) * 24,
-      type: i % 3
+    fireflies.push({
+      x: Math.random() * 1000,
+      y: Math.random() * 1000,
+      r: 1.5 + Math.random() * 2.5,
+      sp: 15 + Math.random() * 30,
+      ph: Math.random() * 6.28
     });
   }
 
-  // سحب متحركة في الخلفية (كما في لقطة حافة السحاب بالفيديو)
-  const clouds = [];
-  for (let i = 0; i < 14; i++) {
-    clouds.push({
-      x: Math.random() * 800,
-      y: 120 + Math.random() * 420,
-      w: 140 + Math.random() * 180,
-      h: 45 + Math.random() * 45,
-      speed: 8 + Math.random() * 14
-    });
-  }
-
-  const herbs = [];
-  function spawnHerb(forceType) {
-    herbs.push({
-      x: 200 + Math.random() * (WORLD_W - 400),
-      y: 250 + Math.random() * (WORLD_H - 450),
-      type: forceType || (Math.random() > 0.38 ? "spirit" : "dragon"),
-      pulse: Math.random() * Math.PI * 2
-    });
-  }
-  for (let i = 0; i < 14; i++) spawnHerb("spirit");
-  for (let i = 0; i < 8; i++) spawnHerb("dragon");
-
-  const enemies = [];
-  function spawnEnemy(name, type, maxHp, gold, x, y) {
-    enemies.push({
-      name,
-      type,
-      x: x ?? (250 + Math.random() * (WORLD_W - 500)),
-      y: y ?? (250 + Math.random() * (WORLD_H - 500)),
-      hp: maxHp,
-      maxHp,
-      gold,
-      hitFlash: 0,
-      atkCd: 0,
-      anim: Math.random() * 6
-    });
-  }
-
-  // أعداء متدرجون في العالم
-  spawnEnemy("تلميذ جبل هوا المتسلل", "cultist", 95, 45, 1020, 1080);
-  spawnEnemy("حارس طائفة الدم", "cultist", 130, 65, 1390, 1040);
-  spawnEnemy("مبعوث الظلام", "cultist", 160, 85, 1180, 1360);
-  // الزعيم النهائي: تنين الهاوية الأسود (كما في الفيديو والصور)
-  spawnEnemy("تنين الهاوية الأسود (الزعيم الأعلى)", "dragon", 850, 1000, 1200, 680);
-
-  const slashEffects = [];
-  const floatingNums = [];
-  const lightningBolts = [];
-
-  function addFloatingNum(x, y, text, color) {
-    floatingNums.push({ x, y, text, color, life: 1.0 });
-  }
-
-  // ================= تحديث تقدم المهمات وفتح المهارات =================
-  function advanceQuestProgress(eventType, amount = 1) {
-    const q = STORY_QUESTS[state.questIndex];
-    if (!q) return;
-
-    if (q.type === eventType) {
-      state.questProgress = Math.min(q.target, state.questProgress + amount);
-      if (state.questProgress >= q.target) {
-        // إكمال المهمة وفتح المهارة المقفلة!
-        state.gold += q.goldReward;
-        if (q.unlockKey && state.unlocked.hasOwnProperty(q.unlockKey)) {
-          state.unlocked[q.unlockKey] = true;
-        }
-        playSfx("skill");
-        screenShake = 0.4;
-        showToast(`اكتملت المهمة! تم فتح: ${q.rewardText}`);
-        state.questIndex++;
-        state.questProgress = 0;
-        updateLocksUI();
-      }
-      saveState();
-    }
-  }
-
-  function updateLocksUI() {
-    // قفل التأمل
-    const slot3 = document.getElementById("slot3");
-    const medIcon = document.getElementById("medIcon");
-    if (state.unlocked.meditate) {
-      slot3.classList.remove("locked");
-      medIcon.textContent = "🧘";
-    } else {
-      slot3.classList.add("locked");
-      medIcon.textContent = "🔒";
-    }
-
-    // قفل المهارة
-    const btnSkill = document.getElementById("btnSkill");
-    if (state.unlocked.skill) {
-      btnSkill.classList.remove("lock-overlay");
-      btnSkill.textContent = "مهارة";
-    } else {
-      btnSkill.classList.add("lock-overlay");
-      btnSkill.textContent = "🔒";
-    }
-
-    // قفل المخلب
-    const btnClaw = document.getElementById("btnClaw");
-    if (state.unlocked.claw) {
-      btnClaw.classList.remove("lock-overlay");
-      btnClaw.textContent = "🦾";
-    } else {
-      btnClaw.classList.add("lock-overlay");
-      btnClaw.textContent = "🔒";
-    }
-
-    // قفل الإيقاظ
-    const btnAwaken = document.getElementById("btnAwaken");
-    if (state.unlocked.awaken) {
-      btnAwaken.classList.remove("lock-overlay");
-      btnAwaken.textContent = "⚡";
-    } else {
-      btnAwaken.classList.add("lock-overlay");
-      btnAwaken.textContent = "🔒";
-    }
-  }
-
-  // ================= التحكم بعصا الحركة =================
-  let joyVec = { x: 0, y: 0 };
-  const joyBase = document.getElementById("joyBase");
-  const joyStick = document.getElementById("joyStick");
-  let joyTouchId = null;
-
-  joyBase.addEventListener("touchstart", e => {
-    e.preventDefault();
-    const t = e.changedTouches[0];
-    joyTouchId = t.identifier;
-    updateJoy(t.clientX, t.clientY);
-  }, { passive: false });
-
-  joyBase.addEventListener("touchmove", e => {
-    e.preventDefault();
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      if (e.changedTouches[i].identifier === joyTouchId) {
-        updateJoy(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
-      }
-    }
-  }, { passive: false });
-
-  joyBase.addEventListener("touchend", e => {
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      if (e.changedTouches[i].identifier === joyTouchId) {
-        joyTouchId = null;
-        joyVec = { x: 0, y: 0 };
-        joyStick.style.transform = "translate(0px, 0px)";
-      }
-    }
-  });
-
-  function updateJoy(cx, cy) {
-    const r = joyBase.getBoundingClientRect();
-    let dx = cx - (r.left + r.width / 2);
-    let dy = cy - (r.top + r.height / 2);
-    const max = 28;
-    const dist = Math.hypot(dx, dy);
-    if (dist > max) {
-      dx = (dx / dist) * max;
-      dy = (dy / dist) * max;
-    }
-    joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
-    joyVec.x = dx / max;
-    joyVec.y = dy / max;
-    if (Math.abs(joyVec.x) > 0.1) player.facing = joyVec.x >= 0 ? 1 : -1;
-    player.meditating = false;
-  }
-
-  const keys = {};
-  window.addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; });
-  window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
-
-  // ================= أفعال القتال والقدرات =================
-  function doAttack() {
-    player.meditating = false;
-    if (player.attackAnim > 0) return;
-    player.attackAnim = 0.28;
-    playSfx("slash");
-
-    const mult = state.awakenedMode ? 1.8 : 1.0;
-    const dmg = Math.round(state.atk * mult);
-
-    slashEffects.push({
-      x: player.x + player.facing * 50,
-      y: player.y - 36,
-      facing: player.facing,
-      life: 0.22,
-      color: state.awakenedMode ? "#38bdf8" : "#e2e8f0",
-      isWave: false
-    });
-
-    enemies.forEach(en => {
-      const reach = en.type === "dragon" ? 165 : 120;
-      if (Math.hypot(en.x - player.x, en.y - player.y) < reach) {
-        en.hp -= dmg;
-        en.hitFlash = 0.16;
-        screenShake = 0.12;
-        addFloatingNum(en.x, en.y - 75, `-${dmg}`, "#38bdf8");
-      }
-    });
-  }
-
-  function doClawAttack() {
-    if (!state.unlocked.claw) {
-      return showToast("مقفل! أكمل الفصل 3 لفتح مخلب النانو والشيطان.");
-    }
-    player.meditating = false;
-    if (player.clawAnim > 0) return;
-    player.clawAnim = 0.34;
-    playSfx("claw");
-
-    const dmg = Math.round(state.atk * 1.65 * (state.awakenedMode ? 1.5 : 1));
-    slashEffects.push({
-      x: player.x + player.facing * 58,
-      y: player.y - 35,
-      facing: player.facing,
-      life: 0.26,
-      color: "#ef4444",
-      isWave: false
-    });
-
-    enemies.forEach(en => {
-      const reach = en.type === "dragon" ? 170 : 125;
-      if (Math.hypot(en.x - player.x, en.y - player.y) < reach) {
-        en.hp -= dmg;
-        en.hitFlash = 0.2;
-        screenShake = 0.22;
-        state.hp = Math.min(state.maxHp, state.hp + Math.round(dmg * 0.2));
-        addFloatingNum(en.x, en.y - 90, `مخلب -${dmg}!`, "#ef4444");
-      }
-    });
-  }
-
-  function doSkill() {
-    if (!state.unlocked.skill) {
-      return showToast("مقفل! أكمل الفصل 2 لفتح المهارة القتالية.");
-    }
-    player.meditating = false;
-    if (state.mana < 15) return showToast("المانا غير كافية!");
-    state.mana -= 15;
-    player.attackAnim = 0.32;
-    playSfx("skill");
-
-    slashEffects.push({
-      x: player.x + player.facing * 42,
-      y: player.y - 38,
-      vx: player.facing * 640,
-      facing: player.facing,
-      life: 0.85,
-      color: state.awakenedMode ? "#ef4444" : "#38bdf8",
-      isWave: true,
-      dmg: Math.round(state.atk * 2.6)
-    });
-  }
-
-  function triggerAwakening() {
-    if (!state.unlocked.awaken) {
-      return showToast("مقفل! أكمل الفصل 4 لفتح وضع الإيقاظ والهالة المشتعلة.");
-    }
-    if (state.qi < 50) return showToast("تحتاج 50 نقطة تشي لتفعيل الإيقاظ!");
-    state.qi -= 50;
-    state.awakenedMode = true;
-    state.awakenTimer = 15;
-    screenShake = 0.45;
-    playSfx("skill");
-    showToast("تم تفعيل وضع الإيقاظ المطلق! (هالة اللهب الأزرق والعيون المتوهجة)");
-  }
-
-  function doJump() {
-    player.meditating = false;
-    if (player.z === 0) player.vz = 410;
-  }
-
-  function doDash() {
-    player.meditating = false;
-    player.x = Math.max(80, Math.min(WORLD_W - 80, player.x + player.facing * 145));
-    playSfx("slash");
-  }
-
-  function toggleMeditate() {
-    if (!state.unlocked.meditate) {
-      return showToast("مقفل! اجمع 3 أعشاب روحية أولاً لفتح التأمل.");
-    }
-    player.meditating = !player.meditating;
-    showToast(player.meditating ? "جلسة تأمل على الصخرة الذهبية (جمع التشي)..." : "توقف التأمل");
-  }
-
-  function selectSlot(idx) {
-    document.querySelectorAll(".hotbar-slot").forEach((s, i) => s.classList.toggle("active", i === idx));
-  }
-
-  function useHotbarItem(idx) {
-    if (idx === 1) {
-      if (state.pills <= 0) return showToast("لا تملك حبوب صقل!");
-      state.pills--;
-      state.qi = Math.min(state.maxQi, state.qi + 60);
-      state.hp = Math.min(state.maxHp, state.hp + 45);
-      showToast("+60 تشي صقل!");
-      checkBreakthroughReady();
-    } else if (idx === 2) {
-      if (state.manaPots <= 0) return showToast("لا تملك جرعات مانا!");
-      state.manaPots--;
-      state.mana = state.maxMana;
-      showToast("امتلأت المانا بالكامل!");
-    }
-    saveState();
-  }
-
-  // ================= محنة الصواعق السماوية عند اكتمال التشي =================
-  function checkBreakthroughReady() {
-    if (state.qi >= state.maxQi && !state.tribulationActive) {
-      state.tribulationActive = true;
-      state.tribulationStrikes = 3;
-      showToast("⚡ اكتمل التشي! اضغط على أي زر للهجوم لتحمل صواعق المحنة السماوية (3 صواعق)!");
-      triggerLightningStrike();
-    }
-  }
-
-  function triggerLightningStrike() {
-    if (!state.tribulationActive) return;
-    playSfx("lightning");
-    screenShake = 0.5;
-    lightningBolts.push({ x: player.x, life: 0.35 });
-    state.tribulationStrikes--;
-
-    if (state.tribulationStrikes > 0) {
-      setTimeout(triggerLightningStrike, 1100);
-    } else {
-      state.tribulationActive = false;
-      state.level++;
-      state.qi = 0;
-      state.maxQi = Math.round(state.maxQi * 1.4);
-      state.maxHp += 35;
-      state.hp = state.maxHp;
-      state.maxMana += 15;
-      state.mana = state.maxMana;
-      state.atk += 12;
-      const rObj = MURIM_REALMS[Math.min(MURIM_REALMS.length - 1, state.level - 1)];
-      showToast(`نجوت من المحنة السماوية! ارتقيت إلى: ${rObj.name}`);
-      saveState();
-    }
-  }
-
-  // ================= النوافذ الإدارية ومركز التحميلات والإعدادات =================
-  function openModal(id) {
-    document.querySelectorAll(".modal-backdrop").forEach(m => m.style.display = "none");
-    document.getElementById(id).style.display = "flex";
-    if (id === "questsModal") renderQuestsModal();
-    if (id === "dlModal") renderPacksModal();
-    if (id === "murimModal") switchMurimTab("realms", document.querySelector("#murimModal .tab-pill"));
-    if (id === "alchemyModal") renderAlchemyModal();
-  }
-
-  function closeModals() {
-    document.querySelectorAll(".modal-backdrop").forEach(m => m.style.display = "none");
-  }
-
-  function renderQuestsModal() {
-    const body = document.getElementById("questsListBody");
-    body.innerHTML = STORY_QUESTS.map((q, idx) => {
-      const done = idx < state.questIndex;
-      const current = idx === state.questIndex;
-      return `
-        <div class="box-section" style="border-color:${done ? '#10b981' : (current ? '#f59e0b' : '#263145')}; opacity:${idx > state.questIndex ? 0.55 : 1};">
-          <h3>${q.chapter} ${done ? '✓ مكتمل' : (current ? '🔥 جاري التنفيذ' : '🔒 مقفل')}</h3>
-          <p style="color:#38bdf8; font-weight:700;">المانهوا: ${q.manhwa} — ${q.title}</p>
-          <p>${q.desc}</p>
-          <p style="color:#fbbf24; font-weight:800;">المكافأة: ${q.rewardText}</p>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderPacksModal() {
-    const body = document.getElementById("packsDownloadBody");
-    body.innerHTML = RESOURCE_PACKS.map(pk => {
-      const isDone = state.downloadedPacks.includes(pk.id);
-      return `
-        <div class="box-section">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div>
-              <span style="font-size:0.65rem; background:rgba(56,189,248,0.2); color:#38bdf8; padding:2px 6px; border-radius:4px; font-weight:800;">${pk.size}</span>
-              <h3 style="margin-top:4px;">${pk.name}</h3>
-              <p>${pk.desc}</p>
-            </div>
-            <div>
-              ${isDone
-                ? `<button class="ui-btn green" disabled>مُثبّت ✓</button>`
-                : `<button class="ui-btn" onclick="downloadResourcePack('${pk.id}')">تحميل ⬇️</button>`
-              }
-            </div>
-          </div>
-          <div class="dl-progress" id="pwrap_${pk.id}"><div class="dl-bar" id="pbar_${pk.id}"></div></div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function downloadResourcePack(packId) {
-    const wrap = document.getElementById("pwrap_" + packId);
-    const bar = document.getElementById("pbar_" + packId);
-    if (wrap) wrap.style.display = "block";
-    let pct = 0;
-    const iv = setInterval(() => {
-      pct += 15;
-      if (bar) bar.style.width = Math.min(100, pct) + "%";
-      if (pct >= 100) {
-        clearInterval(iv);
-        if (!state.downloadedPacks.includes(packId)) state.downloadedPacks.push(packId);
-        saveState();
-        renderPacksModal();
-        showToast("اكتمل تحميل وتثبيت الحزمة بنجاح!");
-      }
-    }, 140);
-  }
-
-  function setResolution(label, scale, el) {
-    state.resLabel = label;
-    state.pixelScale = scale;
-    document.querySelectorAll("#resGrid .pubg-opt").forEach(b => b.classList.remove("selected"));
-    if (el) el.classList.add("selected");
-    document.getElementById("hudResTag").textContent = label;
-    applyCanvasResolution();
-    saveState();
-    showToast(`تم ضبط الدقة على: ${label}`);
-  }
-
-  function setFpsLimit(fps, el) {
-    state.fpsLimit = fps;
-    document.querySelectorAll("#fpsGrid .pubg-opt").forEach(b => b.classList.remove("selected"));
-    if (el) el.classList.add("selected");
-    saveState();
-    showToast(`تم ضبط معدل الإطارات: ${fps} FPS`);
-  }
-
-  function setSceneEnv(env, el) {
-    state.sceneEnv = env;
-    document.querySelectorAll("#sceneGrid .pubg-opt").forEach(b => b.classList.remove("selected"));
-    if (el) el.classList.add("selected");
-    saveState();
-    showToast("تم تغيير بيئة المشهد السينمائي!");
-  }
-
-  function toggleAudio() {
-    state.soundOn = !state.soundOn;
-    document.getElementById("btnSoundToggle").textContent = state.soundOn ? "الصوت القتالي: مفعّل 🔊" : "الصوت القتالي: صامت 🔇";
-    saveState();
-  }
-
-  function updatePlayerName(val) {
-    state.name = val.trim() || "Ibrahim";
-    saveState();
-  }
-
-  function switchMurimTab(tab, btnEl) {
-    document.querySelectorAll("#murimModal .tab-pill").forEach(b => b.classList.remove("active"));
-    if (btnEl) btnEl.classList.add("active");
-    const body = document.getElementById("murimTabBody");
-
-    if (tab === "realms") {
-      body.innerHTML = MURIM_REALMS.map(r => `
-        <div class="box-section" style="border-color:${state.level >= r.lvl ? '#10b981' : '#263145'};">
-          <h3>المستوى ${r.lvl}: ${r.name} ${state.level >= r.lvl ? '✓' : '🔒'}</h3>
-        </div>
-      `).join("");
-    } else if (tab === "legends") {
-      body.innerHTML = `
-        <div class="box-section"><h3>تشون يو-وون (Nano Machine)</h3><p>سيد طائفة الشيطان السماوي — الهالة الزرقاء ومخلب النانو.</p></div>
-        <div class="box-section"><h3>تشو فان (Magic Emperor)</h3><p>الإمبراطور السحري الشيطاني — الهالة السوداء والقرمزية والعيون البرتقالية المتوهجة.</p></div>
-        <div class="box-section"><h3>تشونغ ميونغ (Return of the Mount Hua Sect)</h3><p>قديس سيف زهر البرقوق — فنون السيف السريعة.</p></div>
-      `;
-    } else {
-      body.innerHTML = `
-        <div class="box-section"><h3>طائفة الشيطان السماوي</h3><p>تفتح قدراتها في الفصل الثالث والرابع من القصة.</p></div>
-        <div class="box-section"><h3>طائفة جبل هوا</h3><p>تفتح قدراتها في الفصل الثاني من القصة.</p></div>
-      `;
-    }
-  }
-
-  function renderAlchemyModal() {
-    document.getElementById("alchemyBody").innerHTML = `
-      <div class="box-section">
-        <h3>الأعشاب الروحية المجمّعة</h3>
-        <p style="color:#34d399; font-weight:700;">عشبة الروح: ${state.herbs.spirit} | زهرة دم التنين: ${state.herbs.dragon}</p>
-      </div>
-      <div class="box-section">
-        <h3>صقل حبة الدانتيان</h3>
-        <p>المطلوب: 2 عشبة روح + 1 زهرة دم التنين</p>
-        <button class="ui-btn purple full" onclick="craftPill()">دمج الأعشاب (+1 حبة صقل)</button>
-      </div>
-    `;
-  }
-
-  function craftPill() {
-    if (state.herbs.spirit < 2 || state.herbs.dragon < 1) return showToast("الأعشاب غير كافية!");
-    state.herbs.spirit -= 2;
-    state.herbs.dragon -= 1;
-    state.pills++;
-    saveState();
-    renderAlchemyModal();
-    showToast("تم صقل حبة الدانتيان!");
-  }
-
-  function setLanguage(lang, btn) {
-    state.lang = lang;
-    document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-    const dict = TRANSLATIONS[lang] || TRANSLATIONS.ar;
-    document.documentElement.dir = dict.dir;
-    document.querySelectorAll("[data-t]").forEach(el => {
-      const k = el.getAttribute("data-t");
-      if (dict[k]) el.textContent = dict[k];
-    });
-    saveState();
-  }
-
-  function resetAllSave() {
-    localStorage.removeItem("murim_manhwa_rpg_v5");
-    location.reload();
-  }
-
-  // ================= رسم الشخصية والهالات السينمائية المطابقة للفيديو =================
-  function drawCinematicWarrior(ctx, x, y, z, facing, walkTime, attackAnim, clawAnim, meditating) {
+  function drawGlowingSoulRings(ctx, cx, cy, rx, ry, col1, col2, time) {
     ctx.save();
-    ctx.translate(x, y - z);
+    ctx.translate(cx, cy);
 
-    // صخرة التأمل الذهبية المتوهجة (مطابقة للثانية 0:14 في الفيديو)
-    if (meditating) {
-      ctx.fillStyle = "#29221c";
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.ellipse(0, 12, 68, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // لهب ذهبي يلتف حول المقاتل أثناء التأمل
-      const t = performance.now() * 0.005;
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.85)";
-      ctx.shadowColor = "#f59e0b";
-      ctx.shadowBlur = 18;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(0, -45, 52 + Math.sin(t) * 6, 0.2, Math.PI * 1.8);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    } else {
-      // ظل أرضي
-      ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-      ctx.beginPath();
-      ctx.ellipse(0, z + 6, 36, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // هالة اللهب الأزرق المشتعل في وضع الإيقاظ (مطابقة للثانية 0:18 في الفيديو)
-    if (state.awakenedMode) {
-      const t = performance.now() * 0.01;
-      for (let f = 0; f < 7; f++) {
-        const fx = Math.sin(t + f) * 26;
-        const fh = 115 + Math.cos(t * 1.4 + f) * 25;
-        const grad = ctx.createLinearGradient(0, 0, 0, -fh);
-        grad.addColorStop(0, "rgba(56, 189, 248, 0.85)");
-        grad.addColorStop(0.6, "rgba(14, 165, 233, 0.45)");
-        grad.addColorStop(1, "rgba(56, 189, 248, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(fx - 18, 0);
-        ctx.quadraticCurveTo(fx + Math.sin(t + f) * 20, -fh * 0.5, fx, -fh);
-        ctx.quadraticCurveTo(fx - Math.sin(t + f) * 20, -fh * 0.5, fx + 18, 0);
-        ctx.fill();
-      }
-    }
-
-    ctx.scale(facing, 1);
-    const bob = meditating ? Math.sin(performance.now() * 0.004) * 3 : Math.sin(walkTime * 10) * 4;
-
-    // 1. الرداء والوشاح المتموج (مطابق للثانية 0:02 و 0:05 في الفيديو)
-    ctx.fillStyle = "#0f131a";
-    ctx.strokeStyle = state.awakenedMode ? "#38bdf8" : "#f97316";
-    ctx.lineWidth = 1.6;
+    // الحلقة الخارجية المتوهجة
+    ctx.strokeStyle = col1;
+    ctx.shadowColor = col1;
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(-14, -76 + bob);
-    ctx.lineTo(-46 - Math.sin(walkTime * 8 + performance.now() * 0.004) * 10, 4);
-    ctx.lineTo(18, 4);
-    ctx.lineTo(15, -76 + bob);
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // علامات طاقة تدور حول الحلقة (مطابقة لصورة 1000159612.jpg)
+    for (let i = 0; i < 16; i++) {
+      const ang = time * 1.4 + (i * Math.PI * 2) / 16;
+      const px = Math.cos(ang) * rx;
+      const py = Math.sin(ang) * ry;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // الحلقة الداخلية الذهبية/الحمراء
+    ctx.strokeStyle = col2;
+    ctx.shadowColor = col2;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx * 0.68, ry * 0.68, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  function drawAnimeHeroFigure(ctx, x, y, scale, hero, time, facing = 1, pose = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale * facing, scale);
+
+    // حلقات الروح تحت قدمي البطل
+    drawGlowingSoulRings(ctx, 0, 4, 54, 17, hero.ring1, hero.ring2, time);
+
+    const bob = Math.sin(time * 4) * 3;
+
+    // الرداء الطويل المتموج
+    ctx.fillStyle = hero.robe;
+    ctx.strokeStyle = hero.trim;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, -72 + bob);
+    ctx.lineTo(-34 - Math.sin(time * 3) * 6, 2);
+    ctx.lineTo(24, 2);
+    ctx.lineTo(14, -72 + bob);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // 2. الجذع والدرع القتالي
-    ctx.fillStyle = "#141821";
+    // الجذع والدرع الملكي
+    ctx.fillStyle = hero.robe;
     ctx.beginPath();
-    ctx.moveTo(-18, -88 + bob);
-    ctx.lineTo(18, -88 + bob);
+    ctx.moveTo(-18, -86 + bob);
+    ctx.lineTo(18, -86 + bob);
     ctx.lineTo(14, -36 + bob);
     ctx.lineTo(-14, -36 + bob);
     ctx.closePath();
     ctx.fill();
-
-    // حزام قرمزي
-    ctx.fillStyle = "#dc2626";
-    ctx.fillRect(-15, -44 + bob, 30, 6);
-
-    // 3. الرأس والعيون البرتقالية/الزرقاء المتوهجة (مطابقة للثانية 0:10 و 0:17)
-    ctx.fillStyle = "#f1c6a7";
-    ctx.beginPath();
-    ctx.arc(2, -104 + bob, 13.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    const eyeCol = state.awakenedMode ? "#38bdf8" : "#f97316";
-    ctx.fillStyle = eyeCol;
-    ctx.shadowColor = eyeCol;
-    ctx.shadowBlur = 10;
-    ctx.fillRect(6, -106 + bob, 6, 2.8);
-    ctx.shadowBlur = 0;
-
-    // 4. الشعر الطويل المتطاير (أبيض فضي في وضع الإيقاظ، وأسود فاحم في الوضع العادي كما في الفيديو)
-    ctx.fillStyle = state.awakenedMode ? "#e2e8f0" : "#090b10";
-    ctx.strokeStyle = "#000";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-10, -114 + bob);
-    ctx.quadraticCurveTo(8, -126 + bob, 20, -108 + bob);
-    ctx.lineTo(11, -102 + bob);
-    ctx.lineTo(2, -110 + bob);
-    const hairWave = Math.sin(performance.now() * 0.006 + walkTime * 4) * 11;
-    ctx.quadraticCurveTo(-36, -124 + bob, -56, -70 + hairWave);
-    ctx.lineTo(-40, -64 + hairWave);
-    ctx.quadraticCurveTo(-26, -94 + bob, -13, -70 + bob);
-    ctx.closePath();
-    ctx.fill();
     ctx.stroke();
 
-    // 5. السيف الروحي
-    ctx.save();
-    ctx.translate(14, -68 + bob);
-    const swordAngle = attackAnim > 0 ? Math.sin(attackAnim * 22) * 1.9 : -0.42;
-    ctx.rotate(swordAngle);
-
-    ctx.fillStyle = "#f8fafc";
+    // زخرفة ذهبية على الصدر
+    ctx.strokeStyle = hero.trim;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(0, -3.5);
-    ctx.lineTo(74, -2);
-    ctx.lineTo(84, 0);
-    ctx.lineTo(74, 2.5);
-    ctx.lineTo(0, 3.5);
+    ctx.moveTo(-12, -80 + bob);
+    ctx.lineTo(0, -64 + bob);
+    ctx.lineTo(12, -80 + bob);
+    ctx.stroke();
+
+    // الرأس
+    ctx.fillStyle = "#f5d0b5";
+    ctx.beginPath();
+    ctx.arc(1, -102 + bob, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // العيون المتوهجة
+    ctx.fillStyle = hero.ring1;
+    ctx.fillRect(5, -104 + bob, 5, 2.5);
+
+    // الشعر الطويل المتطاير (كما في صورة 1000159611.jpg)
+    ctx.fillStyle = hero.hair;
+    ctx.beginPath();
+    ctx.moveTo(-10, -112 + bob);
+    ctx.quadraticCurveTo(8, -124 + bob, 18, -105 + bob);
+    ctx.lineTo(10, -98 + bob);
+    ctx.lineTo(0, -108 + bob);
+    ctx.quadraticCurveTo(-32, -118 + bob, -46, -64 + Math.sin(time * 3.5) * 7);
+    ctx.lineTo(-32, -58);
+    ctx.quadraticCurveTo(-22, -90 + bob, -12, -68 + bob);
     ctx.closePath();
     ctx.fill();
 
-    if (state.unlocked.skill || state.awakenedMode) {
-      ctx.strokeStyle = state.awakenedMode ? "#38bdf8" : "#f59e0b";
-      ctx.shadowColor = ctx.strokeStyle;
-      ctx.shadowBlur = 12;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    }
-
-    ctx.fillStyle = "#f59e0b";
-    ctx.fillRect(-4, -8, 5, 16);
+    // السلاح الروحي
+    ctx.save();
+    ctx.translate(14, -66 + bob);
+    ctx.rotate(pose !== 0 ? Math.sin(pose * 18) * 1.6 : -0.45);
+    ctx.strokeStyle = hero.trim;
+    ctx.shadowColor = hero.ring1;
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-10, 0);
+    ctx.lineTo(75, 0);
+    ctx.stroke();
+    // رأس الرمح/السيف المضيء
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(75, -5);
+    ctx.lineTo(92, 0);
+    ctx.lineTo(75, 5);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
-
-    // 6. المخلب الشيطاني (يظهر بوضوح بعد فتحه في الفصل 3)
-    if (state.unlocked.claw) {
-      ctx.save();
-      ctx.translate(-8, -62 + bob);
-      if (clawAnim > 0) ctx.translate(22, -6);
-      ctx.fillStyle = "#18181b";
-      ctx.strokeStyle = "#ef4444";
-      ctx.shadowColor = "#ef4444";
-      ctx.shadowBlur = 10;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(10, 8, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.restore();
-    }
 
     ctx.restore();
   }
 
-  function drawBossDragon(ctx, en) {
-    ctx.save();
-    ctx.translate(en.x, en.y);
-    const sway = Math.sin(en.anim * 2.5) * 12;
+  function renderSplashLoop(now) {
+    if (document.getElementById("splashScreen").style.display === "none") return;
+    const t = now * 0.001;
+    const w = splashCanvas.width;
+    const h = splashCanvas.height;
 
-    for (let i = 8; i >= 0; i--) {
-      const t = i / 8;
-      const sx = sway * t * 0.8;
-      const sy = -18 - i * 23;
-      const radX = 52 - i * 2;
-      ctx.fillStyle = en.hitFlash > 0 ? "#ffffff" : (i % 2 === 0 ? "#14171c" : "#1f242d");
-      ctx.strokeStyle = "#05070a";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.ellipse(sx, sy, radX, 20, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+    // خلفية الغابة الليلية المتوهجة بالأزرق والبنفسجي (مطابقة للفيديو وصورة 1000159612)
+    const bg = sCtx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#040814");
+    bg.addColorStop(0.5, "#0b1d3a");
+    bg.addColorStop(1, "#071124");
+    sCtx.fillStyle = bg;
+    sCtx.fillRect(0, 0, w, h);
+
+    // أعشاب زرقاء متوهجة في الأرضية
+    for (let i = 0; i < 40; i++) {
+      const gx = ((i * 73) % w);
+      const gy = h * 0.56 + ((i * 41) % (h * 0.35));
+      sCtx.fillStyle = i % 2 === 0 ? "rgba(56, 189, 248, 0.16)" : "rgba(168, 85, 247, 0.14)";
+      sCtx.beginPath();
+      sCtx.ellipse(gx, gy, 28, 9, 0, 0, Math.PI * 2);
+      sCtx.fill();
     }
 
-    const hx = sway;
-    const hy = -235;
-    ctx.fillStyle = en.hitFlash > 0 ? "#ffffff" : "#0f1116";
+    // الأبطال الأربعة يقفون فوق حلقات الروح المتوهجة كما في الصورة 1000159612.jpg
+    drawAnimeHeroFigure(sCtx, w * 0.22, h * 0.64, 0.72, HERO_ROSTER[1], t + 1, 1, 0);
+    drawAnimeHeroFigure(sCtx, w * 0.78, h * 0.65, 0.72, HERO_ROSTER[3], t + 2, -1, 0);
+    drawAnimeHeroFigure(sCtx, w * 0.50, h * 0.74, 1.05, HERO_ROSTER[curHeroIdx], t, 1, 0);
+
+    // جزيئات الضوء المتطايرة في الغابة
+    fireflies.forEach(f => {
+      f.y -= f.sp * 0.016;
+      if (f.y < 0) { f.y = h; f.x = Math.random() * w; }
+      sCtx.fillStyle = f.ph > 3 ? "#38bdf8" : "#f59e0b";
+      sCtx.beginPath();
+      sCtx.arc((f.x % w), f.y, f.r, 0, Math.PI * 2);
+      sCtx.fill();
+    });
+
+    requestAnimationFrame(renderSplashLoop);
+  }
+
+  function startResourceDownload() {
+    playTone(440, 880, 0.25, "triangle");
+    document.getElementById("updateBox").style.display = "none";
+    const dict = I18N[curLang];
+    document.getElementById("loaderStatusText").textContent = dict.downloading;
+
+    let pct = 0;
+    const iv = setInterval(() => {
+      pct += 5;
+      document.getElementById("loaderFill").style.width = Math.min(100, pct) + "%";
+      document.getElementById("loaderPctText").textContent = Math.min(100, pct) + "%";
+      if (pct >= 100) {
+        clearInterval(iv);
+        resourceUpdated = true;
+        document.getElementById("loaderStatusText").textContent = dict.readyLoader;
+        document.getElementById("splashMenuBtns").style.display = "flex";
+        playTone(520, 1040, 0.35, "sine");
+      }
+    }, 65);
+  }
+
+  function enterDuelGame() {
+    document.getElementById("splashScreen").style.display = "none";
+    document.getElementById("gameScreen").style.display = "block";
+    initStageBattle(curStageIdx);
+    requestAnimationFrame(renderBattleLoop);
+  }
+
+  // ================= 2. محاكاة القتال الجانبي السهلة (2.5D Murim Duel) =================
+  const battleCanvas = document.getElementById("battleCanvas");
+  const bCtx = battleCanvas.getContext("2d");
+
+  const duel = {
+    heroX: 110,
+    heroHp: 1000,
+    heroMaxHp: 1000,
+    heroQi: 40,
+    moveDir: 0,
+    facing: 1,
+    poseTimer: 0,
+    guarding: false,
+    bossX: 290,
+    bossHp: 1200,
+    bossMaxHp: 1200,
+    bossHit: 0,
+    bossAtkTimer: 2.0,
+    slashes: [],
+    popups: []
+  };
+
+  function initStageBattle(stageIdx) {
+    curStageIdx = stageIdx;
+    const st = I18N[curLang].stages[curStageIdx];
+    const hero = HERO_ROSTER[curHeroIdx];
+
+    duel.heroX = battleCanvas.width * 0.26;
+    duel.heroHp = 1000;
+    duel.heroQi = 50;
+    duel.bossX = battleCanvas.width * 0.74;
+    duel.bossMaxHp = 1000 + stageIdx * 350;
+    duel.bossHp = duel.bossMaxHp;
+    duel.slashes = [];
+    duel.popups = [];
+
+    document.getElementById("hudHeroName").textContent = hero.name.split("(")[0].trim();
+    document.getElementById("hudBossName").textContent = st.bossName;
+    document.getElementById("hudStageNum").textContent = `CH ${stageIdx + 1}`;
+  }
+
+  function setMove(dir) {
+    duel.moveDir = dir;
+    if (dir !== 0) {
+      duel.facing = dir;
+      duel.guarding = false;
+    }
+  }
+
+  function addDamagePopup(x, y, text, color) {
+    duel.popups.push({ x, y, text, color, life: 0.9 });
+  }
+
+  function heroLight() {
+    duel.guarding = false;
+    if (duel.poseTimer > 0) return;
+    duel.poseTimer = 0.25;
+    playTone(540, 140, 0.14);
+
+    const hero = HERO_ROSTER[curHeroIdx];
+    duel.slashes.push({ x: duel.heroX + duel.facing * 55, y: battleCanvas.height * 0.68, col: hero.ring1, life: 0.22, big: false });
+
+    if (Math.abs(duel.bossX - duel.heroX) < 150) {
+      const dmg = 110;
+      duel.bossHp = Math.max(0, duel.bossHp - dmg);
+      duel.bossHit = 0.16;
+      duel.heroQi = Math.min(100, duel.heroQi + 15);
+      addDamagePopup(duel.bossX, battleCanvas.height * 0.52, `-${dmg}`, "#38bdf8");
+      checkStageVictory();
+    }
+  }
+
+  function heroHeavy() {
+    duel.guarding = false;
+    if (duel.poseTimer > 0) return;
+    duel.poseTimer = 0.34;
+    playTone(320, 75, 0.22, "square");
+
+    duel.slashes.push({ x: duel.heroX + duel.facing * 65, y: battleCanvas.height * 0.68, col: "#f59e0b", life: 0.28, big: true });
+
+    if (Math.abs(duel.bossX - duel.heroX) < 165) {
+      const dmg = 210;
+      duel.bossHp = Math.max(0, duel.bossHp - dmg);
+      duel.bossHit = 0.2;
+      duel.heroQi = Math.min(100, duel.heroQi + 20);
+      addDamagePopup(duel.bossX, battleCanvas.height * 0.50, `💥 -${dmg}`, "#fbbf24");
+      checkStageVictory();
+    }
+  }
+
+  function heroSpecial() {
+    if (duel.heroQi < 40) {
+      return showToast("اشحن طاقة الروح (40%) بالضرب أو التأمل!");
+    }
+    duel.guarding = false;
+    duel.heroQi -= 40;
+    duel.poseTimer = 0.4;
+    playTone(220, 880, 0.32, "triangle");
+
+    const hero = HERO_ROSTER[curHeroIdx];
+    duel.slashes.push({ x: duel.bossX, y: battleCanvas.height * 0.68, col: hero.ring2, life: 0.45, big: true });
+
+    const dmg = 420;
+    duel.bossHp = Math.max(0, duel.bossHp - dmg);
+    duel.bossHit = 0.28;
+    addDamagePopup(duel.bossX, battleCanvas.height * 0.46, `🐉 تقنية الروح -${dmg}!`, "#f43f5e");
+    checkStageVictory();
+  }
+
+  function heroGuard() {
+    duel.guarding = !duel.guarding;
+    if (duel.guarding) {
+      duel.heroQi = Math.min(100, duel.heroQi + 25);
+      duel.heroHp = Math.min(duel.heroMaxHp, duel.heroHp + 80);
+      addDamagePopup(duel.heroX, battleCanvas.height * 0.52, "+25% تشي | +80 HP", "#34d399");
+    }
+  }
+
+  function checkStageVictory() {
+    if (duel.bossHp <= 0) {
+      playTone(440, 1100, 0.4, "sine");
+      const nextIdx = (curStageIdx + 1) % I18N[curLang].stages.length;
+      showToast(`انتصرت! الانتقال إلى المرحلة ${nextIdx + 1}...`);
+      setTimeout(() => initStageBattle(nextIdx), 1300);
+    }
+  }
+
+  function drawBossMonster(ctx, x, y, st, hitFlash, time) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // حلقة روح الزعيم
+    drawGlowingSoulRings(ctx, 0, 6, 75, 22, st.bossColor, "#ef4444", time);
+
+    const sway = Math.sin(time * 3) * 8;
+    ctx.fillStyle = hitFlash > 0 ? "#ffffff" : st.bossColor;
+    ctx.strokeStyle = "#050811";
+    ctx.lineWidth = 3;
+
+    // جسد الوحش/الزعيم العملاق
     ctx.beginPath();
-    ctx.moveTo(hx - 44, hy - 18);
-    ctx.lineTo(hx, hy - 60);
-    ctx.lineTo(hx + 44, hy - 18);
-    ctx.lineTo(hx + 30, hy + 34);
-    ctx.lineTo(hx, hy + 46);
-    ctx.lineTo(hx - 30, hy + 34);
+    ctx.moveTo(-45, 0);
+    ctx.quadraticCurveTo(-55, -90, sway, -155);
+    ctx.quadraticCurveTo(55, -90, 45, 0);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
 
-    // العيون الحمراء المتوهجة
-    ctx.fillStyle = "#ef4444";
+    // أذرع ومخالب الوحش
+    ctx.beginPath();
+    ctx.moveTo(-35, -95);
+    ctx.lineTo(-82, -65 + sway);
+    ctx.lineTo(-55, -45);
+    ctx.moveTo(35, -95);
+    ctx.lineTo(82, -65 - sway);
+    ctx.lineTo(55, -45);
+    ctx.stroke();
+
+    // عيون الزعيم المتوهجة
+    ctx.fillStyle = "#fef08a";
     ctx.shadowColor = "#ef4444";
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 14;
     ctx.beginPath();
-    ctx.ellipse(hx - 16, hy + 4, 10, 4.5, 0.25, 0, Math.PI * 2);
-    ctx.ellipse(hx + 16, hy + 4, 10, 4.5, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(sway - 14, -122, 8, 4, 0.2, 0, Math.PI * 2);
+    ctx.ellipse(sway + 14, -122, 8, 4, -0.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    ctx.fillStyle = "#fca5a5";
-    ctx.font = "bold 12px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(en.name, hx, hy - 74);
-
-    ctx.fillStyle = "#1e293b";
-    ctx.fillRect(hx - 60, hy - 68, 120, 7);
-    ctx.fillStyle = "#ef4444";
-    ctx.fillRect(hx - 60, hy - 68, 120 * Math.max(0, en.hp / en.maxHp), 7);
     ctx.restore();
   }
 
-  function drawCultist(ctx, en) {
-    ctx.save();
-    ctx.translate(en.x, en.y);
-    ctx.fillStyle = en.hitFlash > 0 ? "#ffffff" : "#311042";
-    ctx.strokeStyle = "#000";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-20, 0);
-    ctx.lineTo(-13, -72);
-    ctx.lineTo(13, -72);
-    ctx.lineTo(20, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+  let lastBattleTime = performance.now();
+  function renderBattleLoop(now) {
+    if (document.getElementById("gameScreen").style.display === "none") return;
+    const dt = Math.min(0.05, (now - lastBattleTime) / 1000);
+    lastBattleTime = now;
+    const t = now * 0.001;
 
-    ctx.fillStyle = "#cbd5e1";
-    ctx.beginPath();
-    ctx.arc(0, -85, 11, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#f97316";
-    ctx.fillRect(-5, -87, 4, 2.2);
-    ctx.fillRect(2, -87, 4, 2.2);
-
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 10px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(en.name, 0, -108);
-
-    ctx.fillStyle = "#1e293b";
-    ctx.fillRect(-28, -103, 56, 5);
-    ctx.fillStyle = "#ef4444";
-    ctx.fillRect(-28, -103, 56 * Math.max(0, en.hp / en.maxHp), 5);
-    ctx.restore();
-  }
-
-  // ================= حلقة التحديث والرسم مع التحكم بمعدل الإطارات FPS =================
-  let lastFrameTime = performance.now();
-  let regenTimer = 0;
-
-  updateLocksUI();
-
-  function gameLoop(now) {
-    requestAnimationFrame(gameLoop);
-
-    const minFrameMs = 1000 / state.fpsLimit;
-    const elapsed = now - lastFrameTime;
-    if (elapsed < minFrameMs * 0.92) return;
-    const dt = Math.min(0.05, elapsed / 1000);
-    lastFrameTime = now;
+    const w = battleCanvas.width;
+    const h = battleCanvas.height;
+    const floorY = h * 0.78;
 
     // حركة اللاعب
-    let mx = joyVec.x;
-    let my = joyVec.y;
-    if (keys["w"] || keys["arrowup"]) my -= 1;
-    if (keys["s"] || keys["arrowdown"]) my += 1;
-    if (keys["a"] || keys["arrowleft"]) mx -= 1;
-    if (keys["d"] || keys["arrowright"]) mx += 1;
-
-    const len = Math.hypot(mx, my);
-    if (len > 0.05) {
-      mx /= Math.max(1, len);
-      my /= Math.max(1, len);
-      const speed = state.awakenedMode ? 330 : 255;
-      player.x = Math.max(80, Math.min(WORLD_W - 80, player.x + mx * speed * dt));
-      player.y = Math.max(180, Math.min(WORLD_H - 80, player.y + my * speed * dt));
-      if (Math.abs(mx) > 0.05) player.facing = mx >= 0 ? 1 : -1;
-      player.walkTime += dt;
-      player.meditating = false;
+    if (duel.moveDir !== 0) {
+      duel.heroX = Math.max(55, Math.min(w - 55, duel.heroX + duel.moveDir * 240 * dt));
     }
+    if (duel.poseTimer > 0) duel.poseTimer -= dt;
+    if (duel.bossHit > 0) duel.bossHit -= dt;
 
-    if (player.z > 0 || player.vz > 0) {
-      player.z += player.vz * dt;
-      player.vz -= 1050 * dt;
-      if (player.z <= 0) { player.z = 0; player.vz = 0; }
-    }
-
-    if (player.attackAnim > 0) player.attackAnim -= dt;
-    if (player.clawAnim > 0) player.clawAnim -= dt;
-    if (screenShake > 0) screenShake -= dt;
-
-    if (state.awakenedMode) {
-      state.awakenTimer -= dt;
-      if (state.awakenTimer <= 0) {
-        state.awakenedMode = false;
-        showToast("انتهت مدة وضع الإيقاظ.");
-      }
-    }
-
-    // تجديد التشي والمانا
-    regenTimer += dt;
-    if (regenTimer >= 1.0) {
-      regenTimer = 0;
-      state.mana = Math.min(state.maxMana, state.mana + 3);
-      if (player.meditating) {
-        state.qi = Math.min(state.maxQi, state.qi + 16);
-        state.hp = Math.min(state.maxHp, state.hp + 8);
-        state.mana = Math.min(state.maxMana, state.mana + 10);
-        addFloatingNum(player.x, player.y - 105, "+16 تشي", "#fbbf24");
-        checkBreakthroughReady();
-      }
-    }
-
-    // جمع الأعشاب وتحديث المهمات
-    for (let i = herbs.length - 1; i >= 0; i--) {
-      const h = herbs[i];
-      h.pulse += dt * 4;
-      if (Math.hypot(h.x - player.x, h.y - player.y) < 52) {
-        state.herbs[h.type] = (state.herbs[h.type] || 0) + 1;
-        addFloatingNum(h.x, h.y - 20, h.type === "dragon" ? "+1 زهرة التنين" : "+1 عشبة الروح", "#34d399");
-        if (h.type === "spirit") advanceQuestProgress("collect_herbs", 1);
-        if (h.type === "dragon") advanceQuestProgress("collect_dragon", 1);
-        herbs.splice(i, 1);
-        setTimeout(() => spawnHerb(h.type), 5000);
-        saveState();
-      }
-    }
-
-    // موجات السيف
-    for (let i = slashEffects.length - 1; i >= 0; i--) {
-      const s = slashEffects[i];
-      s.life -= dt;
-      if (s.isWave) {
-        s.x += s.vx * dt;
-        enemies.forEach(en => {
-          if (Math.hypot(en.x - s.x, en.y - s.y) < 105) {
-            en.hp -= s.dmg;
-            en.hitFlash = 0.2;
-            addFloatingNum(en.x, en.y - 85, `مهارة -${s.dmg}!`, "#fbbf24");
-            s.life = 0;
-          }
-        });
-      }
-      if (s.life <= 0) slashEffects.splice(i, 1);
-    }
-
-    // تحديث الأعداء والزعيم
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      const en = enemies[i];
-      en.anim += dt;
-      if (en.hitFlash > 0) en.hitFlash -= dt;
-
-      if (en.hp <= 0) {
-        state.gold += en.gold;
-        state.qi = Math.min(state.maxQi, state.qi + 35);
-        showToast(`هزمت ${en.name}! +${en.gold} ذهب`);
-        if (en.type === "cultist") {
-          advanceQuestProgress("kill_cultists", 1);
-          setTimeout(() => spawnEnemy("مقاتل طائفة الدم", "cultist", 140, 75), 5500);
-        } else if (en.type === "dragon") {
-          advanceQuestProgress("kill_dragon", 1);
-        }
-        enemies.splice(i, 1);
-        checkBreakthroughReady();
-        saveState();
-        continue;
-      }
-
-      const dist = Math.hypot(player.x - en.x, player.y - en.y);
-      if (dist < 380 && dist > 90) {
-        const ang = Math.atan2(player.y - en.y, player.x - en.x);
-        const spd = en.type === "dragon" ? 50 : 95;
-        en.x += Math.cos(ang) * spd * dt;
-        en.y += Math.sin(ang) * spd * dt;
-      } else if (dist <= 110) {
-        en.atkCd -= dt;
-        if (en.atkCd <= 0) {
-          en.atkCd = 1.6;
-          const dmg = en.type === "dragon" ? 18 : 8;
-          state.hp = Math.max(0, state.hp - dmg);
-          addFloatingNum(player.x, player.y - 105, `-${dmg}`, "#ef4444");
-          if (state.hp === 0) {
-            state.hp = state.maxHp;
-            player.x = 1200;
-            player.y = 1150;
-            showToast("سقطت في المعركة! تمت إعادتك لنقطة البداية.");
-          }
+    // هجوم الزعيم التلقائي المتوازن
+    duel.bossAtkTimer -= dt;
+    if (duel.bossAtkTimer <= 0 && duel.bossHp > 0) {
+      duel.bossAtkTimer = 2.4;
+      const dist = Math.abs(duel.bossX - duel.heroX);
+      if (dist > 130) {
+        duel.bossX += (duel.heroX > duel.bossX ? 1 : -1) * 45;
+      } else {
+        const dmg = duel.guarding ? 20 : 65;
+        duel.heroHp = Math.max(0, duel.heroHp - dmg);
+        addDamagePopup(duel.heroX, floorY - 120, duel.guarding ? `صد -${dmg}` : `-${dmg}`, "#ef4444");
+        if (duel.heroHp <= 0) {
+          showToast("تمت استعادة طاقتك! حاول مجدداً.");
+          initStageBattle(curStageIdx);
         }
       }
     }
 
-    // ================= رسم المشهد السينمائي العمودي =================
-    const shakeX = screenShake > 0 ? (Math.random() - 0.5) * 12 : 0;
-    const shakeY = screenShake > 0 ? (Math.random() - 0.5) * 12 : 0;
-    const camX = player.x - viewW / 2 + shakeX;
-    const camY = player.y - viewH * 0.62 + shakeY;
-
-    // خلفية السماء والبيئة حسب الاختيار (حافة السحاب / بحيرة السماء / المعبد القرمزي)
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH);
-    if (state.sceneEnv === "mirror") {
-      skyGrad.addColorStop(0, "#0284c7");
-      skyGrad.addColorStop(0.52, "#bae6fd");
-      skyGrad.addColorStop(0.53, "#1e3a8a");
-      skyGrad.addColorStop(1, "#0f172a");
-    } else if (state.sceneEnv === "crimson") {
-      skyGrad.addColorStop(0, "#1c080c");
-      skyGrad.addColorStop(0.55, "#7f1d1d");
-      skyGrad.addColorStop(1, "#090a0f");
-    } else if (state.sceneEnv === "peak") {
-      skyGrad.addColorStop(0, "#1e1b18");
-      skyGrad.addColorStop(0.55, "#78350f");
-      skyGrad.addColorStop(1, "#0c0a09");
+    // رسم خلفية المرحلة حسب القصة
+    const st = I18N[curLang].stages[curStageIdx];
+    const grad = bCtx.createLinearGradient(0, 0, 0, h);
+    if (st.bgType === "ice") {
+      grad.addColorStop(0, "#082f49");
+      grad.addColorStop(1, "#0f172a");
+    } else if (st.bgType === "crimson" || st.bgType === "dragon") {
+      grad.addColorStop(0, "#2d0a12");
+      grad.addColorStop(1, "#090a10");
+    } else if (st.bgType === "palace") {
+      grad.addColorStop(0, "#1e1b4b");
+      grad.addColorStop(1, "#0f172a");
     } else {
-      // حافة السحاب (مطابق لأول لقطة في الفيديو 0:01)
-      skyGrad.addColorStop(0, "#0f172a");
-      skyGrad.addColorStop(0.45, "#334155");
-      skyGrad.addColorStop(0.75, "#9a3412");
-      skyGrad.addColorStop(1, "#090d16");
+      grad.addColorStop(0, "#051923");
+      grad.addColorStop(1, "#090d16");
     }
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, viewW, viewH);
+    bCtx.fillStyle = grad;
+    bCtx.fillRect(0, 0, w, h);
 
-    // السحب المتحركة في الخلفية
-    clouds.forEach(c => {
-      c.x += c.speed * dt;
-      if (c.x > viewW + 150) c.x = -c.w;
-      ctx.fillStyle = state.sceneEnv === "mirror" ? "rgba(255,255,255,0.45)" : "rgba(148, 163, 184, 0.14)";
-      ctx.beginPath();
-      ctx.ellipse(c.x, c.y, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    // أرضية ساحة القتال (خشبية/حجرية كما في صور Bimu Duel)
+    bCtx.fillStyle = "#141c2e";
+    bCtx.fillRect(0, floorY, w, h - floorY);
+    bCtx.strokeStyle = "#38bdf8";
+    bCtx.lineWidth = 2;
+    bCtx.beginPath();
+    bCtx.moveTo(0, floorY);
+    bCtx.lineTo(w, floorY);
+    bCtx.stroke();
 
-    ctx.save();
-    ctx.translate(-camX, -camY);
+    // رسم البطل والزعيم
+    const hero = HERO_ROSTER[curHeroIdx];
+    drawBossMonster(bCtx, duel.bossX, floorY, st, duel.bossHit, t);
+    drawAnimeHeroFigure(bCtx, duel.heroX, floorY, 1.05, hero, t, duel.facing, duel.poseTimer);
 
-    // رسم الأعشاب الروحية
-    herbs.forEach(h => {
-      const col = h.type === "dragon" ? "#ef4444" : "#10b981";
-      ctx.fillStyle = col;
-      ctx.shadowColor = col;
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.arc(h.x, h.y, 7.5 + Math.sin(h.pulse) * 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-    });
+    // هالة التأمل والحماية
+    if (duel.guarding) {
+      bCtx.strokeStyle = "#34d399";
+      bCtx.lineWidth = 3;
+      bCtx.beginPath();
+      bCtx.arc(duel.heroX, floorY - 55, 65, 0, Math.PI * 2);
+      bCtx.stroke();
+    }
 
-    // رسم الشخصية والأعداء بترتيب العمق
-    const renderList = [
-      { y: player.y, draw: () => drawCinematicWarrior(ctx, player.x, player.y, player.z, player.facing, player.walkTime, player.attackAnim, player.clawAnim, player.meditating) },
-      ...enemies.map(en => ({
-        y: en.y,
-        draw: () => en.type === "dragon" ? drawBossDragon(ctx, en) : drawCultist(ctx, en)
-      }))
-    ];
-    renderList.sort((a, b) => a.y - b.y);
-    renderList.forEach(r => r.draw());
-
-    // رسم ضربات السيف
-    slashEffects.forEach(s => {
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.scale(s.facing, 1);
-      ctx.strokeStyle = s.color;
-      ctx.shadowColor = s.color;
-      ctx.shadowBlur = 16;
-      ctx.lineWidth = s.isWave ? 8 : 5;
-      ctx.beginPath();
-      ctx.arc(0, 0, s.isWave ? 52 : 44, -1.1, 1.1);
-      ctx.stroke();
-      ctx.restore();
-    });
-
-    // صواعق المحنة السماوية عند الاختراق
-    for (let i = lightningBolts.length - 1; i >= 0; i--) {
-      const b = lightningBolts[i];
-      b.life -= dt;
-      ctx.strokeStyle = "#e0f2fe";
-      ctx.shadowColor = "#38bdf8";
-      ctx.shadowBlur = 24;
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(b.x, player.y - 520);
-      ctx.lineTo(b.x - 18, player.y - 320);
-      ctx.lineTo(b.x + 22, player.y - 160);
-      ctx.lineTo(b.x, player.y - 30);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      if (b.life <= 0) lightningBolts.splice(i, 1);
+    // مؤثرات الضربات
+    for (let i = duel.slashes.length - 1; i >= 0; i--) {
+      const sl = duel.slashes[i];
+      sl.life -= dt;
+      bCtx.strokeStyle = sl.col;
+      bCtx.shadowColor = sl.col;
+      bCtx.shadowBlur = 18;
+      bCtx.lineWidth = sl.big ? 8 : 5;
+      bCtx.beginPath();
+      bCtx.arc(sl.x, sl.y, sl.big ? 68 : 44, 0, Math.PI * 2);
+      bCtx.stroke();
+      bCtx.shadowBlur = 0;
+      if (sl.life <= 0) duel.slashes.splice(i, 1);
     }
 
     // الأرقام الطافية
-    for (let i = floatingNums.length - 1; i >= 0; i--) {
-      const f = floatingNums[i];
-      f.y -= 38 * dt;
-      f.life -= dt;
-      ctx.fillStyle = f.color;
-      ctx.font = "bold 13px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(f.text, f.x, f.y);
-      if (f.life <= 0) floatingNums.splice(i, 1);
+    for (let i = duel.popups.length - 1; i >= 0; i--) {
+      const p = duel.popups[i];
+      p.y -= 35 * dt;
+      p.life -= dt;
+      bCtx.fillStyle = p.color;
+      bCtx.font = "bold 14px sans-serif";
+      bCtx.textAlign = "center";
+      bCtx.fillText(p.text, p.x, p.y);
+      if (p.life <= 0) duel.popups.splice(i, 1);
     }
 
-    ctx.restore();
+    // تحديث شرائط الصحة
+    document.getElementById("hudHeroHp").textContent = Math.round(duel.heroHp);
+    document.getElementById("heroHpFill").style.width = `${(duel.heroHp / duel.heroMaxHp) * 100}%`;
+    document.getElementById("heroQiFill").style.width = `${duel.heroQi}%`;
+    document.getElementById("hudBossHp").textContent = Math.round(duel.bossHp);
+    document.getElementById("bossHpFill").style.width = `${(duel.bossHp / duel.bossMaxHp) * 100}%`;
 
-    // شرارات الطاقة المتطايرة في مقدمة الشاشة
-    embers.forEach(em => {
-      em.y += em.vy * dt;
-      em.x += em.vx * dt;
-      if (em.y < 0) { em.y = viewH; em.x = Math.random() * viewW; }
-      ctx.fillStyle = em.type === 0 ? "#38bdf8" : (em.type === 1 ? "#f97316" : "#ef4444");
-      ctx.beginPath();
-      ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // تحديث HUD ومتتبع المهمة
-    const rObj = MURIM_REALMS[Math.min(MURIM_REALMS.length - 1, state.level - 1)];
-    document.getElementById("hudPlayerName").textContent = `${state.name} • ${rObj.name.split('(')[0].trim()}`;
-    document.getElementById("hudLvl").textContent = state.level;
-    document.getElementById("valHp").textContent = Math.round(state.hp);
-    document.getElementById("barHp").style.width = `${(state.hp / state.maxHp) * 100}%`;
-    document.getElementById("valQi").textContent = `${Math.round(state.qi)} / ${state.maxQi}`;
-    document.getElementById("barQi").style.width = `${Math.min(100, (state.qi / state.maxQi) * 100)}%`;
-    document.getElementById("valMana").textContent = Math.round(state.mana);
-    document.getElementById("barMana").style.width = `${(state.mana / state.maxMana) * 100}%`;
-    document.getElementById("hudGold").textContent = state.gold;
-    document.getElementById("countPills").textContent = `x${state.pills}`;
-    document.getElementById("countMana").textContent = `x${state.manaPots}`;
-
-    const curQ = STORY_QUESTS[state.questIndex];
-    if (curQ) {
-      document.getElementById("qtChapter").textContent = curQ.chapter;
-      document.getElementById("qtObjective").textContent = `${curQ.title} (${state.questProgress}/${curQ.target})`;
-      document.getElementById("qtFill").style.width = `${(state.questProgress / curQ.target) * 100}%`;
-    } else {
-      document.getElementById("qtChapter").textContent = "اكتملت جميع فصول القصة!";
-      document.getElementById("qtObjective").textContent = "أنت الآن الإمبراطور السماوي الخالد في الموريم.";
-      document.getElementById("qtFill").style.width = "100%";
-    }
-
-    // تحديث الرادار
-    radarCtx.clearRect(0, 0, 80, 80);
-    radarCtx.fillStyle = "#0b0f18";
-    radarCtx.fillRect(0, 0, 80, 80);
-
-    radarCtx.fillStyle = "#10b981";
-    herbs.forEach(h => {
-      const rx = 40 + (h.x - player.x) * 0.04;
-      const ry = 40 + (h.y - player.y) * 0.04;
-      if (rx > 2 && rx < 78 && ry > 2 && ry < 78) {
-        radarCtx.beginPath();
-        radarCtx.arc(rx, ry, 2, 0, Math.PI * 2);
-        radarCtx.fill();
-      }
-    });
-
-    radarCtx.fillStyle = "#ef4444";
-    enemies.forEach(en => {
-      const rx = 40 + (en.x - player.x) * 0.04;
-      const ry = 40 + (en.y - player.y) * 0.04;
-      if (rx > 2 && rx < 78 && ry > 2 && ry < 78) {
-        radarCtx.fillRect(rx - 2.5, ry - 2.5, 5, 5);
-      }
-    });
-
-    radarCtx.fillStyle = "#38bdf8";
-    radarCtx.beginPath();
-    radarCtx.arc(40, 40, 3.2, 0, Math.PI * 2);
-    radarCtx.fill();
+    requestAnimationFrame(renderBattleLoop);
   }
 
-  requestAnimationFrame(gameLoop);
+  // ================= 3. رسم لوحات القصص المترجمة (Story Cards with Art) =================
+  function renderStoriesModal() {
+    const dict = I18N[curLang];
+    document.getElementById("modalStoryTitle").textContent = dict.modalStory;
+    const container = document.getElementById("storiesContainer");
+
+    container.innerHTML = dict.stages.map((st, idx) => `
+      <div class="story-stage-card">
+        <canvas class="story-art-canvas" id="storyArt_${idx}" width="460" height="150"></canvas>
+        <div class="story-card-body">
+          <span class="story-tag">${st.tag}</span>
+          <h3>${st.title}</h3>
+          <p>${st.story}</p>
+          <button class="play-stage-btn" onclick="selectAndPlayStage(${idx})">${dict.playStage}</button>
+        </div>
+      </div>
+    `).join("");
+
+    // رسم مشهد فني خاص لكل مرحلة داخل البطاقة
+    dict.stages.forEach((st, idx) => {
+      const c = document.getElementById("storyArt_" + idx);
+      if (!c) return;
+      const cx = c.getContext("2d");
+      const g = cx.createLinearGradient(0, 0, 460, 150);
+      g.addColorStop(0, "#090d1a");
+      g.addColorStop(0.5, st.bossColor);
+      g.addColorStop(1, "#060913");
+      cx.fillStyle = g;
+      cx.fillRect(0, 0, 460, 150);
+
+      const hero = HERO_ROSTER[idx % HERO_ROSTER.length];
+      drawAnimeHeroFigure(cx, 130, 138, 0.85, hero, idx + 1, 1, 0);
+      drawBossMonster(cx, 330, 140, st, 0, idx + 2);
+    });
+  }
+
+  function selectAndPlayStage(idx) {
+    closeModals();
+    document.getElementById("splashScreen").style.display = "none";
+    document.getElementById("gameScreen").style.display = "block";
+    initStageBattle(idx);
+    requestAnimationFrame(renderBattleLoop);
+  }
+
+  // ================= 4. مشغّل الفيديو السينمائي التفاعلي لكل المانهوات =================
+  let cinemaAnimId = null;
+
+  function renderVideoModal() {
+    const dict = I18N[curLang];
+    document.getElementById("modalVideoTitle").textContent = dict.modalVideo;
+    const row = document.getElementById("cinemaChaptersRow");
+
+    row.innerHTML = dict.stages.map((st, idx) => `
+      <button class="cinema-chap-btn ${idx === cinemaIdx ? 'active' : ''}" onclick="setCinemaChapter(${idx})">
+        ${st.tag.split("•")[0].trim()}
+      </button>
+    `).join("");
+
+    updateCinemaText();
+    startCinemaLoop();
+  }
+
+  function setCinemaChapter(idx) {
+    cinemaIdx = idx;
+    playTone(500, 750, 0.15, "sine");
+    renderVideoModal();
+  }
+
+  function updateCinemaText() {
+    const st = I18N[curLang].stages[cinemaIdx];
+    document.getElementById("cinemaClipTitle").textContent = `${st.tag} — ${st.title}`;
+    document.getElementById("cinemaClipDesc").textContent = st.story;
+  }
+
+  function startCinemaLoop() {
+    if (cinemaAnimId) cancelAnimationFrame(cinemaAnimId);
+    const c = document.getElementById("cinemaCanvas");
+    const cx = c.getContext("2d");
+
+    function frame(now) {
+      if (document.getElementById("videoModal").style.display !== "flex") return;
+      const t = now * 0.001;
+      const st = I18N[curLang].stages[cinemaIdx];
+      const hero = HERO_ROSTER[cinemaIdx % HERO_ROSTER.length];
+
+      // خلفية سينمائية متحركة
+      const g = cx.createLinearGradient(0, 0, 0, 230);
+      g.addColorStop(0, "#050814");
+      g.addColorStop(0.6, st.bossColor);
+      g.addColorStop(1, "#070b18");
+      cx.fillStyle = g;
+      cx.fillRect(0, 0, 480, 230);
+
+      // أشعة طاقة متحركة في الخلفية
+      cx.strokeStyle = "rgba(255,255,255,0.14)";
+      cx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const lx = ((t * 90 + i * 70) % 520) - 20;
+        cx.beginPath();
+        cx.moveTo(lx, 0);
+        cx.lineTo(lx - 40, 230);
+        cx.stroke();
+      }
+
+      // حركة قتالية سينمائية بين البطل والزعيم
+      const dashOffset = Math.sin(t * 2.5) * 24;
+      drawAnimeHeroFigure(cx, 150 + dashOffset, 205, 1.05, hero, t * 1.4, 1, Math.sin(t * 3));
+      drawBossMonster(cx, 345 - dashOffset * 0.6, 208, st, 0, t * 1.2);
+
+      // شريط مؤشر التشغيل أسفل الفيديو
+      const prog = ((t % 6) / 6) * 480;
+      cx.fillStyle = "rgba(0,0,0,0.6)";
+      cx.fillRect(0, 224, 480, 6);
+      cx.fillStyle = "#38bdf8";
+      cx.fillRect(0, 224, prog, 6);
+
+      cinemaAnimId = requestAnimationFrame(frame);
+    }
+    cinemaAnimId = requestAnimationFrame(frame);
+  }
+
+  // ================= 5. اختيار الأبطال وتغيير اللغة الفوري =================
+  function renderHeroesModal() {
+    document.getElementById("modalHeroesTitle").textContent = I18N[curLang].modalHeroes;
+    const grid = document.getElementById("heroesRosterGrid");
+    grid.innerHTML = HERO_ROSTER.map((h, idx) => `
+      <div class="hero-select-card ${idx === curHeroIdx ? 'active' : ''}" onclick="selectHero(${idx})">
+        <canvas id="heroMini_${idx}" width="140" height="125" style="margin:0 auto; display:block;"></canvas>
+        <div style="font-size:0.78rem; font-weight:800; color:#f8fafc; margin-top:4px;">${h.name}</div>
+        <div style="font-size:0.65rem; color:#38bdf8;">${h.sect}</div>
+      </div>
+    `).join("");
+
+    HERO_ROSTER.forEach((h, idx) => {
+      const c = document.getElementById("heroMini_" + idx);
+      if (!c) return;
+      const cx = c.getContext("2d");
+      drawAnimeHeroFigure(cx, 70, 112, 0.82, h, idx + 1, 1, 0);
+    });
+  }
+
+  function selectHero(idx) {
+    curHeroIdx = idx;
+    const h = HERO_ROSTER[idx];
+    document.getElementById("hudHeroName").textContent = h.name.split("(")[0].trim();
+    renderHeroesModal();
+    showToast(`تم اختيار البطل: ${h.name}`);
+  }
+
+  function changeLanguage(lang, btn) {
+    curLang = lang;
+    document.querySelectorAll(".lang-choice").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+
+    const dict = I18N[lang];
+    document.documentElement.dir = dict.dir;
+    document.getElementById("curLangBadge").textContent = dict.langName;
+    document.getElementById("uiNotice").textContent = dict.notice;
+    document.getElementById("uiGameTitle").textContent = dict.title;
+    document.getElementById("uiGameSub").textContent = dict.sub;
+    document.getElementById("uiUpdTitle").textContent = dict.updTitle;
+    document.getElementById("uiUpdDesc").textContent = dict.updDesc;
+    document.getElementById("uiUpdBtn").textContent = dict.updBtn;
+    document.getElementById("loaderStatusText").textContent = resourceUpdated ? dict.readyLoader : dict.waitLoader;
+    document.getElementById("uiEnterGameBtn").textContent = dict.enterGame;
+    document.getElementById("uiOpenStoryBtn").textContent = dict.openStory;
+    document.getElementById("uiOpenVideoBtn").textContent = dict.openVideo;
+    document.getElementById("uiOpenHeroesBtn").textContent = dict.openHeroes;
+    document.getElementById("navStoryBtn").textContent = dict.navStory;
+    document.getElementById("navVideoBtn").textContent = dict.navVideo;
+    document.getElementById("navHeroBtn").textContent = dict.navHero;
+    document.getElementById("btnLblLight").textContent = dict.light;
+    document.getElementById("btnLblHeavy").textContent = dict.heavy;
+    document.getElementById("btnLblSpecial").textContent = dict.special;
+    document.getElementById("btnLblGuard").textContent = dict.guard;
+
+    const st = dict.stages[curStageIdx];
+    if (st) document.getElementById("hudBossName").textContent = st.bossName;
+
+    closeModals();
+    showToast(`تم تحويل اللعبة والقصص إلى: ${dict.langName}`);
+  }
+
+  function openModal(id) {
+    document.querySelectorAll(".modal-overlay").forEach(m => m.style.display = "none");
+    document.getElementById(id).style.display = "flex";
+    if (id === "storyModal") renderStoriesModal();
+    if (id === "videoModal") renderVideoModal();
+    if (id === "heroesModal") renderHeroesModal();
+  }
+
+  function closeModals() {
+    document.querySelectorAll(".modal-overlay").forEach(m => m.style.display = "none");
+  }
+
+  window.addEventListener("resize", resizeCanvases);
+  resizeCanvases();
+  requestAnimationFrame(renderSplashLoop);
 </script>
 </body>
 </html>
