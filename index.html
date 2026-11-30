@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Murim Chronicles: Heroes, Chests & Secret Realms</title>
+  <title>عهد الأبطال: نصل الحق | Blade of Truth RPG</title>
   <style>
     * {
       box-sizing: border-box;
@@ -18,7 +18,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #06080d;
+      background: #05070c;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       color: #f8fafc;
     }
@@ -31,7 +31,7 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      background: #0a0e17;
+      background: #090d16;
       box-shadow: 0 0 45px rgba(0, 0, 0, 0.95);
       overflow: hidden;
     }
@@ -42,135 +42,160 @@
       left: 50%;
       transform: translateX(-50%);
       font-size: 0.55rem;
-      color: rgba(255, 255, 255, 0.48);
-      z-index: 70;
+      color: rgba(255, 255, 255, 0.45);
+      z-index: 80;
       pointer-events: none;
       white-space: nowrap;
     }
 
-    /* ================= 1. الشريط العلوي ================= */
+    /* ================= 1. الشريط العلوي (صورة البطل + CP + VIP + العملات) ================= */
     .top-header {
       position: relative;
       z-index: 20;
-      padding: 14px 10px 6px;
-      background: linear-gradient(180deg, rgba(5, 8, 14, 0.96) 0%, rgba(5, 8, 14, 0.45) 100%);
+      padding: 13px 9px 6px;
+      background: linear-gradient(180deg, rgba(6, 9, 16, 0.98) 0%, rgba(6, 9, 16, 0.6) 100%);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.25);
     }
 
-    .currencies-row {
+    .hero-top-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
-      margin-bottom: 7px;
+      gap: 6px;
+      margin-bottom: 6px;
     }
 
-    .stage-title-pill {
-      font-size: 0.82rem;
-      font-weight: 900;
-      color: #f8fafc;
-    }
-
-    .stage-title-pill span {
-      color: #34d399;
-      font-size: 0.75rem;
-    }
-
-    .currency-badges {
+    .hero-id-box {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
 
-    .curr-box {
+    .hero-avatar-ring {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid #f59e0b;
+      background: radial-gradient(circle, #1e293b, #090d16);
       display: flex;
-      align-items: center;
-      gap: 3px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 12px;
-      padding: 3px 7px;
-      font-size: 0.68rem;
-      font-weight: 800;
-    }
-
-    .lang-mini-btn {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid #f59e0b;
-      color: #fbbf24;
-      border-radius: 8px;
-      padding: 3px 6px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .boss-bar-wrapper {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .player-portrait-frame {
-      width: 44px;
-      height: 44px;
-      border: 2px solid #d97706;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #1e293b, #090d16);
-      display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
-      box-shadow: 0 0 12px rgba(217, 119, 6, 0.45);
+      font-size: 1.2rem;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
       flex-shrink: 0;
     }
 
-    .boss-hp-section {
-      flex: 1;
-      text-align: center;
-    }
-
-    .boss-name-brush {
-      font-size: 0.88rem;
+    .lvl-pill {
+      position: absolute;
+      bottom: -4px;
+      background: #b45309;
+      color: #fff;
+      font-size: 0.55rem;
       font-weight: 900;
-      color: #f8fafc;
-      text-shadow: 0 2px 8px #000;
-      margin-bottom: 3px;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1px solid #fde047;
     }
 
-    .boss-series-tag {
+    .cp-vip-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .cp-badge {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #fbbf24;
+      text-shadow: 0 1px 4px #000;
+    }
+
+    .vip-free-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 0.62rem;
-      color: #38bdf8;
+      font-weight: 900;
+      color: #34d399;
+      background: rgba(6, 78, 59, 0.55);
+      border: 1px solid #10b981;
+      border-radius: 6px;
+      padding: 1px 6px;
+      width: fit-content;
+    }
+
+    .currencies-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .curr-pill {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 2px 6px;
+      font-size: 0.66rem;
       font-weight: 800;
+    }
+
+    .lang-btn {
+      background: #1e293b;
+      border: 1px solid #f59e0b;
+      color: #fbbf24;
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-size: 0.66rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* شريط الزعيم والمرحلة */
+    .boss-status-bar {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+
+    .boss-title-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 900;
       margin-bottom: 3px;
     }
 
     .boss-hp-track {
       position: relative;
       width: 100%;
-      height: 14px;
+      height: 13px;
       background: #18181b;
-      border: 1.5px solid #a16207;
+      border: 1px solid #92400e;
       border-radius: 4px;
       overflow: hidden;
     }
 
     .boss-hp-fill {
       height: 100%;
-      background: linear-gradient(90deg, #7f1d1d, #dc2626, #ef4444);
+      background: linear-gradient(90deg, #7f1d1d, #dc2626, #f97316);
       transition: width 0.12s ease;
     }
 
-    .boss-hp-text {
+    .boss-hp-val {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       font-weight: 900;
       color: #fff;
-      text-shadow: 0 1px 3px #000;
+      text-shadow: 0 1px 2px #000;
     }
 
     /* ================= 2. ساحة القتال الوسطى ================= */
@@ -181,7 +206,7 @@
       overflow: hidden;
     }
 
-    #murimArenaCanvas {
+    #arenaCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -190,26 +215,26 @@
       cursor: pointer;
     }
 
-    /* أزرار الجانب الأيسر (الصناديق + المراحل المخفية + المهمات الخاصة) */
-    .left-side-icons {
+    /* أيقونات الفعاليات الجانبية اليسرى (مثل ألعاب MMORPG) */
+    .left-events-col {
       position: absolute;
       top: 10px;
-      left: 8px;
+      left: 7px;
       z-index: 15;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
     }
 
-    .side-feature-btn {
+    .event-icon-btn {
       position: relative;
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 12px;
       background: linear-gradient(180deg, #1e293b, #090d16);
       border: 1.5px solid #f59e0b;
       color: #fde047;
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       font-weight: 900;
       display: flex;
       flex-direction: column;
@@ -217,32 +242,36 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
-      text-align: center;
       line-height: 1.15;
     }
 
-    .side-feature-btn.secret {
+    .event-icon-btn.secret {
       border-color: #a855f7;
       color: #e9d5ff;
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.5);
     }
 
-    .notif-dot {
+    .event-icon-btn.pvp {
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .red-dot {
       position: absolute;
       top: -3px;
       right: -3px;
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       background: #ef4444;
       border: 1.5px solid #fff;
       border-radius: 50%;
     }
 
-    /* عمود المهارات الأيمن + AUTO ON */
-    .right-skills-column {
+    /* أيقونات المهارات + قتال آلي على اليمين */
+    .right-skills-col {
       position: absolute;
       top: 10px;
-      right: 8px;
+      right: 7px;
       z-index: 15;
       display: flex;
       flex-direction: column;
@@ -250,34 +279,34 @@
       gap: 7px;
     }
 
-    .auto-toggle-btn {
+    .auto-btn {
       width: 44px;
       height: 44px;
       border-radius: 50%;
       background: radial-gradient(circle, #065f46, #022c22);
       border: 2px solid #34d399;
       color: #ecfdf5;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 900;
       line-height: 1.1;
       cursor: pointer;
       box-shadow: 0 0 14px rgba(52, 211, 153, 0.45);
     }
 
-    .auto-toggle-btn.off {
+    .auto-btn.off {
       background: #1e293b;
       border-color: #64748b;
       color: #94a3b8;
       box-shadow: none;
     }
 
-    .skill-orb {
+    .skill-btn {
       position: relative;
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background: radial-gradient(circle, #1e1b4b, #090d16);
-      border: 2px solid #38bdf8;
+      background: radial-gradient(circle, #311042, #090d16);
+      border: 2px solid #f59e0b;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -286,98 +315,88 @@
       overflow: hidden;
     }
 
-    .skill-cd-mask {
+    .skill-cd {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(0, 0, 0, 0.74);
+      background: rgba(0, 0, 0, 0.75);
       height: 0%;
     }
 
-    .skill-lvl-badge {
-      position: absolute;
-      bottom: 1px;
-      right: 3px;
-      font-size: 0.55rem;
-      font-weight: 900;
-      color: #fbbf24;
-      z-index: 2;
-    }
-
-    /* شريط حالة المرحلة المخفية إذا كان اللاعب داخلها */
-    .secret-stage-banner {
+    /* شريط المرحلة المخفية النشطة */
+    .secret-active-pill {
       position: absolute;
       top: 8px;
       left: 50%;
       transform: translateX(-50%);
       background: linear-gradient(90deg, #581c87, #7e22ce);
-      border: 1px solid #e879f9;
+      border: 1px solid #f0abfc;
       color: #fff;
       padding: 4px 12px;
-      border-radius: 16px;
-      font-size: 0.7rem;
+      border-radius: 14px;
+      font-size: 0.68rem;
       font-weight: 900;
       z-index: 16;
       display: none;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 0 16px rgba(168, 85, 247, 0.7);
     }
 
-    /* سجل القتال والمهام المتكررة في الأسفل */
-    .bottom-combat-overlay {
+    /* الجزء السفلي فوق شريط التنقل: سجل المعركة + المهمة الرئيسية (Main Quest) */
+    .bottom-hud-overlay {
       position: absolute;
       bottom: 4px;
-      left: 8px;
-      right: 8px;
+      left: 7px;
+      right: 7px;
       z-index: 15;
       pointer-events: none;
     }
 
-    .log-and-quest-row {
+    .quest-and-log-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 8px;
-      margin-bottom: 5px;
+      gap: 6px;
+      margin-bottom: 4px;
     }
 
-    .combat-log-box {
+    .log-feed {
       flex: 1;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       line-height: 1.35;
       color: #fde047;
       text-shadow: 0 1px 3px #000;
-      max-height: 56px;
+      max-height: 52px;
       overflow: hidden;
     }
 
-    .repeat-quest-card {
-      width: 158px;
-      background: rgba(15, 20, 30, 0.94);
-      border: 1px solid #d97706;
-      border-radius: 8px;
+    .main-quest-box {
+      width: 168px;
+      background: rgba(15, 20, 32, 0.94);
+      border: 1.5px solid #f59e0b;
+      border-radius: 9px;
       padding: 6px 8px;
       pointer-events: auto;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
     }
 
-    .rq-title {
+    .mq-head {
+      display: flex;
+      justify-content: space-between;
       font-size: 0.64rem;
       font-weight: 900;
       color: #fbbf24;
-      display: flex;
-      justify-content: space-between;
     }
 
-    .rq-desc {
+    .mq-body {
       font-size: 0.6rem;
       color: #e2e8f0;
       margin: 2px 0 4px;
     }
 
-    .rq-bar {
+    .mq-progress {
       width: 100%;
       height: 5px;
       background: #1e293b;
@@ -385,29 +404,20 @@
       overflow: hidden;
     }
 
-    .rq-fill {
+    .mq-fill {
       height: 100%;
-      background: #10b981;
+      background: linear-gradient(90deg, #10b981, #34d399);
       transition: width 0.2s;
     }
 
-    .stats-summary-ribbon {
-      background: linear-gradient(90deg, transparent, rgba(5, 8, 15, 0.94) 15%, rgba(5, 8, 15, 0.94) 85%, transparent);
-      padding: 4px 6px;
-      text-align: center;
-      font-size: 0.64rem;
-      font-weight: 800;
-      color: #e2e8f0;
-    }
-
-    /* ================= 3. اللوحات والنوافذ المنبثقة ================= */
+    /* ================= 3. القوائم المنبثقة ================= */
     .drawer-panel {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 58px;
-      max-height: 62vh;
-      background: rgba(11, 15, 25, 0.98);
+      max-height: 64vh;
+      background: rgba(10, 14, 24, 0.98);
       border-top: 2px solid #f59e0b;
       border-radius: 16px 16px 0 0;
       padding: 12px;
@@ -431,7 +441,32 @@
       color: #fbbf24;
     }
 
-    .card-item {
+    .sub-tabs-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+
+    .sub-tab {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sub-tab.active {
+      background: #b45309;
+      border-color: #fbbf24;
+      color: #fff;
+    }
+
+    .item-card {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -443,29 +478,29 @@
       gap: 8px;
     }
 
-    .card-item.equipped {
+    .item-card.active-eq {
       border-color: #10b981;
       background: rgba(16, 185, 129, 0.12);
     }
 
-    .card-item.secret-card {
+    .item-card.secret-style {
       border-color: #a855f7;
       background: rgba(88, 28, 135, 0.22);
     }
 
-    .card-info h4 {
+    .item-info h4 {
       font-size: 0.8rem;
       color: #f8fafc;
     }
 
-    .card-info p {
-      font-size: 0.68rem;
+    .item-info p {
+      font-size: 0.67rem;
       color: #94a3b8;
       margin-top: 2px;
       line-height: 1.4;
     }
 
-    .action-btn {
+    .btn-act {
       background: linear-gradient(180deg, #f59e0b, #b45309);
       color: #000;
       border: none;
@@ -477,87 +512,48 @@
       white-space: nowrap;
     }
 
-    .action-btn.blue {
-      background: linear-gradient(180deg, #38bdf8, #0284c7);
-      color: #000;
-    }
-
-    .action-btn.green {
-      background: linear-gradient(180deg, #34d399, #059669);
-      color: #000;
-    }
-
-    .action-btn.purple {
-      background: linear-gradient(180deg, #c084fc, #7e22ce);
-      color: #fff;
-    }
-
-    .action-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    /* نافذة جائزة الصندوق */
-    .chest-reward-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      z-index: 90;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .chest-reward-box {
-      background: radial-gradient(circle at top, #1e1b4b, #090d16);
-      border: 2px solid #f59e0b;
-      border-radius: 16px;
-      padding: 20px;
-      width: 100%;
-      max-width: 340px;
-      text-align: center;
-      box-shadow: 0 0 40px rgba(245, 158, 11, 0.5);
-    }
+    .btn-act.green { background: linear-gradient(180deg, #34d399, #059669); }
+    .btn-act.blue { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+    .btn-act.purple { background: linear-gradient(180deg, #c084fc, #7e22ce); color: #fff; }
+    .btn-act.red { background: linear-gradient(180deg, #f87171, #dc2626); color: #fff; }
+    .btn-act:disabled { opacity: 0.4; cursor: not-allowed; }
 
     /* ================= 4. شريط التنقل السفلي الخماسي ================= */
-    .bottom-nav-bar {
+    .bottom-nav {
       height: 58px;
-      background: #080b12;
-      border-top: 1.5px solid #451a03;
+      background: #070a11;
+      border-top: 1.5px solid #78350f;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       z-index: 40;
     }
 
-    .nav-tab {
+    .nav-btn {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
       color: #94a3b8;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 800;
       cursor: pointer;
       border-top: 2px solid transparent;
     }
 
-    .nav-tab.active {
+    .nav-btn.active {
       color: #fbbf24;
-      background: radial-gradient(circle at 50% 0%, rgba(217, 119, 6, 0.25), transparent 75%);
+      background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.25), transparent 75%);
       border-top-color: #f59e0b;
     }
 
-    .nav-tab-icon {
-      font-size: 1.12rem;
-    }
+    .nav-ico { font-size: 1.12rem; }
 
-    /* نافذة اللغات */
-    .lang-modal {
+    /* نافذة المكافآت واللغات */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(0, 0, 0, 0.88);
       z-index: 95;
       display: none;
       align-items: center;
@@ -565,13 +561,14 @@
       padding: 16px;
     }
 
-    .lang-box {
-      background: #111827;
-      border: 1.5px solid #f59e0b;
-      border-radius: 14px;
-      padding: 16px;
+    .modal-card {
+      background: radial-gradient(circle at top, #1e1b4b, #090d16);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 18px;
       width: 100%;
-      max-width: 360px;
+      max-width: 350px;
+      text-align: center;
     }
 
     .lang-grid {
@@ -581,7 +578,7 @@
       margin-top: 12px;
     }
 
-    .lang-opt {
+    .lang-choice {
       background: #1f2937;
       border: 1px solid #374151;
       color: #fff;
@@ -592,24 +589,21 @@
       cursor: pointer;
     }
 
-    .lang-opt.active {
-      border-color: #f59e0b;
-      color: #fbbf24;
-    }
+    .lang-choice.active { border-color: #f59e0b; color: #fbbf24; }
 
-    .toast-banner {
+    .toast-msg {
       position: fixed;
-      top: 98px;
+      top: 96px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(10, 14, 24, 0.96);
-      border: 1px solid #38bdf8;
-      color: #38bdf8;
+      background: rgba(9, 13, 22, 0.96);
+      border: 1px solid #fbbf24;
+      color: #fbbf24;
       padding: 5px 14px;
       border-radius: 14px;
       font-size: 0.74rem;
       font-weight: 800;
-      z-index: 98;
+      z-index: 99;
       opacity: 0;
       transition: opacity 0.25s;
       pointer-events: none;
@@ -621,105 +615,113 @@
 
 <div id="gameContainer">
   <div class="watermark">صنع من قبل إبراهيم إسماعيل | #made_by_Ibrahim_Ismail</div>
-  <div class="toast-banner" id="toastBanner">تم!</div>
+  <div class="toast-msg" id="toastMsg">تم!</div>
 
-  <!-- 1. الشريط العلوي -->
+  <!-- 1. الشريط العلوي (صورة البطل + قوة القتال CP + VIP مجاني + العملات) -->
   <div class="top-header">
-    <div class="currencies-row" dir="ltr">
-      <div class="stage-title-pill" id="uiStagePill">Stage <span id="uiStageNum">1</span> • <span>Boss</span></div>
-      <div class="currency-badges">
-        <div class="curr-box">🪙 <span id="uiSilver">0</span></div>
-        <div class="curr-box">💎 <span id="uiGems">500</span></div>
-        <div class="curr-box" title="مفاتيح المراحل المخفية">🗝️ <span id="uiKeys">1</span></div>
-        <button class="lang-mini-btn" onclick="openLangModal()">🌐 <span id="uiLangTag">AR</span></button>
+    <div class="hero-top-strip" dir="ltr">
+      <div class="hero-id-box">
+        <div class="hero-avatar-ring">
+          <span id="uiClassIcon">⚔️</span>
+          <span class="lvl-pill">Lv.<span id="uiHeroLvl">1</span></span>
+        </div>
+        <div class="cp-vip-info">
+          <div class="cp-badge">CP <span id="uiCpVal">12,500</span></div>
+          <div class="vip-free-tag">👑 VIP <span id="uiVipLvl">1</span> (مجاني)</div>
+        </div>
+      </div>
+
+      <div class="currencies-grid">
+        <div class="curr-pill">🪙 <span id="uiGold">1.00K</span></div>
+        <div class="curr-pill">💎 <span id="uiGems">600</span></div>
+        <div class="curr-pill">🗝️ <span id="uiKeys">1</span></div>
+        <button class="lang-btn" onclick="openLangModal()">🌐 <span id="uiLangTag">AR</span></button>
       </div>
     </div>
 
-    <div class="boss-bar-wrapper" dir="ltr">
-      <div class="player-portrait-frame" id="uiHeroAvatar">🥷</div>
-      <div class="boss-hp-section">
-        <div class="boss-name-brush" id="uiBossName">تلميذ جبل هوا المتمرد</div>
-        <div class="boss-series-tag" id="uiBossSeries">Return of the Mount Hua Sect</div>
-        <div class="boss-hp-track">
-          <div class="boss-hp-fill" id="uiBossHpFill" style="width:100%"></div>
-          <div class="boss-hp-text" id="uiBossHpText">1.50K</div>
-        </div>
+    <!-- شريط الزعيم الحالي -->
+    <div class="boss-status-bar" dir="ltr">
+      <div class="boss-title-line">
+        <span style="color:#fbbf24;">Stage <span id="uiStageNum">1</span></span>
+        <span id="uiBossName">فارس الظلام المنفي</span>
+        <span style="color:#38bdf8; font-size:0.64rem;" id="uiBossTag">عهد الأبطال</span>
+      </div>
+      <div class="boss-hp-track">
+        <div class="boss-hp-fill" id="uiBossHpFill" style="width:100%"></div>
+        <div class="boss-hp-val" id="uiBossHpText">2,500</div>
       </div>
     </div>
   </div>
 
   <!-- 2. ساحة القتال الوسطى -->
   <div class="arena-viewport">
-    <canvas id="murimArenaCanvas" onclick="manualStrike()"></canvas>
+    <canvas id="arenaCanvas" onclick="manualAttack()"></canvas>
 
-    <!-- شريط تنبيه المرحلة المخفية -->
-    <div class="secret-stage-banner" id="secretStageBanner">
-      <span>🔮 مرحلة مخفية نشطة!</span>
-      <button class="lang-mini-btn" style="padding:1px 6px;" onclick="exitSecretStage()">خروج</button>
+    <!-- تنبيه المرحلة المخفية -->
+    <div class="secret-active-pill" id="secretActivePill">
+      <span>🔮 مرحلة مخفية نشطة</span>
+      <button class="lang-btn" style="padding:1px 6px;" onclick="exitSecretStage()">خروج</button>
     </div>
 
-    <!-- أيقونات اليسار: الصناديق + المراحل المخفية + المهمات الخاصة -->
-    <div class="left-side-icons">
-      <button class="side-feature-btn" onclick="openDrawer('chests')">
-        <span style="font-size:1.15rem;">🎁</span>
+    <!-- أيقونات الفعاليات اليسرى (صناديق + مراحل مخفية + ساحة PvP وعشيرة) -->
+    <div class="left-events-col">
+      <button class="event-icon-btn" onclick="openDrawer('chests')">
+        <span style="font-size:1.1rem;">🎁</span>
         <span id="lblChests">الصناديق</span>
-        <span class="notif-dot"></span>
+        <span class="red-dot"></span>
       </button>
 
-      <button class="side-feature-btn secret" onclick="openDrawer('secrets')">
-        <span style="font-size:1.15rem;">🔮</span>
+      <button class="event-icon-btn secret" onclick="openDrawer('secrets')">
+        <span style="font-size:1.1rem;">🔮</span>
         <span id="lblSecrets">مخفية</span>
       </button>
 
-      <button class="side-feature-btn" onclick="openDrawer('specials')">
-        <span style="font-size:1.15rem;">📜</span>
-        <span id="lblSpecials">مهمات</span>
+      <button class="event-icon-btn pvp" onclick="openDrawer('arena')">
+        <span style="font-size:1.1rem;">🏆</span>
+        <span id="lblArena">الساحة</span>
+      </button>
+
+      <button class="event-icon-btn" onclick="openDrawer('quests')">
+        <span style="font-size:1.1rem;">📜</span>
+        <span id="lblQuests">مهمات</span>
       </button>
     </div>
 
-    <!-- عمود المهارات الأيمن + AUTO ON -->
-    <div class="right-skills-column">
-      <button class="auto-toggle-btn" id="btnAutoToggle" onclick="toggleAuto()">AUTO<br>ON</button>
+    <!-- مهارات الفئة + زر قتال آلي على اليمين -->
+    <div class="right-skills-col">
+      <button class="auto-btn" id="btnAuto" onclick="toggleAuto()">AUTO<br>ON</button>
 
-      <div class="skill-orb" onclick="castSkill(0)">
-        <span>🌸</span>
-        <div class="skill-cd-mask" id="cdMask0"></div>
-        <span class="skill-lvl-badge" id="skLvl0">1</span>
+      <div class="skill-btn" onclick="castSkill(0)">
+        <span id="skIco0">⚔️</span>
+        <div class="skill-cd" id="cd0"></div>
       </div>
-      <div class="skill-orb" onclick="castSkill(1)">
-        <span>⚡</span>
-        <div class="skill-cd-mask" id="cdMask1"></div>
-        <span class="skill-lvl-badge" id="skLvl1">1</span>
+      <div class="skill-btn" onclick="castSkill(1)">
+        <span id="skIco1">🔥</span>
+        <div class="skill-cd" id="cd1"></div>
       </div>
-      <div class="skill-orb" onclick="castSkill(2)">
-        <span>☄️</span>
-        <div class="skill-cd-mask" id="cdMask2"></div>
-        <span class="skill-lvl-badge" id="skLvl2">1</span>
+      <div class="skill-btn" onclick="castSkill(2)">
+        <span id="skIco2">⚡</span>
+        <div class="skill-cd" id="cd2"></div>
       </div>
-      <div class="skill-orb" onclick="castSkill(3)">
-        <span>🐉</span>
-        <div class="skill-cd-mask" id="cdMask3"></div>
-        <span class="skill-lvl-badge" id="skLvl3">1</span>
+      <div class="skill-btn" onclick="castSkill(3)">
+        <span id="skIco3">🐉</span>
+        <div class="skill-cd" id="cd3"></div>
       </div>
     </div>
 
-    <!-- سجل القتال والمهام المتكررة في الأسفل -->
-    <div class="bottom-combat-overlay">
-      <div class="log-and-quest-row">
-        <div class="combat-log-box" id="uiCombatLog"></div>
+    <!-- سجل المعركة + صندوق المهمة الرئيسية (Main Quest) -->
+    <div class="bottom-hud-overlay">
+      <div class="quest-and-log-row">
+        <div class="log-feed" id="uiLogFeed"></div>
 
-        <div class="repeat-quest-card" onclick="claimRepeatQuest()">
-          <div class="rq-title">
-            <span id="lblRepeatQuest">مهمة متكررة</span>
-            <span style="color:#34d399;">💎 +60</span>
+        <div class="main-quest-box" onclick="claimMainQuest()">
+          <div class="mq-head">
+            <span id="lblMainQuest">المهمة الرئيسية</span>
+            <span style="color:#34d399;">💎 +80</span>
           </div>
-          <div class="rq-desc" id="uiRqDesc">اهزم الزعماء (<span id="uiRqProg">0</span>/5)</div>
-          <div class="rq-bar"><div class="rq-fill" id="uiRqFill" style="width:0%"></div></div>
+          <div class="mq-body" id="uiMqDesc">اهزم الزعماء (<span id="uiMqProg">0</span>/5)</div>
+          <div class="mq-progress"><div class="mq-fill" id="uiMqFill" style="width:0%"></div></div>
         </div>
-      </div>
-
-      <div class="stats-summary-ribbon" dir="ltr">
-        Hit <span id="statHit">120</span> • Auto <span id="statAuto">240</span>/s | Crit <span id="statCrit">25</span>% • Crit DMG <span id="statCritDmg">250</span>%
       </div>
     </div>
   </div>
@@ -727,541 +729,575 @@
   <!-- 3. اللوحة المنبثقة للأقسام -->
   <div class="drawer-panel" id="drawerPanel">
     <div class="drawer-head">
-      <h3 id="drawerTitle">العنوان</h3>
-      <button class="lang-mini-btn" onclick="closeDrawer()">✕</button>
+      <h3 id="drawerTitle">القائمة</h3>
+      <button class="lang-btn" onclick="closeDrawer()">✕</button>
     </div>
-    <div id="drawerContent"></div>
+    <div id="drawerBody"></div>
   </div>
 
   <!-- 4. شريط التنقل السفلي الخماسي -->
-  <div class="bottom-nav-bar">
-    <div class="nav-tab" id="tab_growth" onclick="openDrawer('growth')">
-      <span class="nav-tab-icon">🧘</span>
-      <span id="navLblGrowth">التطوير</span>
+  <div class="bottom-nav">
+    <div class="nav-btn" id="nav_classes" onclick="openDrawer('classes')">
+      <span class="nav-ico">🛡️</span>
+      <span id="navLblClasses">الفئات الست</span>
     </div>
-    <div class="nav-tab" id="tab_hero" onclick="openDrawer('hero')">
-      <span class="nav-tab-icon">🥷</span>
-      <span id="navLblHero">الهيئة والسلاح</span>
+    <div class="nav-btn" id="nav_hero" onclick="openDrawer('hero')">
+      <span class="nav-ico">🪽</span>
+      <span id="navLblHero">الأجنحة والعتاد</span>
     </div>
-    <div class="nav-tab active" id="tab_combat" onclick="closeDrawer()">
-      <span class="nav-tab-icon">⚔️</span>
+    <div class="nav-btn active" id="nav_combat" onclick="closeDrawer()">
+      <span class="nav-ico">⚔️</span>
       <span id="navLblCombat">القتال</span>
     </div>
-    <div class="nav-tab" id="tab_chests" onclick="openDrawer('chests')">
-      <span class="nav-tab-icon">🎁</span>
+    <div class="nav-btn" id="nav_chests" onclick="openDrawer('chests')">
+      <span class="nav-ico">🎁</span>
       <span id="navLblChests">الصناديق</span>
     </div>
-    <div class="nav-tab" id="tab_secrets" onclick="openDrawer('secrets')">
-      <span class="nav-tab-icon">🔮</span>
-      <span id="navLblSecrets">المراحل المخفية</span>
+    <div class="nav-btn" id="nav_secrets" onclick="openDrawer('secrets')">
+      <span class="nav-ico">🔮</span>
+      <span id="navLblSecrets">مراحل مخفية</span>
     </div>
   </div>
 
-  <!-- نافذة عرض جائزة الصندوق -->
-  <div class="chest-reward-modal" id="chestRewardModal" onclick="if(event.target===this)this.style.display='none'">
-    <div class="chest-reward-box">
-      <div style="font-size:3rem; margin-bottom:8px;" id="rewardIcon">🎁</div>
-      <h3 style="color:#fbbf24; font-size:1.05rem; margin-bottom:6px;" id="rewardTitle">مكافأة الصندوق!</h3>
-      <p style="color:#e2e8f0; font-size:0.82rem; line-height:1.5; margin-bottom:14px;" id="rewardDesc">حصلت على سلاح جديد!</p>
-      <button class="action-btn green" style="width:100%; padding:10px;" onclick="document.getElementById('chestRewardModal').style.display='none'">استلام الرائع ✓</button>
+  <!-- نافذة مكافأة الصندوق -->
+  <div class="modal-overlay" id="rewardModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-card">
+      <div style="font-size:3rem; margin-bottom:8px;" id="rwIcon">🎁</div>
+      <h3 style="color:#fbbf24; font-size:1.05rem; margin-bottom:6px;" id="rwTitle">مكافأة الصندوق!</h3>
+      <p style="color:#e2e8f0; font-size:0.82rem; line-height:1.5; margin-bottom:14px;" id="rwDesc">حصلت على عنصر جديد!</p>
+      <button class="btn-act green" style="width:100%; padding:10px;" onclick="document.getElementById('rewardModal').style.display='none'">استلام الرائع ✓</button>
     </div>
   </div>
 
   <!-- نافذة اللغات -->
-  <div class="lang-modal" id="langModal" onclick="if(event.target===this)this.style.display='none'">
-    <div class="lang-box">
+  <div class="modal-overlay" id="langModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-card">
       <h3 style="color:#fbbf24; font-size:0.95rem;">🌐 اختر لغة اللعبة</h3>
       <div class="lang-grid">
-        <button class="lang-opt active" onclick="setLang('ar', this)">العربية</button>
-        <button class="lang-opt" onclick="setLang('ckb', this)">کوردی (سۆرانی)</button>
-        <button class="lang-opt" onclick="setLang('kmr', this)">بادینی</button>
-        <button class="lang-opt" onclick="setLang('tk', this)">Türkmençe</button>
-        <button class="lang-opt" onclick="setLang('en', this)">English</button>
-        <button class="lang-opt" onclick="setLang('syr', this)">ܣܘܪܝܝܐ</button>
+        <button class="lang-choice active" onclick="setLang('ar', this)">العربية</button>
+        <button class="lang-choice" onclick="setLang('ckb', this)">کوردی (سۆرانی)</button>
+        <button class="lang-choice" onclick="setLang('kmr', this)">بادینی</button>
+        <button class="lang-choice" onclick="setLang('tk', this)">Türkmençe</button>
+        <button class="lang-choice" onclick="setLang('en', this)">English</button>
+        <button class="lang-choice" onclick="setLang('syr', this)">ܣܘܪܝܝܐ</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-  const SUFFIXES = ["", "K", "M", "B", "T", "aa", "ab", "ac", "ad", "ae", "af"];
+  const SUFFIXES = ["", "K", "M", "B", "T", "aa", "ab", "ac", "ad"];
   function fmtNum(n) {
     if (n < 1000) return Math.floor(n).toString();
     const tier = Math.min(SUFFIXES.length - 1, Math.floor(Math.log10(n) / 3));
     return (n / Math.pow(1000, tier)).toFixed(2) + SUFFIXES[tier];
   }
 
-  // ================= قائمة الزعماء الشاملة من كل المانهوات =================
-  const ALL_MANHWA_BOSSES = [
-    { name: { ar: "تلميذ جبل هوا المتمرد", ckb: "قوتابی یاخیبووی شاخی هوا", kmr: "قوتابیێ یاخی یێ چیایێ هوا", tk: "Asi Hua Dağı Öğrencisi", en: "Rogue Mount Hua Disciple", syr: "ܬܠܡܝܕܐ ܕܛܘܪܐ ܕܗܘܐ" }, series: "Return of the Mount Hua Sect", theme: "plum", color: "#f43f5e", weapon: "sword" },
-    { name: { ar: "سيد الخيزران اللازوردي", ckb: "گەورەی قامیشی شین", kmr: "سەرۆکێ قامیشێ شین", tk: "Azure Bambu Ustası", en: "Azure Bamboo Master", syr: "ܪܒܐ ܕܩܢܝܐ ܬܟܠܬܐ" }, series: "Chronicles of Murim", theme: "bamboo", color: "#10b981", weapon: "staff" },
-    { name: { ar: "حارس الحديد البارد", ckb: "پاسەوانی ئاسنی سارد", kmr: "زێرەڤانێ ئاسنێ سار", tk: "Soğuk Demir Muhafızı", en: "Cold-Iron Guardian", syr: "ܢܛܪܐ ܕܦܪܙܠܐ ܩܪܝܪܐ" }, series: "North Sea Ice Palace", theme: "snow", color: "#38bdf8", weapon: "hammer" },
-    { name: { ar: "شيخ طائفة الدم", ckb: "پیری تایفەی خوێن", kmr: "مەزنێ تایفا خوینێ", tk: "Kan Tarikatı Lideri", en: "Blood Cult Elder", syr: "ܪܒܐ ܕܫܒܛܐ ܕܕܡܐ" }, series: "Nano Machine", theme: "crimson", color: "#dc2626", weapon: "claw" },
-    { name: { ar: "ملك النمل بيرو", ckb: "پاشای مێروولە بێرۆ", kmr: "پاشایێ مێریان بێرۆ", tk: "Karınca Kral Beru", en: "Ant King Beru", syr: "ܡܠܟܐ ܒܝܪܘ" }, series: "Solo Leveling", theme: "shadow", color: "#a855f7", weapon: "claw" },
-    { name: { ar: "البطريرك شيطان السماء", ckb: "گەورەی شەیتانی ئاسمان", kmr: "سەرۆکێ شەیتانێ ئەسمانی", tk: "Göksel İblis Patriği", en: "Heavenly Demon Patriarch", syr: "ܡܪܐ ܕܫܡܝܐ" }, series: "Chronicles of Heavenly Demon", theme: "crimson", color: "#f97316", weapon: "spear" },
-    { name: { ar: "سيد النصل الشمالي المظلم", ckb: "گەورەی شمشێری باکوور", kmr: "سەرۆکێ شیرێ باکوور", tk: "Kuzey Kılıcı Ustası", en: "Northern Blade Master", syr: "ܡܪܐ ܕܣܝܦܐ ܕܓܪܒܝܐ" }, series: "Legend of the Northern Blade", theme: "shadow", color: "#6366f1", weapon: "sword" },
-    { name: { ar: "وحش غابة النجوم العملاق", ckb: "دڕندەی دارستانی ئەستێرە", kmr: "دڕندێ دارستانا ستێران", tk: "Yıldız Ormanı Canavarı", en: "Star Dou Forest Beast", syr: "ܚܝܘܬܐ ܕܥܒܐ" }, series: "Soul Land", theme: "bamboo", color: "#8b5cf6", weapon: "claw" },
-    { name: { ar: "الإمبراطور الشيطاني تشو فان", ckb: "ئیمپراتۆری شەیتانی چۆ فان", kmr: "ئیمپراتۆرێ شەیتانی چۆ فان", tk: "Şeytani İmparator Zhuo Fan", en: "Demonic Emperor Zhuo Fan", syr: "ܡܠܟܐ ܬܫܘ ܦܐܢ" }, series: "Magic Emperor", theme: "crimson", color: "#ef4444", weapon: "claw" },
-    { name: { ar: "تنين الهاوية الأسود الخالد", ckb: "ئەژدیهای ڕەشی دۆزەخ", kmr: "ئەژدیهایێ ڕەش", tk: "Kara Uçurum Ejderhası", en: "Immortal Abyss Black Dragon", syr: "ܬܢܝܢܐ ܐܘܟܡܐ" }, series: "Martial Peak", theme: "dragon", color: "#f59e0b", weapon: "dragon" }
+  // ================= 1. الفئات الست من لعبة عهد الأبطال: نصل الحق =================
+  const HERO_CLASSES = [
+    {
+      id: "knight",
+      icon: "🛡️",
+      name: { ar: "فارس نصل الحق", ckb: "سوارچاکی شمشێری حەق", kmr: "سوارچاکێ شیرێ حەق", tk: "Hakikat Kılıcı Şövalyesi", en: "Knight of Truth", syr: "ܦܪܫܐ ܕܩܘܫܬܐ" },
+      desc: { ar: "متوازن بين الهجوم والدفاع بسيف النور المقدس", ckb: "هاوسەنگ لە نێوان هێرش و بەرگری", kmr: "هەڤسەنگ د ناڤبەرا هێرش و بەرەڤانیێ دا", tk: "Saldırı ve savunma dengeli kutsal kılıç", en: "Balanced holy sword & shield warrior", syr: "ܦܪܫܐ ܕܣܝܦܐ ܩܕܝܫܐ" },
+      color: "#f59e0b",
+      skills: ["⚔️", "🛡️", "☀️", "👑"],
+      mult: 1.0
+    },
+    {
+      id: "dragon_knight",
+      icon: "🐉",
+      name: { ar: "فارسة التنين", ckb: "سوارچاکی ئەژدیها", kmr: "سوارچاکا ئەژدیهای", tk: "Ejderha Şövalyesi", en: "Dragon Knight", syr: "ܦܪܫܬܐ ܕܬܢܝܢܐ" },
+      desc: { ar: "هجمات رمح التنين الخاطفة بضرر ناري +25%", ckb: "هێرشی خێرای ڕمی ئەژدیها +25%", kmr: "هێرشا بلەز یا ڕمێ ئەژدیهای +25%", tk: "Hızlı ejderha mızrağı saldırıları +25%", en: "Blazing dragon spear strikes +25% DMG", syr: "ܪܘܡܚܐ ܕܬܢܝܢܐ +25%" },
+      color: "#ef4444",
+      skills: ["🔱", "🔥", "☄️", "🐉"],
+      mult: 1.25
+    },
+    {
+      id: "ranger",
+      icon: "🏹",
+      name: { ar: "المتجولة (قناصة القوس)", ckb: "تیرهاوێژی گەڕۆک", kmr: "تیرهاڤێژا گەڕۆک", tk: "Gezgin Okçu", en: "Ranger", syr: "ܩܫܬܬܐ" },
+      desc: { ar: "سهام الرياح السريعة مع نسبة ضربة حاسمة +15%", ckb: "تیری خێرای با لەگەڵ لێدانی یەکلاکەرەوە", kmr: "تیرێن بلەز یێن بای دگەل لێدانا مەزن", tk: "Hızlı rüzgar okları ve yüksek kritik", en: "Rapid wind arrows & +15% Crit Rate", syr: "ܓܐܪܐ ܕܪܘܚܐ" },
+      color: "#10b981",
+      skills: ["🏹", "🌪️", "🍃", "🦅"],
+      mult: 1.15
+    },
+    {
+      id: "mage",
+      icon: "🔮",
+      name: { ar: "ساحر العناصر", ckb: "جادووگەری توخمەکان", kmr: "ساحرێ توخمان", tk: "Element Büyücüsü", en: "Elemental Mage", syr: "ܚܪܫܐ ܕܢܘܪܐ" },
+      desc: { ar: "نيازك وصواعق سحرية واسعة النطاق +35% ضرر", ckb: "نەیزەک و بروسکەی جادوویی +35%", kmr: "نەیزەک و بروسیێن سحری +35%", tk: "Geniş alan meteor ve yıldırım büyüsü +35%", en: "Meteor & lightning magic +35% DMG", syr: "ܡܛܪܐ ܕܢܘܪܐ +35%" },
+      color: "#38bdf8",
+      skills: ["❄️", "⚡", "☄️", "🌌"],
+      mult: 1.35
+    },
+    {
+      id: "assassin",
+      icon: "🗡️",
+      name: { ar: "المغتال الخفي", ckb: "بکوژی سێبەر", kmr: "کوژەرێ سیبەرێ", tk: "Gölge Suikastçısı", en: "Shadow Assassin", syr: "ܩܛܘܠܐ ܕܛܠܠܐ" },
+      desc: { ar: "خناجر الظل الخاطفة وضربات حاسمة مدمرة +40%", ckb: "خەنجەری سێبەر و لێدانی یەکلاکەرەوە +40%", kmr: "خەنجەرێن سیبەرێ و لێدانێن کوژەک +40%", tk: "Gölge hançerleri ve ölümcül kritik +40%", en: "Shadow daggers & lethal crits +40% DMG", syr: "ܣܟܝܢܐ ܕܛܠܠܐ +40%" },
+      color: "#a855f7",
+      skills: ["🗡️", "🌑", "💀", "👻"],
+      mult: 1.4
+    },
+    {
+      id: "barbarian",
+      icon: "🪓",
+      name: { ar: "الهمجي الجبار", ckb: "شەڕکەری زەبەلاح", kmr: "شەڕکەرێ مەزن", tk: "Kudretli Barbar", en: "Mighty Barbarian", syr: "ܓܢܒܪܐ ܕܢܪܓܐ" },
+      desc: { ar: "فأس الحرب العملاقة تحطم دروع الزعماء +50%", ckb: "تەوری جەنگی زەبەلاح زرێپۆش دەشکێنێت +50%", kmr: "تەڤرێ شەڕی یێ مەزن زرێپۆشان دشكێنیت +50%", tk: "Devasa savaş baltası zırhları parçalar +50%", en: "Colossal waraxe crushes boss armor +50%", syr: "ܢܪܓܐ ܪܒܐ +50%" },
+      color: "#f97316",
+      skills: ["🪓", "💥", "🌋", "🦁"],
+      mult: 1.5
+    }
   ];
 
-  // ================= الزعماء والمراحل المخفية (Secret Stages) =================
+  // ================= 2. الزعماء (عهد الأبطال + المانهوا مرتبين تصاعدياً) =================
+  const WORLD_BOSSES = [
+    { name: { ar: "حارس البوابة المظلمة", ckb: "پاسەوانی دەروازەی تاریک", kmr: "زێرەڤانێ دەرگەهێ تاری", tk: "Karanlık Kapı Muhafızı", en: "Dark Gate Guardian", syr: "ܢܛܪܐ ܕܬܪܥܐ" }, tag: "عهد الأبطال • Valhalla", color: "#94a3b8" },
+    { name: { ar: "تلميذ جبل هوا المتمرد", ckb: "قوتابی شاخی هوا", kmr: "قوتابیێ چیایێ هوا", tk: "Hua Dağı Öğrencisi", en: "Mount Hua Disciple", syr: "ܬܠܡܝܕܐ ܕܗܘܐ" }, tag: "Mount Hua Sect", color: "#f43f5e" },
+    { name: { ar: "سيد الخيزران اللازوردي", ckb: "گەورەی قامیشی شین", kmr: "سەرۆکێ قامیشێ شین", tk: "Azure Bambu Ustası", en: "Azure Bamboo Master", syr: "ܪܒܐ ܕܩܢܝܐ" }, tag: "Murim Legends", color: "#10b981" },
+    { name: { ar: "عملاق الجليد فالكيري", ckb: "زەبەلاحی سەهۆڵی ڤاڵکیری", kmr: "مەزنێ بەفرێ ڤالکیری", tk: "Buz Devi Valkyrie", en: "Frost Giant Valkyrie", syr: "ܓܢܒܪܐ ܕܓܠܝܕܐ" }, tag: "عهد الأبطال • Frost", color: "#38bdf8" },
+    { name: { ar: "شيخ طائفة الدم (النانو)", ckb: "پیری تایفەی خوێن", kmr: "مەزنێ تایفا خوینێ", tk: "Kan Tarikatı Lideri", en: "Blood Cult Elder", syr: "ܪܒܐ ܕܕܡܐ" }, tag: "Nano Machine", color: "#dc2626" },
+    { name: { ar: "ملك النمل بيرو", ckb: "پاشای مێروولە بێرۆ", kmr: "پاشایێ مێریان بێرۆ", tk: "Karınca Kral Beru", en: "Ant King Beru", syr: "ܡܠܟܐ ܒܝܪܘ" }, tag: "Solo Leveling", color: "#a855f7" },
+    { name: { ar: "سيد النصل الشمالي", ckb: "گەورەی شمشێری باکوور", kmr: "سەرۆکێ شیرێ باکوور", tk: "Kuzey Kılıcı Ustası", en: "Northern Blade Master", syr: "ܡܪܐ ܕܣܝܦܐ" }, tag: "Northern Blade", color: "#6366f1" },
+    { name: { ar: "الإمبراطور الشيطاني تشو فان", ckb: "ئیمپراتۆری شەیتانی چۆ فان", kmr: "ئیمپراتۆرێ شەیتانی چۆ فان", tk: "Şeytani İmparator Zhuo Fan", en: "Demonic Emperor Zhuo Fan", syr: "ܡܠܟܐ ܬܫܘ ܦܐܢ" }, tag: "Magic Emperor", color: "#f97316" },
+    { name: { ar: "تنين اللهب فافنير", ckb: "ئەژدیهای ئاگری فافنیر", kmr: "ئەژدیهایێ ئاگری فافنیر", tk: "Alev Ejderhası Fafnir", en: "Flame Dragon Fafnir", syr: "ܬܢܝܢܐ ܕܢܘܪܐ" }, tag: "عهد الأبطال • Boss", color: "#f59e0b" }
+  ];
+
+  // ================= 3. المراحل المخفية (Secret Realms) =================
   const SECRET_STAGES = [
     {
-      id: "sec_1",
-      name: { ar: "معبد السيف الخالد المخفي", ckb: "پەرستگای شمشێری نەمر", kmr: "پەرستگەها شیرێ نەمر", tk: "Gizli Ölümsüz Kılıç Tapınağı", en: "Hidden Immortal Sword Shrine", syr: "ܗܝܟܠܐ ܟܣܝܐ ܕܣܝܦܐ" },
-      bossName: { ar: "شبح سيد السيف الخالد", ckb: "تارمایی گەورەی شمشێر", kmr: "سیبەرا سەرۆکێ شیری", tk: "Ölümsüz Kılıç Hayaleti", en: "Immortal Sword Phantom", syr: "ܛܠܠܐ ܕܣܝܦܐ" },
-      series: "Secret Realm • Mount Hua",
-      unlockType: "key",
-      unlockReq: 1,
-      unlockText: { ar: "يتطلب 1 مفتاح سري 🗝️ (يوجد في الصناديق)", ckb: "پێویستی بە 1 کلیلی نهێنی هەیە 🗝️", kmr: "پێدڤی ب 1 کلیلا نهێنی یە 🗝️", tk: "1 Gizli Anahtar gerektirir 🗝️", en: "Requires 1 Secret Key 🗝️ (Found in Chests)", syr: "ܒܥܐ 1 ܩܠܝܕܐ ܟܣܝܐ 🗝️" },
-      rewardSkin: "plum_knight",
-      rewardText: { ar: "هيئة: فارس زهر البرقوق + 500 جوهرة", ckb: "شێوەی: سوارچاکی گوڵی هەڵوژە + 500 گەوهەر", kmr: "شێوێ: سوارچاکێ گولا هەلوژێ + 500 گەوهەر", tk: "Kostüm: Erik Çiçeği Şövalyesi + 500 Elmas", en: "Outfit: Plum Blossom Knight + 500 Gems", syr: "ܐܣܟܝܡܐ ܕܗܒܒܐ + 500 ܓܘܗܪܐ" },
-      theme: "plum",
-      color: "#ec4899"
-    },
-    {
-      id: "sec_2",
-      name: { ar: "بوابة ملك الظلال المخفية", ckb: "دەروازەی پاشای سێبەرەکان", kmr: "دەرگەهێ پاشایێ سیبەران", tk: "Gizli Gölge Kral Kapısı", en: "Hidden Shadow Monarch Gate", syr: "ܬܪܥܐ ܕܡܠܟܐ ܕܛܠܠܐ" },
-      bossName: { ar: "ملك الظلال المطلق", ckb: "پاشای ڕەهای سێبەرەکان", kmr: "پاشایێ مەزن یێ سیبەران", tk: "Yüce Gölge Hükümdarı", en: "Supreme Shadow Monarch", syr: "ܡܠܟܐ ܪܒܐ ܕܛܠܠܐ" },
-      series: "Secret Realm • Solo Leveling",
-      unlockType: "stage",
-      unlockReq: 8,
-      unlockText: { ar: "تُفتح عند الوصول للمرحلة 8 في القصة", ckb: "دەکرێتەوە کاتێک دەگەیتە قۆناغی 8", kmr: "ڤەدبیت دەمێ دگەهیە قۆناغا 8", tk: "Aşama 8'e ulaşınca açılır", en: "Unlocks upon reaching Stage 8", syr: "ܦܬܚ ܒܕܪܓܐ 8" },
-      rewardSkin: "shadow_monarch",
-      rewardText: { ar: "هيئة: ملك الظلال الخالد + منجل الظل", ckb: "شێوەی: پاشای سێبەرەکان + داسەکەی سێبەر", kmr: "شێوێ: پاشایێ سیبەران + داسا سیبەرێ", tk: "Kostüm: Gölge Hükümdarı + Gölge Tırpanı", en: "Outfit: Shadow Monarch + Shadow Scythe", syr: "ܐܣܟܝܡܐ ܕܡܠܟܐ ܕܛܠܠܐ" },
-      theme: "shadow",
-      color: "#9333ea"
-    },
-    {
-      id: "sec_3",
-      name: { ar: "قمة الإمبراطور السماوي المخفية", ckb: "لوتکەی ئیمپراتۆری ئاسمانی", kmr: "سەرێ ئیمپراتۆرێ ئەسمانی", tk: "Gizli Göksel İmparator Zirvesi", en: "Hidden Heavenly Emperor Peak", syr: "ܪܝܫ ܛܘܪܐ ܕܫܡܝܐ" },
-      bossName: { ar: "الإله السماوي القديم", ckb: "خوداوەندی کۆنی ئاسمان", kmr: "مەزنێ کەڤن یێ ئەسمانی", tk: "Kadim Göksel Tanrı", en: "Ancient Heavenly Deity", syr: "ܪܒܐ ܩܕܡܝܐ ܕܫܡܝܐ" },
-      series: "Secret Realm • Magic Emperor",
-      unlockType: "kills",
-      unlockReq: 15,
-      unlockText: { ar: "تُفتح بعد هزيمة 15 زعيماً", ckb: "دەکرێتەوە دوای بەزاندنی 15 سەرکردە", kmr: "ڤەدبیت پشتی شکاندنا 15 سەرۆکان", tk: "15 Patron yendikten sonra açılır", en: "Unlocks after defeating 15 Bosses", syr: "ܦܬܚ ܒܬܪ 15 ܙܟܘܬܐ" },
-      rewardSkin: "demonic_emperor",
-      rewardText: { ar: "هيئة: الإمبراطور الشيطاني + 1500 جوهرة", ckb: "شێوەی: ئیمپراتۆری شەیتانی + 1500 گەوهەر", kmr: "شێوێ: ئیمپراتۆرێ شەیتانی + 1500 گەوهەر", tk: "Kostüm: Şeytani İmparator + 1500 Elmas", en: "Outfit: Demonic Emperor + 1500 Gems", syr: "ܐܣܟܝܡܐ ܕܡܠܟܐ + 1500 ܓܘܗܪܐ" },
-      theme: "dragon",
+      id: "sec_valhalla",
+      name: { ar: "عرش فالهالا المخفي", ckb: "تەختی نهێنی ڤاڵهاڵا", kmr: "تەختێ نهێنی یێ ڤالهالا", tk: "Gizli Valhalla Tahtı", en: "Hidden Valhalla Throne", syr: "ܟܘܪܣܝܐ ܟܣܝܐ" },
+      bossName: { ar: "أودين ملك الآلهة القديمة", ckb: "ئۆدین پاشای کۆن", kmr: "ئۆدین پاشایێ کەڤن", tk: "Kadim Kral Odin", en: "Ancient Sovereign Odin", syr: "ܡܠܟܐ ܩܕܡܝܐ" },
+      reqType: "key", reqVal: 1,
+      unlockText: { ar: "يتطلب 1 مفتاح سري 🗝️ (يخرج من الصناديق)", ckb: "پێویستی بە 1 کلیلی نهێنی هەیە 🗝️", kmr: "پێدڤی ب 1 کلیلا نهێنی یە 🗝️", tk: "1 Gizli Anahtar gerektirir 🗝️", en: "Requires 1 Secret Key 🗝️ (From Chests)", syr: "ܒܥܐ 1 ܩܠܝܕܐ ܟܣܝܐ 🗝️" },
+      rewardWing: "seraph_wings",
+      rewardText: { ar: "أجنحة السيرافيم الذهبية + 800 جوهرة", ckb: "باڵی زێڕینی سیرافیم + 800 گەوهەر", kmr: "چەنگێن زێڕین + 800 گەوهەر", tk: "Altın Seraphim Kanatları + 800 Elmas", en: "Golden Seraphim Wings + 800 Gems", syr: "ܓܦܐ ܕܕܗܒܐ + 800 ܓܘܗܪܐ" },
       color: "#f59e0b"
+    },
+    {
+      id: "sec_shadow",
+      name: { ar: "بوابة ملك الظلال المخفية", ckb: "دەروازەی پاشای سێبەرەکان", kmr: "دەرگەهێ پاشایێ سیبەران", tk: "Gizli Gölge Kral Kapısı", en: "Hidden Shadow Monarch Gate", syr: "ܬܪܥܐ ܕܛܠܠܐ" },
+      bossName: { ar: "ملك الظلال المطلق", ckb: "پاشای ڕەهای سێبەرەکان", kmr: "پاشایێ مەزن یێ سیبەران", tk: "Yüce Gölge Hükümdarı", en: "Supreme Shadow Monarch", syr: "ܡܠܟܐ ܕܛܠܠܐ" },
+      reqType: "stage", reqVal: 6,
+      unlockText: { ar: "تُفتح عند الوصول للمرحلة 6", ckb: "دەکرێتەوە کاتێک دەگەیتە قۆناغی 6", kmr: "ڤەدبیت دەمێ دگەهیە قۆناغا 6", tk: "Aşama 6'ya ulaşınca açılır", en: "Unlocks at Stage 6", syr: "ܦܬܚ ܒܕܪܓܐ 6" },
+      rewardWing: "void_wings",
+      rewardText: { ar: "أجنحة الهاوية البنفسجية + مرافق تنين الظل", ckb: "باڵی مۆری دۆزەخ + ئەژدیهای سێبەر", kmr: "چەنگێن بنەفشی + ئەژدیهایێ سیبەرێ", tk: "Mor Hiçlik Kanatları + Gölge Ejderi", en: "Void Shadow Wings + Shadow Dragon Pet", syr: "ܓܦܐ ܕܛܠܠܐ + ܬܢܝܢܐ" },
+      color: "#a855f7"
+    },
+    {
+      id: "sec_emperor",
+      name: { ar: "معبد نصل الحق الأبدي", ckb: "پەرستگای شمشێری حەق", kmr: "پەرستگەها شیرێ حەق", tk: "Ebedi Hakikat Kılıcı Tapınağı", en: "Eternal Blade of Truth Shrine", syr: "ܗܝܟܠܐ ܕܩܘܫܬܐ" },
+      bossName: { ar: "تنين الفوضى الأبدي", ckb: "ئەژدیهای پشێوی نەمر", kmr: "ئەژدیهایێ نەمر", tk: "Ebedi Kaos Ejderhası", en: "Eternal Chaos Dragon", syr: "ܬܢܝܢܐ ܪܒܐ" },
+      reqType: "kills", reqVal: 12,
+      unlockText: { ar: "تُفتح بعد هزيمة 12 زعيماً", ckb: "دەکرێتەوە دوای بەزاندنی 12 سەرکردە", kmr: "ڤەدبیت پشتی شکاندنا 12 سەرۆکان", tk: "12 Patron yendikten sonra açılır", en: "Unlocks after 12 Boss Kills", syr: "ܦܬܚ ܒܬܪ 12 ܙܟܘܬܐ" },
+      rewardWing: "phoenix_wings",
+      rewardText: { ar: "أجنحة العنقاء الخالدة + 2000 جوهرة", ckb: "باڵی قەقنەسی نەمر + 2000 گەوهەر", kmr: "چەنگێن قەقنەسی + 2000 گەوهەر", tk: "Ölümsüz Anka Kanatları + 2000 Elmas", en: "Immortal Phoenix Wings + 2000 Gems", syr: "ܓܦܐ ܕܢܘܪܐ + 2000 ܓܘܗܪܐ" },
+      color: "#ef4444"
     }
   ];
 
-  // ================= هيئات البطل (Hero Outfits) والأسلحة (Weapons) =================
-  const HERO_OUTFITS = [
-    {
-      id: "novice",
-      name: { ar: "تلميذ الموريم المبتدئ", ckb: "قوتابی سەرەتایی مۆریم", kmr: "قوتابیێ دەستپێکێ", tk: "Acemi Murim Öğrencisi", en: "Novice Murim Disciple", syr: "ܬܠܡܝܕܐ ܕܡܘܪܝܡ" },
-      desc: { ar: "الهيئة الأساسية (مفتوحة)", ckb: "شێوەی سەرەتایی (کراوەیە)", kmr: "شێوێ سەرەتایی (ڤەکرییە)", tk: "Temel görünüm (Açık)", en: "Starter Appearance (Unlocked)", syr: "ܐܣܟܝܡܐ ܩܕܡܝܐ" },
-      robe: "#1e293b", trim: "#94a3b8", hair: "#0f172a", aura: "rgba(148,163,184,0.25)", mult: 1.0, priceSilver: 0
-    },
-    {
-      id: "plum_knight",
-      name: { ar: "فارس زهر البرقوق", ckb: "سوارچاکی گوڵی هەڵوژە", kmr: "سوارچاکێ گولا هەلوژێ", tk: "Erik Çiçeği Şövalyesi", en: "Plum Blossom Knight", syr: "ܦܪܫܐ ܕܗܒܒܐ" },
-      desc: { ar: "+45% ضرر • يُشترى بالفضة أو من المعبد المخفي", ckb: "+45% هێز • بە زیو دەکڕدرێت", kmr: "+45% هێز • ب زیڤی دهێتە کڕین", tk: "+45% Hasar • Gümüş ile alınır", en: "+45% DMG • Buy with Silver or Secret Shrine", syr: "+45% ܚܝܠܐ" },
-      robe: "#f8fafc", trim: "#f43f5e", hair: "#1e1b4b", aura: "rgba(244,63,94,0.35)", mult: 1.45, priceSilver: 2500
-    },
-    {
-      id: "nano_lord",
-      name: { ar: "سيد النانو السماوي", ckb: "گەورەی نانۆی ئاسمانی", kmr: "سەرۆکێ نانۆیێ ئەسمانی", tk: "Göksel Nano Lordu", en: "Heavenly Nano Lord", syr: "ܡܪܐ ܕܢܐܢܘ" },
-      desc: { ar: "+90% ضرر • يُحصل عليه من الصناديق الذهبية", ckb: "+90% هێز • لە سندوقی زێڕین دەردەچێت", kmr: "+90% هێز • ژ سندوقا زێڕین دەردکەڤیت", tk: "+90% Hasar • Altın Sandıktan çıkar", en: "+90% DMG • Obtained from Golden Chests", syr: "+90% ܚܝܠܐ" },
-      robe: "#090d16", trim: "#38bdf8", hair: "#0284c7", aura: "rgba(56,189,248,0.45)", mult: 1.9, priceSilver: -1
-    },
-    {
-      id: "demonic_emperor",
-      name: { ar: "الإمبراطور الشيطاني القرمزي", ckb: "ئیمپراتۆری شەیتانی سوور", kmr: "ئیمپراتۆرێ شەیتانی سۆر", tk: "Kızıl Şeytani İmparator", en: "Crimson Demonic Emperor", syr: "ܡܠܟܐ ܣܘܡܩܐ" },
-      desc: { ar: "+150% ضرر • من المهمات الخاصة أو القمة المخفية", ckb: "+150% هێز • لە ئەرکە تایبەتەکان", kmr: "+150% هێز • ژ ئەرکێن تایبەت", tk: "+150% Hasar • Özel Görevlerden", en: "+150% DMG • Special Quests or Secret Peak", syr: "+150% ܚܝܠܐ" },
-      robe: "#3b0764", trim: "#f97316", hair: "#f8fafc", aura: "rgba(239,68,68,0.48)", mult: 2.5, priceSilver: -1
-    },
-    {
-      id: "shadow_monarch",
-      name: { ar: "ملك الظلال الخالد", ckb: "پاشای نەمری سێبەرەکان", kmr: "پاشایێ نەمر یێ سیبەران", tk: "Ölümsüz Gölge Hükümdarı", en: "Immortal Shadow Monarch", syr: "ܡܠܟܐ ܕܛܠܠܐ" },
-      desc: { ar: "+220% ضرر • من بوابة ملك الظلال المخفية", ckb: "+220% هێز • لە دەروازەی سێبەرەکان", kmr: "+220% هێز • ژ دەرگەهێ سیبەران", tk: "+220% Hasar • Gölge Kapısından", en: "+220% DMG • Hidden Shadow Gate", syr: "+220% ܚܝܠܐ" },
-      robe: "#05070c", trim: "#a855f7", hair: "#1e1b4b", aura: "rgba(168,85,247,0.55)", mult: 3.2, priceSilver: -1
-    }
+  // ================= 4. الأجنحة السماوية (Wings) والمرافقون (Pets) والعتاد =================
+  const HERO_WINGS = [
+    { id: "none", name: { ar: "بدون أجنحة (بداية الرحلة)", ckb: "بێ باڵ", kmr: "بێ چەنگ", tk: "Kanatsız", en: "No Wings (Starter)", syr: "ܕܠܐ ܓܦܐ" }, color: null, mult: 1.0, priceGold: 0 },
+    { id: "frost_wings", name: { ar: "أجنحة الصقيع السماوية", ckb: "باڵی بەستەڵەکی ئاسمانی", kmr: "چەنگێن بەفرێ", tk: "Göksel Buz Kanatları", en: "Celestial Frost Wings", syr: "ܓܦܐ ܕܓܠܝܕܐ" }, color: "#38bdf8", mult: 1.5, priceGold: 2000 },
+    { id: "seraph_wings", name: { ar: "أجنحة السيرافيم الذهبية", ckb: "باڵی زێڕینی سیرافیم", kmr: "چەنگێن زێڕین", tk: "Altın Seraphim Kanatları", en: "Golden Seraphim Wings", syr: "ܓܦܐ ܕܕܗܒܐ" }, color: "#fbbf24", mult: 2.1, priceGold: -1 },
+    { id: "void_wings", name: { ar: "أجنحة الهاوية البنفسجية", ckb: "باڵی مۆری دۆزەخ", kmr: "چەنگێن بنەفشی", tk: "Mor Hiçlik Kanatları", en: "Void Shadow Wings", syr: "ܓܦܐ ܕܛܠܠܐ" }, color: "#c084fc", mult: 2.8, priceGold: -1 },
+    { id: "phoenix_wings", name: { ar: "أجنحة العنقاء الخالدة", ckb: "باڵی قەقنەسی نەمر", kmr: "چەنگێن قەقنەسی", tk: "Ölümsüz Anka Kanatları", en: "Immortal Phoenix Wings", syr: "ܓܦܐ ܕܢܘܪܐ" }, color: "#f97316", mult: 3.6, priceGold: -1 }
   ];
 
-  const HERO_WEAPONS = [
-    { id: "iron_sword", name: { ar: "سيف الحديد العادي", ckb: "شمشێری ئاسنی ئاسایی", kmr: "شیرێ ئاسنێ ئاسایی", tk: "Demir Kılıç", en: "Standard Iron Sword", syr: "ܣܝܦܐ ܕܦܪܙܠܐ" }, color: "#cbd5e1", glow: "#94a3b8", mult: 1.0, priceSilver: 0 },
-    { id: "plum_blade", name: { ar: "نصل زهر البرقوق", ckb: "شمشێری گوڵی هەڵوژە", kmr: "شیرێ گولا هەلوژێ", tk: "Erik Çiçeği Kılıcı", en: "Plum Blossom Blade", syr: "ܣܝܦܐ ܕܗܒܒܐ" }, color: "#fda4af", glow: "#f43f5e", mult: 1.4, priceSilver: 1800 },
-    { id: "nano_saber", name: { ar: "سيف النانو الأزرق", ckb: "شمشێری شینی نانۆ", kmr: "شیرێ شین یێ نانۆ", tk: "Mavi Nano Kılıcı", en: "Azure Nano Saber", syr: "ܣܝܦܐ ܬܟܠܬܐ" }, color: "#7dd3fc", glow: "#0284c7", mult: 1.85, priceSilver: -1 },
-    { id: "dragon_spear", name: { ar: "رمح التنين الذهبي", ckb: "ڕمی ئەژدیهای زێڕین", kmr: "ڕمێ ئەژدیهایێ زێڕین", tk: "Altın Ejderha Mızrağı", en: "Golden Dragon Spear", syr: "ܪܘܡܚܐ ܕܬܢܝܢܐ" }, color: "#fde047", glow: "#f59e0b", mult: 2.4, priceSilver: -1 },
-    { id: "shadow_scythe", name: { ar: "منجل الظل الأسطوري", ckb: "داسەکەی ئەفسانەیی سێبەر", kmr: "داسا ئەفسانەیی یا سیبەرێ", tk: "Efsanevi Gölge Tırpanı", en: "Mythic Shadow Scythe", syr: "ܡܓܠܐ ܕܛܠܠܐ" }, color: "#e879f9", glow: "#9333ea", mult: 3.1, priceSilver: -1 }
+  const HERO_PETS = [
+    { id: "none", name: { ar: "بدون مرافق", ckb: "بێ هاوڕێ", kmr: "بێ هەڤال", tk: "Yoldaş Yok", en: "No Companion", syr: "ܕܠܐ ܚܒܪܐ" }, icon: "", color: "#94a3b8", mult: 1.0, priceGold: 0 },
+    { id: "ice_wolf", name: { ar: "ذئب الجليد الشمالي", ckb: "گورگی بەفری باکوور", kmr: "گورگێ بەفرێ", tk: "Kuzey Buz Kurdu", en: "Nordic Frost Wolf", syr: "ܕܐܒܐ ܕܓܠܝܕܐ" }, icon: "🐺", color: "#38bdf8", mult: 1.4, priceGold: 1500 },
+    { id: "fire_lion", name: { ar: "أسد اللهب الملكي", ckb: "شێری ئاگری شاهانە", kmr: "شێرێ ئاگری", tk: "Kraliyet Alev Aslanı", en: "Royal Flame Lion", syr: "ܐܪܝܐ ܕܢܘܪܐ" }, icon: "🦁", color: "#f59e0b", mult: 1.9, priceGold: -1 },
+    { id: "shadow_dragon", name: { ar: "تنين الظل الأسطوري", ckb: "ئەژدیهای سێبەر", kmr: "ئەژدیهایێ سیبەرێ", tk: "Efsanevi Gölge Ejderhası", en: "Mythic Shadow Dragon", syr: "ܬܢܝܢܐ ܕܛܠܠܐ" }, icon: "🐲", color: "#a855f7", mult: 2.6, priceGold: -1 }
   ];
 
-  // ================= الترجمة الشاملة للواجهة =================
-  const UI_STR = {
+  // ================= الترجمة =================
+  const UI_DICT = {
     ar: {
-      dir: "rtl", tag: "AR", growth: "التطوير", hero: "الهيئة والسلاح", combat: "القتال", chests: "الصناديق", secrets: "مخفية", specials: "مهمات",
-      repeatQuest: "مهمة متكررة", defeatBosses: "اهزم الزعماء", equipBtn: "تجهيز", equippedBtn: "مُجهّز ✓", buyBtn: "شراء", lockedBtn: "مقفل 🔒",
-      enterSecret: "دخول المرحلة المخفية ⚔️", claimBtn: "استلام الجائزة 🎁"
+      dir: "rtl", tag: "AR", classes: "الفئات الست", hero: "الأجنحة والعتاد", combat: "القتال", chests: "الصناديق", secrets: "مراحل مخفية",
+      arena: "الساحة", quests: "مهمات", mainQuest: "المهمة الرئيسية", defeatBosses: "اهزم الزعماء",
+      selectClass: "اختيار الفئة", activeClass: "مُفعّلة ✓", equip: "تجهيز", equipped: "مُجهّز ✓", locked: "مقفل 🔒", enterSec: "دخول المرحلة ⚔️"
     },
     ckb: {
-      dir: "rtl", tag: "CKB", growth: "پەرەپێدان", hero: "شێوە و چەک", combat: "شەڕ", chests: "سندوقەکان", secrets: "نهێنی", specials: "ئەرکەکان",
-      repeatQuest: "ئەرکی دووبارە", defeatBosses: "سەرکردەکان ببەزێنە", equipBtn: "بەکارهێنان", equippedBtn: "بەکارهاتوو ✓", buyBtn: "کڕین", lockedBtn: "داخراوە 🔒",
-      enterSecret: "چوونە ناو قۆناغی نهێنی ⚔️", claimBtn: "وەرگرتنی خەڵات 🎁"
+      dir: "rtl", tag: "CKB", classes: "شەش پۆلەکە", hero: "باڵ و چەک", combat: "شەڕ", chests: "سندوقەکان", secrets: "نهێنی",
+      arena: "گۆڕەپان", quests: "ئەرکەکان", mainQuest: "ئەرکی سەرەکی", defeatBosses: "سەرکردەکان ببەزێنە",
+      selectClass: "هەڵبژاردن", activeClass: "چالاکە ✓", equip: "بەکارهێنان", equipped: "بەکارهاتوو ✓", locked: "داخراوە 🔒", enterSec: "چوونە ناو قۆناغ ⚔️"
     },
     kmr: {
-      dir: "rtl", tag: "KMR", growth: "پێشڤەبرن", hero: "شێوە و چەک", combat: "شەڕ", chests: "سندوق", secrets: "نهێنی", specials: "ئەرک",
-      repeatQuest: "ئەرکێ دوبارە", defeatBosses: "سەرۆکان بشکێنە", equipBtn: "بکارئینان", equippedBtn: "بکارهاتی ✓", buyBtn: "کڕین", lockedBtn: "گرتییە 🔒",
-      enterSecret: "چوونا قۆناغا نهێنی ⚔️", claimBtn: "وەرگرتنا خەلاتی 🎁"
+      dir: "rtl", tag: "KMR", classes: "شەش پۆل", hero: "چەنگ و چەک", combat: "شەڕ", chests: "سندوق", secrets: "نهێنی",
+      arena: "مەیدان", quests: "ئەرک", mainQuest: "ئەرکێ سەرەکی", defeatBosses: "سەرۆکان بشکێنە",
+      selectClass: "هەلبژارتن", activeClass: "چالاکە ✓", equip: "بکارئینان", equipped: "بکارهاتی ✓", locked: "گرتییە 🔒", enterSec: "چوونا قۆناغێ ⚔️"
     },
     tk: {
-      dir: "ltr", tag: "TK", growth: "Gelişim", hero: "Kostüm & Silah", combat: "Savaş", chests: "Sandıklar", secrets: "Gizli", specials: "Görevler",
-      repeatQuest: "Tekrar Görev", defeatBosses: "Patronları Yen", equipBtn: "Kuşan", equippedBtn: "Kuşanıldı ✓", buyBtn: "Satın Al", lockedBtn: "Kilitli 🔒",
-      enterSecret: "Gizli Aşamaya Gir ⚔️", claimBtn: "Ödülü Al 🎁"
+      dir: "ltr", tag: "TK", classes: "6 Sınıf", hero: "Kanat & Ekipman", combat: "Savaş", chests: "Sandıklar", secrets: "Gizli",
+      arena: "Arena", quests: "Görevler", mainQuest: "Ana Görev", defeatBosses: "Patronları Yen",
+      selectClass: "Sınıf Seç", activeClass: "Aktif ✓", equip: "Kuşan", equipped: "Kuşanıldı ✓", locked: "Kilitli 🔒", enterSec: "Aşamaya Gir ⚔️"
     },
     en: {
-      dir: "ltr", tag: "EN", growth: "Growth", hero: "Outfit & Gear", combat: "Combat", chests: "Chests", secrets: "Secret", specials: "Quests",
-      repeatQuest: "Repeat Quest", defeatBosses: "Defeat Bosses", equipBtn: "Equip", equippedBtn: "Equipped ✓", buyBtn: "Buy", lockedBtn: "Locked 🔒",
-      enterSecret: "Enter Secret Stage ⚔️", claimBtn: "Claim Reward 🎁"
+      dir: "ltr", tag: "EN", classes: "6 Classes", hero: "Wings & Gear", combat: "Combat", chests: "Chests", secrets: "Secret",
+      arena: "PvP Arena", quests: "Quests", mainQuest: "Main Quest", defeatBosses: "Defeat Bosses",
+      selectClass: "Select Class", activeClass: "Active ✓", equip: "Equip", equipped: "Equipped ✓", locked: "Locked 🔒", enterSec: "Enter Stage ⚔️"
     },
     syr: {
-      dir: "rtl", tag: "SYR", growth: "ܬܪܒܝܬܐ", hero: "ܐܣܟܝܡܐ ܘܙܝܢܐ", combat: "ܩܪܒܐ", chests: "ܩܒܘܬܐ", secrets: "ܟܣܝܐ", specials: "ܦܘܩܕܢܐ",
-      repeatQuest: "ܦܘܩܕܢܐ", defeatBosses: "ܙܟܝ ܠܪܒܐ", equipBtn: "ܠܒܘܫ", equippedBtn: "ܠܒܝܫܐ ✓", buyBtn: "ܙܒܘܢ", lockedBtn: "ܐܚܝܕܐ 🔒",
-      enterSecret: "ܥܘܠ ܠܕܪܓܐ ܟܣܝܐ ⚔️", claimBtn: "ܩܒܘܠ ܐܓܪܐ 🎁"
+      dir: "rtl", tag: "SYR", classes: "ܫܬܐ ܣܕܪܐ", hero: "ܓܦܐ ܘܙܝܢܐ", combat: "ܩܪܒܐ", chests: "ܩܒܘܬܐ", secrets: "ܟܣܝܐ",
+      arena: "ܐܓܘܢܐ", quests: "ܦܘܩܕܢܐ", mainQuest: "ܦܘܩܕܢܐ ܪܒܐ", defeatBosses: "ܙܟܝ ܠܪܒܐ",
+      selectClass: "ܓܒܝ", activeClass: "ܡܥܒܕܐ ✓", equip: "ܠܒܘܫ", equipped: "ܠܒܝܫܐ ✓", locked: "ܐܚܝܕܐ 🔒", enterSec: "ܥܘܠ ܠܕܪܓܐ ⚔️"
     }
   };
 
   // ================= حالة اللعبة المحفوظة =================
   let state = {
     lang: "ar",
+    heroClass: "knight",
+    heroLvl: 1,
     stage: 1,
     totalKills: 0,
-    silver: 600,
-    gems: 500,
+    gold: 1000,
+    gems: 600,
     secretKeys: 1,
     autoOn: true,
-    atkLvl: 1,
-    critLvl: 1,
-    speedLvl: 1,
-    skillLvls: [1, 1, 1, 1],
-    ownedOutfits: ["novice"],
-    equippedOutfit: "novice",
-    ownedWeapons: ["iron_sword"],
-    equippedWeapon: "iron_sword",
+    gearEnhanceLvl: 1,
+    wingEnhanceLvl: 1,
+    ownedWings: ["none"],
+    equippedWing: "none",
+    ownedPets: ["none"],
+    equippedPet: "none",
     chestsOpened: 0,
-    claimedSpecials: [],
-    rqKills: 0
+    pvpWins: 0,
+    claimedQuests: [],
+    mqKills: 0
   };
 
   try {
-    const saved = localStorage.getItem("murim_chests_secrets_v2");
+    const saved = localStorage.getItem("blade_of_truth_rpg_v1");
     if (saved) state = { ...state, ...JSON.parse(saved) };
   } catch (e) {}
 
   function save() {
-    try { localStorage.setItem("murim_chests_secrets_v2", JSON.stringify(state)); } catch (e) {}
+    try { localStorage.setItem("blade_of_truth_rpg_v1", JSON.stringify(state)); } catch (e) {}
   }
 
   function showToast(msg) {
-    const t = document.getElementById("toastBanner");
+    const t = document.getElementById("toastMsg");
     t.textContent = msg;
     t.style.opacity = "1";
     clearTimeout(t._tm);
     t._tm = setTimeout(() => { t.style.opacity = "0"; }, 2500);
   }
 
-  // ================= حساب القوة والضرر =================
-  function getEquippedOutfitObj() {
-    return HERO_OUTFITS.find(o => o.id === state.equippedOutfit) || HERO_OUTFITS[0];
+  // ================= حساب قوة القتال CP والضرر =================
+  function getClassObj() {
+    return HERO_CLASSES.find(c => c.id === state.heroClass) || HERO_CLASSES[0];
+  }
+  function getWingObj() {
+    return HERO_WINGS.find(w => w.id === state.equippedWing) || HERO_WINGS[0];
+  }
+  function getPetObj() {
+    return HERO_PETS.find(p => p.id === state.equippedPet) || HERO_PETS[0];
+  }
+  function getFreeVipLevel() {
+    return Math.min(12, 1 + Math.floor(state.totalKills / 3));
   }
 
-  function getEquippedWeaponObj() {
-    return HERO_WEAPONS.find(w => w.id === state.equippedWeapon) || HERO_WEAPONS[0];
+  function getCombatPower() {
+    const base = 12500 + state.heroLvl * 3200 + state.gearEnhanceLvl * 4500 + state.wingEnhanceLvl * 5200;
+    const mult = getClassObj().mult * getWingObj().mult * getPetObj().mult * (1 + (getFreeVipLevel() - 1) * 0.15);
+    return Math.round(base * mult);
   }
 
-  function getHitDamage() {
-    const outMult = getEquippedOutfitObj().mult;
-    const wepMult = getEquippedWeaponObj().mult;
-    return 120 * Math.pow(1.26, state.atkLvl - 1) * outMult * wepMult;
+  function getDamagePerHit() {
+    return (getCombatPower() * 0.032);
   }
 
-  function getCritChance() {
-    return Math.min(90, 20 + state.critLvl * 2);
-  }
-
-  let activeSecretStage = null;
+  let activeSecret = null;
 
   function getBossMaxHp() {
-    if (activeSecretStage) return 4500 * Math.pow(1.5, state.stage - 1);
-    return 1500 * Math.pow(1.36, state.stage - 1);
+    if (activeSecret) return 8000 * Math.pow(1.48, state.stage - 1);
+    return 2500 * Math.pow(1.36, state.stage - 1);
   }
 
   let bossHp = getBossMaxHp();
-  let bossHitFlash = 0;
-  let heroAttackPose = 0;
-  let slashAnims = [];
-  let dmgNumbers = [];
-  let skillCooldowns = [0, 0, 0, 0];
-  const SKILL_MAX_CD = [4, 6, 8, 11];
-  const combatLogs = [];
+  let bossFlash = 0;
+  let heroSwing = 0;
+  let slashes = [];
+  let dmgPopups = [];
+  let skillCds = [0, 0, 0, 0];
+  const MAX_CDS = [3.5, 5.5, 8, 11];
+  const logs = [];
 
-  function pushLog(msg) {
-    combatLogs.unshift(msg);
-    if (combatLogs.length > 3) combatLogs.pop();
-    document.getElementById("uiCombatLog").innerHTML = combatLogs.map(l => `<div>${l}</div>`).join("");
+  function pushLog(txt) {
+    logs.unshift(txt);
+    if (logs.length > 3) logs.pop();
+    document.getElementById("uiLogFeed").innerHTML = logs.map(x => `<div>${x}</div>`).join("");
   }
 
-  function dealDamageToBoss(mult = 1, isSkill = false) {
-    const isCrit = Math.random() * 100 < getCritChance();
-    const dmg = getHitDamage() * mult * (isCrit ? 2.5 : 1);
+  function hitBoss(mult = 1, isSkill = false) {
+    const cls = getClassObj();
+    const isCrit = Math.random() < (cls.id === "ranger" || cls.id === "assassin" ? 0.45 : 0.25);
+    const dmg = getDamagePerHit() * mult * (isCrit ? 2.4 : 1);
     bossHp -= dmg;
-    bossHitFlash = 0.14;
-    heroAttackPose = 0.25;
+    bossFlash = 0.14;
+    heroSwing = 0.25;
 
     const w = canvas.width;
     const h = canvas.height;
-    const wep = getEquippedWeaponObj();
-
-    dmgNumbers.push({
-      x: w * 0.62 + (Math.random() - 0.5) * 70,
+    dmgPopups.push({
+      x: w * 0.65 + (Math.random() - 0.5) * 65,
       y: h * 0.44 + (Math.random() - 0.5) * 40,
       text: fmtNum(dmg),
       isCrit,
       life: 0.9
     });
 
-    slashAnims.push({
-      x: w * 0.62 + (Math.random() - 0.5) * 50,
-      y: h * 0.48 + (Math.random() - 0.5) * 50,
+    slashes.push({
+      x: w * 0.65 + (Math.random() - 0.5) * 45,
+      y: h * 0.48 + (Math.random() - 0.5) * 45,
       ang: (Math.random() - 0.5) * 2.2,
-      col: isSkill ? "#38bdf8" : wep.glow,
+      col: isSkill ? "#38bdf8" : cls.color,
       life: 0.22
     });
 
     if (bossHp <= 0) {
       state.totalKills++;
-      state.rqKills++;
-      if (activeSecretStage) {
-        // مكافأة المرحلة المخفية!
-        const sec = activeSecretStage;
-        if (!state.ownedOutfits.includes(sec.rewardSkin)) {
-          state.ownedOutfits.push(sec.rewardSkin);
-          state.equippedOutfit = sec.rewardSkin;
+      state.mqKills++;
+      state.heroLvl += 2;
+
+      if (activeSecret) {
+        const sec = activeSecret;
+        if (!state.ownedWings.includes(sec.rewardWing)) {
+          state.ownedWings.push(sec.rewardWing);
+          state.equippedWing = sec.rewardWing;
         }
-        if (sec.id === "sec_2" && !state.ownedWeapons.includes("shadow_scythe")) {
-          state.ownedWeapons.push("shadow_scythe");
-          state.equippedWeapon = "shadow_scythe";
+        if (sec.id === "sec_shadow" && !state.ownedPets.includes("shadow_dragon")) {
+          state.ownedPets.push("shadow_dragon");
+          state.equippedPet = "shadow_dragon";
         }
-        state.gems += 500;
-        showToast(`انتصرت في المرحلة المخفية! حصلت على هيئة جديدة و500 جوهرة!`);
+        state.gems += 800;
+        showToast("انتصرت في المرحلة المخفية! حصلت على أجنحة أسطورية + 800 جوهرة!");
         exitSecretStage();
       } else {
-        const reward = Math.round(getBossMaxHp() * 0.5);
-        state.silver += reward;
+        const goldDrop = Math.round(getBossMaxHp() * 0.42);
+        state.gold += goldDrop;
         state.stage++;
-        pushLog(`Victory! +${fmtNum(reward)} Silver`);
+        pushLog(`Victory! +${fmtNum(goldDrop)} Gold & Lv+2`);
         bossHp = getBossMaxHp();
-        updateBossHeader();
+        updateBossUI();
       }
       save();
     }
   }
 
-  function manualStrike() {
-    dealDamageToBoss(1.15, false);
-  }
+  function manualAttack() { hitBoss(1.2, false); }
 
-  function castSkill(idx) {
-    if (skillCooldowns[idx] > 0) return;
-    skillCooldowns[idx] = SKILL_MAX_CD[idx];
-    const mult = (2.6 + idx * 1.4) * (1 + (state.skillLvls[idx] - 1) * 0.35);
-    dealDamageToBoss(mult, true);
+  function castSkill(i) {
+    if (skillCds[i] > 0) return;
+    skillCds[i] = MAX_CDS[i];
+    hitBoss(2.8 + i * 1.4, true);
   }
 
   function toggleAuto() {
     state.autoOn = !state.autoOn;
-    const btn = document.getElementById("btnAutoToggle");
-    btn.innerHTML = state.autoOn ? "AUTO<br>ON" : "AUTO<br>OFF";
-    btn.classList.toggle("off", !state.autoOn);
+    const b = document.getElementById("btnAuto");
+    b.innerHTML = state.autoOn ? "AUTO<br>ON" : "AUTO<br>OFF";
+    b.classList.toggle("off", !state.autoOn);
     save();
   }
 
-  function claimRepeatQuest() {
-    if (state.rqKills < 5) return;
-    state.rqKills -= 5;
-    state.gems += 60;
-    showToast("+60 جوهرة من المهمة المتكررة!");
+  function claimMainQuest() {
+    if (state.mqKills < 5) return;
+    state.mqKills -= 5;
+    state.gems += 80;
+    showToast("+80 جوهرة من المهمة الرئيسية!");
     save();
   }
 
-  // ================= المراحل المخفية =================
-  function enterSecretStage(secId) {
-    const sec = SECRET_STAGES.find(s => s.id === secId);
-    if (!sec) return;
-    if (sec.unlockType === "key") {
-      if (state.secretKeys < sec.unlockReq) return showToast("تحتاج مفتاحاً سرياً 🗝️ من الصناديق!");
-      state.secretKeys -= sec.unlockReq;
-    } else if (sec.unlockType === "stage" && state.stage < sec.unlockReq) {
-      return showToast(`تُفتح عند المرحلة ${sec.unlockReq}`);
-    } else if (sec.unlockType === "kills" && state.totalKills < sec.unlockReq) {
-      return showToast(`تُفتح بعد هزيمة ${sec.unlockReq} زعيماً`);
-    }
-
-    activeSecretStage = sec;
-    bossHp = getBossMaxHp();
-    document.getElementById("secretStageBanner").style.display = "flex";
-    closeDrawer();
-    updateBossHeader();
-    save();
-  }
-
-  function exitSecretStage() {
-    activeSecretStage = null;
-    document.getElementById("secretStageBanner").style.display = "none";
-    bossHp = getBossMaxHp();
-    updateBossHeader();
-  }
-
-  // ================= نظام الصناديق (Chests) =================
-  function openChest(tier) {
-    if (tier === "wood") {
-      if (state.silver < 500) return showToast("تحتاج 500 فضة!");
-      state.silver -= 500;
-    } else if (tier === "silver") {
+  // ================= الصناديق والمراحل المخفية =================
+  function openChest(type) {
+    if (type === "wood") {
+      if (state.gold < 600) return showToast("تحتاج 600 ذهب!");
+      state.gold -= 600;
+    } else if (type === "silver") {
       if (state.gems < 120) return showToast("تحتاج 120 جوهرة!");
       state.gems -= 120;
-    } else if (tier === "gold") {
+    } else if (type === "gold") {
       if (state.gems < 300) return showToast("تحتاج 300 جوهرة!");
       state.gems -= 300;
     }
 
     state.chestsOpened++;
-    const roll = Math.random();
-    let rIcon = "🎁";
-    let rTitle = "مكافأة الصندوق!";
-    let rDesc = "";
+    const r = Math.random();
+    let ico = "🎁", title = "مكافأة الصندوق!", desc = "";
 
-    if (tier === "gold" && roll < 0.45 && !state.ownedOutfits.includes("nano_lord")) {
-      state.ownedOutfits.push("nano_lord");
-      state.equippedOutfit = "nano_lord";
-      rIcon = "🥷";
-      rTitle = "هيئة أسطورية جديدة!";
-      rDesc = "حصلت على هيئة [سيد النانو السماوي] (+90% ضرر) وتم تجهيزها!";
-    } else if (tier === "gold" && roll < 0.8 && !state.ownedWeapons.includes("nano_saber")) {
-      state.ownedWeapons.push("nano_saber");
-      state.equippedWeapon = "nano_saber";
-      rIcon = "⚔️";
-      rTitle = "سلاح أسطوري جديد!";
-      rDesc = "حصلت على [سيف النانو الأزرق] وتم تجهيزه بيد بطلك!";
-    } else if (tier === "silver" && roll < 0.5 && !state.ownedWeapons.includes("dragon_spear")) {
-      state.ownedWeapons.push("dragon_spear");
-      state.equippedWeapon = "dragon_spear";
-      rIcon = "🔱";
-      rTitle = "سلاح نادر جديد!";
-      rDesc = "حصلت على [رمح التنين الذهبي] وتم تجهيزه!";
-    } else if (roll < 0.55) {
+    if (type === "gold" && r < 0.45 && !state.ownedWings.includes("seraph_wings")) {
+      state.ownedWings.push("seraph_wings");
+      state.equippedWing = "seraph_wings";
+      ico = "🪽"; title = "أجنحة أسطورية جديدة!"; desc = "حصلت على [أجنحة السيرافيم الذهبية] وظهرت على ظهر بطلك!";
+    } else if (type === "silver" && r < 0.5 && !state.ownedPets.includes("fire_lion")) {
+      state.ownedPets.push("fire_lion");
+      state.equippedPet = "fire_lion";
+      ico = "🦁"; title = "مرافق أسطوري جديد!"; desc = "حصلت على [أسد اللهب الملكي] ليقاتل بجانبك في الساحة!";
+    } else if (r < 0.55) {
       state.secretKeys++;
-      rIcon = "🗝️";
-      rTitle = "مفتاح المرحلة المخفية!";
-      rDesc = "حصلت على +1 مفتاح سري لفتح [معبد السيف الخالد المخفي]!";
+      ico = "🗝️"; title = "مفتاح المرحلة المخفية!"; desc = "حصلت على +1 مفتاح سري لفتح [عرش فالهالا المخفي]!";
     } else {
-      const bonusSilver = Math.round(getBossMaxHp() * (tier === "gold" ? 6 : 2.5));
-      state.silver += bonusSilver;
-      rIcon = "🪙";
-      rTitle = "كنز فضة الموريم!";
-      rDesc = `حصلت على +${fmtNum(bonusSilver)} عملة فضية!`;
+      const g = Math.round(getBossMaxHp() * (type === "gold" ? 5 : 2.2));
+      state.gold += g;
+      ico = "🪙"; title = "كنز الذهب الملكي!"; desc = `حصلت على +${fmtNum(g)} عملة ذهبية!`;
     }
 
     save();
-    document.getElementById("rewardIcon").textContent = rIcon;
-    document.getElementById("rewardTitle").textContent = rTitle;
-    document.getElementById("rewardDesc").textContent = rDesc;
-    document.getElementById("chestRewardModal").style.display = "flex";
+    document.getElementById("rwIcon").textContent = ico;
+    document.getElementById("rwTitle").textContent = title;
+    document.getElementById("rwDesc").textContent = desc;
+    document.getElementById("rewardModal").style.display = "flex";
     openDrawer("chests");
   }
 
-  // ================= رسم البطل بهيئته وسلاحه المتغير + رسم الزعماء =================
-  const canvas = document.getElementById("murimArenaCanvas");
+  function enterSecretStage(id) {
+    const s = SECRET_STAGES.find(x => x.id === id);
+    if (!s) return;
+    if (s.reqType === "key") {
+      if (state.secretKeys < s.reqVal) return showToast("تحتاج مفتاحاً سرياً 🗝️ من الصناديق!");
+      state.secretKeys -= s.reqVal;
+    } else if (s.reqType === "stage" && state.stage < s.reqVal) {
+      return showToast(`تُفتح عند المرحلة ${s.reqVal}`);
+    } else if (s.reqType === "kills" && state.totalKills < s.reqVal) {
+      return showToast(`تُفتح بعد هزيمة ${s.reqVal} زعيماً`);
+    }
+
+    activeSecret = s;
+    bossHp = getBossMaxHp();
+    document.getElementById("secretActivePill").style.display = "flex";
+    closeDrawer();
+    updateBossUI();
+    save();
+  }
+
+  function exitSecretStage() {
+    activeSecret = null;
+    document.getElementById("secretActivePill").style.display = "none";
+    bossHp = getBossMaxHp();
+    updateBossUI();
+  }
+
+  // ================= رسم البطل بالأجنحة المتوهجة وسلاح الفئة والمرافق =================
+  const canvas = document.getElementById("arenaCanvas");
   const ctx = canvas.getContext("2d");
 
-  function resizeArena() {
+  function resizeCanvas() {
     const rect = canvas.parentElement.getBoundingClientRect();
     canvas.width = rect.width;
     canvas.height = rect.height;
   }
-  window.addEventListener("resize", resizeArena);
-  resizeArena();
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
 
-  function drawHeroWithOutfitAndWeapon(w, h, t) {
-    const outfit = getEquippedOutfitObj();
-    const weapon = getEquippedWeaponObj();
+  function drawHeroAndWings(w, h, t) {
+    const cls = getClassObj();
+    const wing = getWingObj();
+    const pet = getPetObj();
+
     const hx = w * 0.25;
     const hy = h * 0.74;
-    const lunge = heroAttackPose > 0 ? Math.sin(heroAttackPose * 20) * 38 : 0;
+    const lunge = heroSwing > 0 ? Math.sin(heroSwing * 20) * 36 : 0;
     const bob = Math.sin(t * 4) * 3;
 
     ctx.save();
     ctx.translate(hx + lunge, hy);
 
-    // هالة الهيئة حول البطل
-    const auraGrad = ctx.createRadialGradient(0, -65, 10, 0, -65, 85);
-    auraGrad.addColorStop(0, outfit.aura);
-    auraGrad.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = auraGrad;
-    ctx.beginPath();
-    ctx.arc(0, -65, 85, 0, Math.PI * 2);
-    ctx.fill();
+    // 1. رسم الأجنحة السماوية على ظهر البطل إذا كانت مجهزة!
+    if (wing.color) {
+      const flap = Math.sin(t * 6) * 0.18;
+      ctx.save();
+      ctx.translate(-8, -72 + bob);
+      ctx.fillStyle = wing.color + "55";
+      ctx.strokeStyle = wing.color;
+      ctx.shadowColor = wing.color;
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 2.5;
 
-    // الرداء المتغير حسب الهيئة
-    ctx.fillStyle = outfit.robe;
-    ctx.strokeStyle = outfit.trim;
-    ctx.lineWidth = 2;
+      // الجناح العلوي
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-55, -55 + flap * 40, -75, -15 + flap * 30);
+      ctx.quadraticCurveTo(-40, 5, 0, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // الجناح السفلي
+      ctx.beginPath();
+      ctx.moveTo(0, 8);
+      ctx.quadraticCurveTo(-48, 12 - flap * 25, -58, 42 - flap * 20);
+      ctx.quadraticCurveTo(-28, 32, 0, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. درع البطل حسب فئته
+    ctx.fillStyle = "#111827";
+    ctx.strokeStyle = cls.color;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(-16, -85 + bob);
-    ctx.lineTo(-34 - Math.sin(t * 3) * 6, 4);
+    ctx.moveTo(-16, -86 + bob);
+    ctx.lineTo(-28, 4);
     ctx.lineTo(24, 4);
-    ctx.lineTo(16, -85 + bob);
+    ctx.lineTo(16, -86 + bob);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // الرأس والشعر
+    // الرأس والخوذة/الشعر
     ctx.fillStyle = "#f1c6a7";
     ctx.beginPath();
     ctx.arc(2, -102 + bob, 13, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = outfit.trim;
+    ctx.fillStyle = cls.color;
     ctx.fillRect(6, -104 + bob, 5, 2.5);
 
-    ctx.fillStyle = outfit.hair;
-    ctx.beginPath();
-    ctx.moveTo(-10, -112 + bob);
-    ctx.quadraticCurveTo(8, -124 + bob, 18, -105 + bob);
-    ctx.quadraticCurveTo(-28, -115 + bob, -42, -62);
-    ctx.lineTo(-26, -58);
-    ctx.closePath();
-    ctx.fill();
-
-    // السلاح المتغير بيد البطل!
+    // 3. سلاح الفئة المتغير بيد البطل!
     ctx.save();
     ctx.translate(14, -68 + bob);
-    ctx.rotate(heroAttackPose > 0 ? 0.65 : -0.45);
-    ctx.strokeStyle = weapon.color;
-    ctx.shadowColor = weapon.glow;
+    ctx.rotate(heroSwing > 0 ? 0.65 : -0.45);
+    ctx.strokeStyle = cls.color;
+    ctx.shadowColor = cls.color;
     ctx.shadowBlur = 14;
-    ctx.lineWidth = weapon.id === "dragon_spear" ? 4.5 : 3.5;
+    ctx.lineWidth = cls.id === "barbarian" ? 6 : 3.5;
 
     ctx.beginPath();
-    ctx.moveTo(-12, 0);
-    ctx.lineTo(weapon.id === "dragon_spear" ? 95 : 78, 0);
+    ctx.moveTo(-10, 0);
+    ctx.lineTo(cls.id === "dragon_knight" ? 95 : 75, 0);
     ctx.stroke();
 
-    // نصل منجل الظل إذا كان مجهزاً
-    if (weapon.id === "shadow_scythe") {
+    // شكل خاص للفأس أو القوس
+    if (cls.id === "barbarian") {
+      ctx.fillStyle = cls.color;
       ctx.beginPath();
-      ctx.arc(75, -14, 22, 0.2, 2.4);
+      ctx.arc(68, 0, 16, -1.2, 1.2);
+      ctx.fill();
+    } else if (cls.id === "ranger") {
+      ctx.beginPath();
+      ctx.arc(10, 0, 34, -1.1, 1.1);
       ctx.stroke();
     }
     ctx.restore();
 
+    // 4. رسم المرافق بجانب البطل
+    if (pet.icon) {
+      ctx.font = "28px sans-serif";
+      ctx.fillText(pet.icon, -58, -10 + Math.sin(t * 5) * 4);
+    }
+
     ctx.restore();
   }
 
-  function drawCurrentBoss(w, h, bossObj, t) {
+  function drawBossCharacter(w, h, boss, t) {
     const bx = w * 0.68;
     const by = h * 0.72;
     const sway = Math.sin(t * 3) * 5;
@@ -1269,52 +1305,37 @@
     ctx.save();
     ctx.translate(bx, by);
 
-    // هالة الزعيم
-    const g = ctx.createRadialGradient(0, -115, 15, 0, -115, 135);
-    g.addColorStop(0, bossObj.color + "55");
+    const g = ctx.createRadialGradient(0, -115, 15, 0, -115, 140);
+    g.addColorStop(0, boss.color + "55");
     g.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(0, -115, 135, 0, Math.PI * 2);
+    ctx.arc(0, -115, 140, 0, Math.PI * 2);
     ctx.fill();
 
-    // جسد الزعيم
-    ctx.fillStyle = bossHitFlash > 0 ? "#ffffff" : "#141926";
-    ctx.strokeStyle = bossObj.color;
+    ctx.fillStyle = bossFlash > 0 ? "#ffffff" : "#141926";
+    ctx.strokeStyle = boss.color;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(-36, -165 + sway);
-    ctx.lineTo(-68, 6);
-    ctx.lineTo(68, 6);
-    ctx.lineTo(36, -165 + sway);
+    ctx.moveTo(-38, -165 + sway);
+    ctx.lineTo(-70, 6);
+    ctx.lineTo(70, 6);
+    ctx.lineTo(38, -165 + sway);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // رأس الزعيم وعيونه المتوهجة
-    ctx.fillStyle = bossObj.theme === "dragon" || bossObj.theme === "shadow" ? "#090d16" : "#e2b89b";
+    ctx.fillStyle = "#090d16";
     ctx.beginPath();
-    ctx.arc(0, -192 + sway, 20, 0, Math.PI * 2);
+    ctx.arc(0, -192 + sway, 21, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = bossObj.color;
-    ctx.shadowColor = bossObj.color;
+    ctx.fillStyle = boss.color;
+    ctx.shadowColor = boss.color;
     ctx.shadowBlur = 12;
     ctx.fillRect(-10, -195 + sway, 6, 3);
     ctx.fillRect(4, -195 + sway, 6, 3);
     ctx.shadowBlur = 0;
-
-    // سلاح الزعيم
-    ctx.save();
-    ctx.translate(-18, -115 + sway);
-    ctx.rotate(2.4 + Math.sin(t * 2.5) * 0.08);
-    ctx.strokeStyle = bossObj.color;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(-20, 0);
-    ctx.lineTo(125, 0);
-    ctx.stroke();
-    ctx.restore();
 
     ctx.restore();
   }
@@ -1329,57 +1350,51 @@
     const t = now * 0.001;
 
     if (state.autoOn) {
-      const iv = Math.max(0.22, 0.72 - state.speedLvl * 0.04);
       autoAcc += dt;
-      if (autoAcc >= iv) {
+      if (autoAcc >= 0.45) {
         autoAcc = 0;
-        dealDamageToBoss(1.0, false);
+        hitBoss(1.0, false);
       }
       for (let i = 0; i < 4; i++) {
-        if (skillCooldowns[i] <= 0) castSkill(i);
+        if (skillCds[i] <= 0) castSkill(i);
       }
     }
 
     for (let i = 0; i < 4; i++) {
-      if (skillCooldowns[i] > 0) skillCooldowns[i] = Math.max(0, skillCooldowns[i] - dt);
-      document.getElementById("cdMask" + i).style.height = (skillCooldowns[i] / SKILL_MAX_CD[i]) * 100 + "%";
-      document.getElementById("skLvl" + i).textContent = state.skillLvls[i];
+      if (skillCds[i] > 0) skillCds[i] = Math.max(0, skillCds[i] - dt);
+      document.getElementById("cd" + i).style.height = (skillCds[i] / MAX_CDS[i]) * 100 + "%";
     }
 
-    if (bossHitFlash > 0) bossHitFlash -= dt;
-    if (heroAttackPose > 0) heroAttackPose -= dt;
+    if (bossFlash > 0) bossFlash -= dt;
+    if (heroSwing > 0) heroSwing -= dt;
 
     const w = canvas.width;
     const h = canvas.height;
+    const bossObj = activeSecret
+      ? { color: activeSecret.color }
+      : WORLD_BOSSES[(state.stage - 1) % WORLD_BOSSES.length];
 
-    const curBoss = activeSecretStage
-      ? { color: activeSecretStage.color, theme: activeSecretStage.theme }
-      : ALL_MANHWA_BOSSES[(state.stage - 1) % ALL_MANHWA_BOSSES.length];
-
-    // خلفية الساحة
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#0b111e");
-    bg.addColorStop(0.6, curBoss.color + "33");
-    bg.addColorStop(1, "#070a12");
+    bg.addColorStop(0, "#090e1a");
+    bg.addColorStop(0.6, bossObj.color + "33");
+    bg.addColorStop(1, "#060911");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // أرضية الساحة
     ctx.fillStyle = "#111827";
     ctx.fillRect(0, h * 0.74, w, h * 0.26);
-    ctx.strokeStyle = curBoss.color;
+    ctx.strokeStyle = bossObj.color;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, h * 0.74);
     ctx.lineTo(w, h * 0.74);
     ctx.stroke();
 
-    drawCurrentBoss(w, h, curBoss, t);
-    drawHeroWithOutfitAndWeapon(w, h, t);
+    drawBossCharacter(w, h, bossObj, t);
+    drawHeroAndWings(w, h, t);
 
-    // ضربات السيوف
-    for (let i = slashAnims.length - 1; i >= 0; i--) {
-      const s = slashAnims[i];
+    for (let i = slashes.length - 1; i >= 0; i--) {
+      const s = slashes[i];
       s.life -= dt;
       ctx.save();
       ctx.translate(s.x, s.y);
@@ -1393,12 +1408,11 @@
       ctx.quadraticCurveTo(0, -22, 75, 0);
       ctx.stroke();
       ctx.restore();
-      if (s.life <= 0) slashAnims.splice(i, 1);
+      if (s.life <= 0) slashes.splice(i, 1);
     }
 
-    // أرقام الضرر
-    for (let i = dmgNumbers.length - 1; i >= 0; i--) {
-      const d = dmgNumbers[i];
+    for (let i = dmgPopups.length - 1; i >= 0; i--) {
+      const d = dmgPopups[i];
       d.y -= 42 * dt;
       d.life -= dt;
       ctx.save();
@@ -1407,176 +1421,199 @@
       ctx.strokeStyle = "#000";
       ctx.lineWidth = 4;
       ctx.strokeText(d.text, d.x, d.y);
-      ctx.fillStyle = d.isCrit ? "#fb923c" : "#f472b6";
+      ctx.fillStyle = d.isCrit ? "#fbbf24" : "#f472b6";
       ctx.fillText(d.text, d.x, d.y);
       ctx.restore();
-      if (d.life <= 0) dmgNumbers.splice(i, 1);
+      if (d.life <= 0) dmgPopups.splice(i, 1);
     }
 
-    // تحديث الواجهة
-    document.getElementById("uiStageNum").textContent = activeSecretStage ? "SECRET" : state.stage;
-    document.getElementById("uiSilver").textContent = fmtNum(state.silver);
+    // تحديث الواجهة العلوية
+    const cls = getClassObj();
+    document.getElementById("uiClassIcon").textContent = cls.icon;
+    document.getElementById("uiHeroLvl").textContent = state.heroLvl;
+    document.getElementById("uiCpVal").textContent = fmtNum(getCombatPower());
+    document.getElementById("uiVipLvl").textContent = getFreeVipLevel();
+    document.getElementById("uiGold").textContent = fmtNum(state.gold);
     document.getElementById("uiGems").textContent = fmtNum(state.gems);
     document.getElementById("uiKeys").textContent = state.secretKeys;
+    document.getElementById("uiStageNum").textContent = activeSecret ? "SECRET" : state.stage;
+
     document.getElementById("uiBossHpFill").style.width = `${Math.max(0, (bossHp / getBossMaxHp()) * 100)}%`;
     document.getElementById("uiBossHpText").textContent = fmtNum(Math.max(0, bossHp));
-
-    document.getElementById("uiRqProg").textContent = Math.min(5, state.rqKills);
-    document.getElementById("uiRqFill").style.width = `${Math.min(100, (state.rqKills / 5) * 100)}%`;
-
-    const hit = getHitDamage();
-    document.getElementById("statHit").textContent = fmtNum(hit);
-    document.getElementById("statAuto").textContent = fmtNum(hit * 2);
-    document.getElementById("statCrit").textContent = getCritChance();
+    document.getElementById("uiMqProg").textContent = Math.min(5, state.mqKills);
+    document.getElementById("uiMqFill").style.width = `${Math.min(100, (state.mqKills / 5) * 100)}%`;
 
     requestAnimationFrame(loop);
   }
 
-  function updateBossHeader() {
+  function updateBossUI() {
     const lang = state.lang;
-    if (activeSecretStage) {
-      document.getElementById("uiBossName").textContent = activeSecretStage.bossName[lang];
-      document.getElementById("uiBossSeries").textContent = activeSecretStage.series;
+    const cls = getClassObj();
+    for (let i = 0; i < 4; i++) {
+      document.getElementById("skIco" + i).textContent = cls.skills[i];
+    }
+
+    if (activeSecret) {
+      document.getElementById("uiBossName").textContent = activeSecret.bossName[lang];
+      document.getElementById("uiBossTag").textContent = "Secret Realm";
     } else {
-      const b = ALL_MANHWA_BOSSES[(state.stage - 1) % ALL_MANHWA_BOSSES.length];
+      const b = WORLD_BOSSES[(state.stage - 1) % WORLD_BOSSES.length];
       document.getElementById("uiBossName").textContent = b.name[lang];
-      document.getElementById("uiBossSeries").textContent = b.series;
+      document.getElementById("uiBossTag").textContent = b.tag;
     }
   }
 
-  // ================= إدارة القوائم السفلية =================
+  // ================= القوائم السفلية =================
   function openDrawer(tab) {
-    document.querySelectorAll(".nav-tab").forEach(el => el.classList.remove("active"));
-    const tabEl = document.getElementById("tab_" + tab);
-    if (tabEl) tabEl.classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+    const navEl = document.getElementById("nav_" + tab);
+    if (navEl) navEl.classList.add("active");
 
     const panel = document.getElementById("drawerPanel");
     panel.style.display = "block";
     const title = document.getElementById("drawerTitle");
-    const box = document.getElementById("drawerContent");
+    const body = document.getElementById("drawerBody");
     const lang = state.lang;
-    const str = UI_STR[lang];
+    const str = UI_DICT[lang];
 
-    if (tab === "growth") {
-      title.textContent = str.growth;
-      const cAtk = Math.round(120 * Math.pow(1.35, state.atkLvl - 1));
-      const cCrit = Math.round(180 * Math.pow(1.4, state.critLvl - 1));
-      const cSpd = Math.round(240 * Math.pow(1.45, state.speedLvl - 1));
-      box.innerHTML = `
-        <div class="card-item">
-          <div class="card-info"><h4>قوة الضربة الداخلية (ATK Lv.${state.atkLvl})</h4><p>الضرر الحالي: ${fmtNum(getHitDamage())}</p></div>
-          <button class="action-btn" ${state.silver < cAtk ? "disabled" : ""} onclick="buyStat('atk', ${cAtk})">🪙 ${fmtNum(cAtk)}</button>
-        </div>
-        <div class="card-item">
-          <div class="card-info"><h4>نسبة الضربة الحاسمة (Crit Lv.${state.critLvl})</h4><p>النسبة: ${getCritChance()}%</p></div>
-          <button class="action-btn" ${state.silver < cCrit ? "disabled" : ""} onclick="buyStat('crit', ${cCrit})">🪙 ${fmtNum(cCrit)}</button>
-        </div>
-        <div class="card-item">
-          <div class="card-info"><h4>سرعة الهجوم (Speed Lv.${state.speedLvl})</h4><p>تسريع الهجوم التلقائي</p></div>
-          <button class="action-btn" ${state.silver < cSpd ? "disabled" : ""} onclick="buyStat('spd', ${cSpd})">🪙 ${fmtNum(cSpd)}</button>
-        </div>
-      `;
-    } else if (tab === "hero") {
-      title.textContent = str.hero;
-      let html = `<h4 style="color:#38bdf8; font-size:0.8rem; margin-bottom:6px;">هيئات البطل (Outfits)</h4>`;
-      HERO_OUTFITS.forEach(o => {
-        const owned = state.ownedOutfits.includes(o.id);
-        const eq = state.equippedOutfit === o.id;
-        let btnHtml = "";
-        if (eq) btnHtml = `<button class="action-btn green" disabled>${str.equippedBtn}</button>`;
-        else if (owned) btnHtml = `<button class="action-btn blue" onclick="equipOutfit('${o.id}')">${str.equipBtn}</button>`;
-        else if (o.priceSilver > 0) btnHtml = `<button class="action-btn" ${state.silver < o.priceSilver ? "disabled" : ""} onclick="buyOutfit('${o.id}', ${o.priceSilver})">🪙 ${fmtNum(o.priceSilver)}</button>`;
-        else btnHtml = `<button class="action-btn" disabled>${str.lockedBtn}</button>`;
-
-        html += `
-          <div class="card-item ${eq ? 'equipped' : ''}">
-            <div class="card-info"><h4>🥷 ${o.name[lang]}</h4><p>${o.desc[lang]}</p></div>
-            ${btnHtml}
-          </div>
-        `;
-      });
-
-      html += `<h4 style="color:#38bdf8; font-size:0.8rem; margin:10px 0 6px;">الأسلحة الأسطورية (Weapons)</h4>`;
-      HERO_WEAPONS.forEach(w => {
-        const owned = state.ownedWeapons.includes(w.id);
-        const eq = state.equippedWeapon === w.id;
-        let btnHtml = "";
-        if (eq) btnHtml = `<button class="action-btn green" disabled>${str.equippedBtn}</button>`;
-        else if (owned) btnHtml = `<button class="action-btn blue" onclick="equipWeapon('${w.id}')">${str.equipBtn}</button>`;
-        else if (w.priceSilver > 0) btnHtml = `<button class="action-btn" ${state.silver < w.priceSilver ? "disabled" : ""} onclick="buyWeapon('${w.id}', ${w.priceSilver})">🪙 ${fmtNum(w.priceSilver)}</button>`;
-        else btnHtml = `<button class="action-btn" disabled>${str.lockedBtn}</button>`;
-
-        html += `
-          <div class="card-item ${eq ? 'equipped' : ''}">
-            <div class="card-info"><h4>⚔️ ${w.name[lang]}</h4><p>مضاعف السلاح: x${w.mult}</p></div>
-            ${btnHtml}
-          </div>
-        `;
-      });
-      box.innerHTML = html;
-    } else if (tab === "chests") {
-      title.textContent = str.chests;
-      box.innerHTML = `
-        <div class="card-item">
-          <div class="card-info"><h4>📦 صندوق الموريم الخشبي</h4><p>يحتوي على فضة، مفاتيح مراحل مخفية، وأسلحة</p></div>
-          <button class="action-btn" ${state.silver < 500 ? "disabled" : ""} onclick="openChest('wood')">🪙 500</button>
-        </div>
-        <div class="card-item">
-          <div class="card-info"><h4>🥈 صندوق الطوائف الفضي</h4><p>فرصة عالية للحصول على [رمح التنين] ومفاتيح سرية</p></div>
-          <button class="action-btn blue" ${state.gems < 120 ? "disabled" : ""} onclick="openChest('silver')">💎 120</button>
-        </div>
-        <div class="card-item">
-          <div class="card-info"><h4>👑 صندوق الإمبراطور الذهبي</h4><p>يحتوي على [هيئة سيد النانو] و[سيف النانو الأزرق]</p></div>
-          <button class="action-btn purple" ${state.gems < 300 ? "disabled" : ""} onclick="openChest('gold')">💎 300</button>
-        </div>
-      `;
-    } else if (tab === "secrets") {
-      title.textContent = str.secrets;
-      box.innerHTML = SECRET_STAGES.map(sec => {
-        let canEnter = false;
-        if (sec.unlockType === "key") canEnter = state.secretKeys >= sec.unlockReq;
-        if (sec.unlockType === "stage") canEnter = state.stage >= sec.unlockReq;
-        if (sec.unlockType === "kills") canEnter = state.totalKills >= sec.unlockReq;
-
+    if (tab === "classes") {
+      title.textContent = str.classes;
+      body.innerHTML = HERO_CLASSES.map(c => {
+        const isAct = state.heroClass === c.id;
         return `
-          <div class="card-item secret-card">
-            <div class="card-info">
-              <h4>🔮 ${sec.name[lang]}</h4>
-              <p style="color:#e9d5ff;">الزعيم: ${sec.bossName[lang]}</p>
-              <p>${sec.unlockText[lang]}</p>
-              <p style="color:#fbbf24; font-weight:800;">الجائزة: ${sec.rewardText[lang]}</p>
+          <div class="item-card ${isAct ? 'active-eq' : ''}">
+            <div class="item-info">
+              <h4>${c.icon} ${c.name[lang]}</h4>
+              <p>${c.desc[lang]}</p>
             </div>
-            <button class="action-btn purple" ${!canEnter ? "disabled" : ""} onclick="enterSecretStage('${sec.id}')">
-              ${canEnter ? str.enterSecret : str.lockedBtn}
+            <button class="btn-act ${isAct ? 'green' : ''}" ${isAct ? 'disabled' : ''} onclick="selectClass('${c.id}')">
+              ${isAct ? str.activeClass : str.selectClass}
             </button>
           </div>
         `;
       }).join("");
-    } else if (tab === "specials") {
-      title.textContent = str.specials;
-      const q1Done = state.chestsOpened >= 3;
-      const q1Claimed = state.claimedSpecials.includes("q_chests");
-      const q2Done = state.totalKills >= 10;
-      const q2Claimed = state.claimedSpecials.includes("q_kills");
+    } else if (tab === "hero") {
+      title.textContent = str.hero;
+      const gCost = Math.round(250 * Math.pow(1.35, state.gearEnhanceLvl - 1));
+      const wCost = Math.round(350 * Math.pow(1.38, state.wingEnhanceLvl - 1));
 
-      box.innerHTML = `
-        <div class="card-item">
-          <div class="card-info">
-            <h4>مهمة صائد الكنوز (${Math.min(3, state.chestsOpened)}/3 صناديق)</h4>
-            <p>افتح 3 صناديق للحصول على +2 مفتاح مرحلة مخفية 🗝️</p>
-          </div>
-          <button class="action-btn green" ${(!q1Done || q1Claimed) ? "disabled" : ""} onclick="claimSpecial('q_chests')">
-            ${q1Claimed ? "تم ✓" : str.claimBtn}
-          </button>
+      let html = `
+        <div class="item-card">
+          <div class="item-info"><h4>⚔️ تعزيز العتاد والسلاح (Lv.${state.gearEnhanceLvl})</h4><p>يرفع قوة القتال CP والضرر الأساسي</p></div>
+          <button class="btn-act" ${state.gold < gCost ? 'disabled' : ''} onclick="enhanceGear(${gCost})">🪙 ${fmtNum(gCost)}</button>
         </div>
-        <div class="card-item">
-          <div class="card-info">
-            <h4>مهمة قاهر الزعماء (${Math.min(10, state.totalKills)}/10 زعماء)</h4>
-            <p>اهزم 10 زعماء لفتح [هيئة الإمبراطور الشيطاني القرمزي]</p>
+        <div class="item-card">
+          <div class="item-info"><h4>🪽 صقل الأجنحة السماوية (Lv.${state.wingEnhanceLvl})</h4><p>يرفع قوة القتال CP وسرعة الضرب</p></div>
+          <button class="btn-act" ${state.gold < wCost ? 'disabled' : ''} onclick="enhanceWings(${wCost})">🪙 ${fmtNum(wCost)}</button>
+        </div>
+        <h4 style="color:#fbbf24; font-size:0.8rem; margin:8px 0 6px;">الأجنحة السماوية (تظهر على بطلك)</h4>
+      `;
+
+      HERO_WINGS.forEach(w => {
+        const owned = state.ownedWings.includes(w.id);
+        const eq = state.equippedWing === w.id;
+        let btn = "";
+        if (eq) btn = `<button class="btn-act green" disabled>${str.equipped}</button>`;
+        else if (owned) btn = `<button class="btn-act blue" onclick="equipWing('${w.id}')">${str.equip}</button>`;
+        else if (w.priceGold > 0) btn = `<button class="btn-act" ${state.gold < w.priceGold ? 'disabled' : ''} onclick="buyWing('${w.id}', ${w.priceGold})">🪙 ${fmtNum(w.priceGold)}</button>`;
+        else btn = `<button class="btn-act" disabled>${str.locked}</button>`;
+
+        html += `
+          <div class="item-card ${eq ? 'active-eq' : ''}">
+            <div class="item-info"><h4>🪽 ${w.name[lang]}</h4><p>مضاعف القوة: x${w.mult}</p></div>
+            ${btn}
           </div>
-          <button class="action-btn green" ${(!q2Done || q2Claimed) ? "disabled" : ""} onclick="claimSpecial('q_kills')">
-            ${q2Claimed ? "تم ✓" : str.claimBtn}
-          </button>
+        `;
+      });
+
+      html += `<h4 style="color:#38bdf8; font-size:0.8rem; margin:8px 0 6px;">المرافقون والوحوش (تقاتل بجانبك)</h4>`;
+      HERO_PETS.forEach(p => {
+        const owned = state.ownedPets.includes(p.id);
+        const eq = state.equippedPet === p.id;
+        let btn = "";
+        if (eq) btn = `<button class="btn-act green" disabled>${str.equipped}</button>`;
+        else if (owned) btn = `<button class="btn-act blue" onclick="equipPet('${p.id}')">${str.equip}</button>`;
+        else if (p.priceGold > 0) btn = `<button class="btn-act" ${state.gold < p.priceGold ? 'disabled' : ''} onclick="buyPet('${p.id}', ${p.priceGold})">🪙 ${fmtNum(p.priceGold)}</button>`;
+        else btn = `<button class="btn-act" disabled>${str.locked}</button>`;
+
+        html += `
+          <div class="item-card ${eq ? 'active-eq' : ''}">
+            <div class="item-info"><h4>${p.icon || '🐾'} ${p.name[lang]}</h4><p>مضاعف القوة: x${p.mult}</p></div>
+            ${btn}
+          </div>
+        `;
+      });
+
+      body.innerHTML = html;
+    } else if (tab === "chests") {
+      title.textContent = str.chests;
+      body.innerHTML = `
+        <div class="item-card">
+          <div class="item-info"><h4>📦 صندوق فالهالا الخشبي</h4><p>يمنح ذهباً ومفاتيح مراحل مخفية 🗝️</p></div>
+          <button class="btn-act" ${state.gold < 600 ? 'disabled' : ''} onclick="openChest('wood')">🪙 600</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info"><h4>🥈 صندوق الأبطال الفضي</h4><p>فرصة للحصول على [مرافق أسد اللهب الملكي] ومفاتيح</p></div>
+          <button class="btn-act blue" ${state.gems < 120 ? 'disabled' : ''} onclick="openChest('silver')">💎 120</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info"><h4>👑 صندوق نصل الحق الذهبي</h4><p>فرصة عالية للحصول على [أجنحة السيرافيم الذهبية]</p></div>
+          <button class="btn-act purple" ${state.gems < 300 ? 'disabled' : ''} onclick="openChest('gold')">💎 300</button>
+        </div>
+      `;
+    } else if (tab === "secrets") {
+      title.textContent = str.secrets;
+      body.innerHTML = SECRET_STAGES.map(s => {
+        let ok = false;
+        if (s.reqType === "key") ok = state.secretKeys >= s.reqVal;
+        if (s.reqType === "stage") ok = state.stage >= s.reqVal;
+        if (s.reqType === "kills") ok = state.totalKills >= s.reqVal;
+        return `
+          <div class="item-card secret-style">
+            <div class="item-info">
+              <h4>🔮 ${s.name[lang]}</h4>
+              <p style="color:#f0abfc;">الزعيم: ${s.bossName[lang]}</p>
+              <p>${s.unlockText[lang]}</p>
+              <p style="color:#fbbf24; font-weight:800;">الجائزة: ${s.rewardText[lang]}</p>
+            </div>
+            <button class="btn-act purple" ${!ok ? 'disabled' : ''} onclick="enterSecretStage('${s.id}')">
+              ${ok ? str.enterSec : str.locked}
+            </button>
+          </div>
+        `;
+      }).join("");
+    } else if (tab === "arena") {
+      title.textContent = "ساحة PvP وحروب العشائر";
+      body.innerHTML = `
+        <div class="item-card">
+          <div class="item-info">
+            <h4>⚔️ تحدي ساحة 1 ضد 1 (PvP)</h4>
+            <p>انتصاراتك: ${state.pvpWins} • واجه أبطال السيرفر واربح جواهر</p>
+          </div>
+          <button class="btn-act red" onclick="fightPvp()">تحدي الآن</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info">
+            <h4>🏰 حصار عشيرة نصل الحق</h4>
+            <p>مكافأة العشيرة اليومية المجانية لأعضاء التحالف</p>
+          </div>
+          <button class="btn-act green" onclick="claimGuildGift()">استلام 🪙</button>
+        </div>
+      `;
+    } else if (tab === "quests") {
+      title.textContent = str.quests;
+      const q1 = state.chestsOpened >= 3;
+      const c1 = state.claimedQuests.includes("q1");
+      const q2 = state.pvpWins >= 2;
+      const c2 = state.claimedQuests.includes("q2");
+      body.innerHTML = `
+        <div class="item-card">
+          <div class="item-info"><h4>مهمة صائد الكنوز (${Math.min(3, state.chestsOpened)}/3 صناديق)</h4><p>المكافأة: +2 مفتاح مرحلة مخفية 🗝️</p></div>
+          <button class="btn-act green" ${(!q1 || c1) ? 'disabled' : ''} onclick="claimSpecialQ('q1')">${c1 ? 'تم ✓' : 'استلام'}</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info"><h4>مهمة بطل الساحة (${Math.min(2, state.pvpWins)}/2 انتصار PvP)</h4><p>المكافأة: +400 جوهرة 💎</p></div>
+          <button class="btn-act green" ${(!q2 || c2) ? 'disabled' : ''} onclick="claimSpecialQ('q2')">${c2 ? 'تم ✓' : 'استلام'}</button>
         </div>
       `;
     }
@@ -1584,98 +1621,118 @@
 
   function closeDrawer() {
     document.getElementById("drawerPanel").style.display = "none";
-    document.querySelectorAll(".nav-tab").forEach(el => el.classList.remove("active"));
-    document.getElementById("tab_combat").classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+    document.getElementById("nav_combat").classList.add("active");
   }
 
-  function buyStat(type, cost) {
-    if (state.silver < cost) return;
-    state.silver -= cost;
-    if (type === "atk") state.atkLvl++;
-    if (type === "crit") state.critLvl++;
-    if (type === "spd") state.speedLvl++;
+  function selectClass(cid) {
+    state.heroClass = cid;
+    updateBossUI();
     save();
-    openDrawer("growth");
+    openDrawer("classes");
+    showToast("تم تغيير فئة البطل وسلاحه!");
   }
 
-  function buyOutfit(id, cost) {
-    if (state.silver < cost) return;
-    state.silver -= cost;
-    state.ownedOutfits.push(id);
-    state.equippedOutfit = id;
+  function enhanceGear(cost) {
+    if (state.gold < cost) return;
+    state.gold -= cost;
+    state.gearEnhanceLvl++;
     save();
     openDrawer("hero");
-    showToast("تم شراء وتجهيز الهيئة الجديدة!");
   }
 
-  function equipOutfit(id) {
-    state.equippedOutfit = id;
+  function enhanceWings(cost) {
+    if (state.gold < cost) return;
+    state.gold -= cost;
+    state.wingEnhanceLvl++;
     save();
     openDrawer("hero");
-    showToast("تم تغيير هيئة البطل!");
   }
 
-  function buyWeapon(id, cost) {
-    if (state.silver < cost) return;
-    state.silver -= cost;
-    state.ownedWeapons.push(id);
-    state.equippedWeapon = id;
+  function buyWing(id, cost) {
+    if (state.gold < cost) return;
+    state.gold -= cost;
+    state.ownedWings.push(id);
+    state.equippedWing = id;
     save();
     openDrawer("hero");
-    showToast("تم شراء وتجهيز السلاح الجديد!");
+    showToast("تم فتح وتجهيز الأجنحة!");
   }
 
-  function equipWeapon(id) {
-    state.equippedWeapon = id;
+  function equipWing(id) {
+    state.equippedWing = id;
     save();
     openDrawer("hero");
-    showToast("تم تغيير سلاح البطل!");
   }
 
-  function claimSpecial(qid) {
-    if (state.claimedSpecials.includes(qid)) return;
-    state.claimedSpecials.push(qid);
-    if (qid === "q_chests") {
-      state.secretKeys += 2;
-      showToast("حصلت على +2 مفتاح سري 🗝️!");
-    } else if (qid === "q_kills") {
-      if (!state.ownedOutfits.includes("demonic_emperor")) state.ownedOutfits.push("demonic_emperor");
-      state.equippedOutfit = "demonic_emperor";
-      showToast("تم فتح وتجهيز [هيئة الإمبراطور الشيطاني القرمزي]!");
-    }
+  function buyPet(id, cost) {
+    if (state.gold < cost) return;
+    state.gold -= cost;
+    state.ownedPets.push(id);
+    state.equippedPet = id;
     save();
-    openDrawer("specials");
+    openDrawer("hero");
+    showToast("تم فتح وتجهيز المرافق!");
   }
 
-  function openLangModal() {
-    document.getElementById("langModal").style.display = "flex";
+  function equipPet(id) {
+    state.equippedPet = id;
+    save();
+    openDrawer("hero");
   }
+
+  function fightPvp() {
+    state.pvpWins++;
+    state.gems += 75;
+    save();
+    showToast("انتصرت في ساحة PvP! ربحت +75 جوهرة 💎");
+    openDrawer("arena");
+  }
+
+  function claimGuildGift() {
+    const bonus = Math.round(getBossMaxHp() * 2);
+    state.gold += bonus;
+    save();
+    showToast(`حصلت على +${fmtNum(bonus)} ذهب من العشيرة!`);
+  }
+
+  function claimSpecialQ(id) {
+    if (state.claimedQuests.includes(id)) return;
+    state.claimedQuests.push(id);
+    if (id === "q1") { state.secretKeys += 2; showToast("+2 مفتاح سري 🗝️!"); }
+    if (id === "q2") { state.gems += 400; showToast("+400 جوهرة 💎!"); }
+    save();
+    openDrawer("quests");
+  }
+
+  function openLangModal() { document.getElementById("langModal").style.display = "flex"; }
 
   function setLang(lang, btn) {
     state.lang = lang;
-    document.querySelectorAll(".lang-opt").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".lang-choice").forEach(b => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
 
-    const s = UI_STR[lang];
-    document.documentElement.dir = s.dir;
-    document.getElementById("uiLangTag").textContent = s.tag;
-    document.getElementById("navLblGrowth").textContent = s.growth;
-    document.getElementById("navLblHero").textContent = s.hero;
-    document.getElementById("navLblCombat").textContent = s.combat;
-    document.getElementById("navLblChests").textContent = s.chests;
-    document.getElementById("navLblSecrets").textContent = s.secrets;
-    document.getElementById("lblChests").textContent = s.chests;
-    document.getElementById("lblSecrets").textContent = s.secrets;
-    document.getElementById("lblSpecials").textContent = s.specials;
-    document.getElementById("lblRepeatQuest").textContent = s.repeatQuest;
-    document.getElementById("uiRqDesc").innerHTML = `${s.defeatBosses} (<span id="uiRqProg">${state.rqKills}</span>/5)`;
+    const d = UI_DICT[lang];
+    document.documentElement.dir = d.dir;
+    document.getElementById("uiLangTag").textContent = d.tag;
+    document.getElementById("navLblClasses").textContent = d.classes;
+    document.getElementById("navLblHero").textContent = d.hero;
+    document.getElementById("navLblCombat").textContent = d.combat;
+    document.getElementById("navLblChests").textContent = d.chests;
+    document.getElementById("navLblSecrets").textContent = d.secrets;
+    document.getElementById("lblChests").textContent = d.chests;
+    document.getElementById("lblSecrets").textContent = d.secrets;
+    document.getElementById("lblArena").textContent = d.arena;
+    document.getElementById("lblQuests").textContent = d.quests;
+    document.getElementById("lblMainQuest").textContent = d.mainQuest;
+    document.getElementById("uiMqDesc").innerHTML = `${d.defeatBosses} (<span id="uiMqProg">${state.mqKills}</span>/5)`;
 
-    updateBossHeader();
+    updateBossUI();
     save();
     document.getElementById("langModal").style.display = "none";
   }
 
-  updateBossHeader();
+  updateBossUI();
   requestAnimationFrame(loop);
 </script>
 </body>
